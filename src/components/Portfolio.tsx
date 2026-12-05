@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, ChevronLeft, ChevronRight, ChevronUp, Images, Instagram, Maximize2, Play, X } from 'lucide-react';
 
@@ -217,8 +218,10 @@ export function Portfolio() {
 
   useEffect(() => {
     if (lightboxIndex === null) return;
-    const prevOverflow = document.body.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -232,7 +235,8 @@ export function Portfolio() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [lightboxIndex, filteredItems.length]);
@@ -404,91 +408,96 @@ export function Portfolio() {
         </div>
       )}
 
-      {/* Lightbox Modal (Photo + Video + Prev/Next + Keyboard) */}
-      <AnimatePresence>
-        {currentItem && lightboxIndex !== null && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Portfolio media viewer"
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/92 p-4 backdrop-blur-md"
-            onClick={() => setLightboxIndex(null)}
-          >
-            <button
-              type="button"
-              aria-label="Close media viewer"
-              onClick={(e) => {
-                e.stopPropagation();
-                setLightboxIndex(null);
-              }}
-              className="absolute top-5 right-5 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20"
-            >
-              <X className="h-6 w-6" />
-            </button>
+      {/* Lightbox Modal portaled to document.body (fixes iOS Safari backdrop-filter fixed positioning) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {currentItem && lightboxIndex !== null && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Portfolio media viewer"
+                className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4"
+                onClick={() => setLightboxIndex(null)}
+              >
+                <button
+                  type="button"
+                  aria-label="Close media viewer"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxIndex(null);
+                  }}
+                  className="touch-manipulation absolute top-5 right-5 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors hover:bg-white/20"
+                >
+                  <X className="h-6 w-6" />
+                </button>
 
-            <button
-              type="button"
-              aria-label="Previous item"
-              onClick={(e) => {
-                e.stopPropagation();
-                stepLightbox(-1);
-              }}
-              className="absolute left-4 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 md:left-8"
-            >
-              <ChevronLeft className="h-6 w-6" />
-            </button>
+                <button
+                  type="button"
+                  aria-label="Previous item"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    stepLightbox(-1);
+                  }}
+                  className="touch-manipulation absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors hover:bg-white/20 md:left-8"
+                >
+                  <ChevronLeft className="h-6 w-6" />
+                </button>
 
-            <button
-              type="button"
-              aria-label="Next item"
-              onClick={(e) => {
-                e.stopPropagation();
-                stepLightbox(1);
-              }}
-              className="absolute right-4 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 md:right-8"
-            >
-              <ChevronRight className="h-6 w-6" />
-            </button>
+                <button
+                  type="button"
+                  aria-label="Next item"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    stepLightbox(1);
+                  }}
+                  className="touch-manipulation absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors hover:bg-white/20 md:right-8"
+                >
+                  <ChevronRight className="h-6 w-6" />
+                </button>
 
-            <div
-              className="flex max-h-[90vh] max-w-5xl flex-col items-center"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {currentItem.type === 'video' && currentItem.videoSrc ? (
-                <video
-                  key={currentItem.id}
-                  src={currentItem.videoSrc}
-                  poster={currentItem.fallback}
-                  controls
-                  autoPlay
-                  playsInline
-                  className="max-h-[78vh] max-w-full rounded-xl bg-black shadow-2xl"
-                />
-              ) : (
-                <motion.img
-                  key={currentItem.id}
-                  initial={{ scale: 0.94, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.94, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  src={currentItem.webp}
-                  alt={currentItem.title}
-                  className="max-h-[78vh] max-w-full rounded-xl object-contain shadow-2xl"
-                />
-              )}
-              <div className="mt-4 flex flex-col items-center gap-1 text-center">
-                <p className="font-heading italic text-2xl text-white">{currentItem.title}</p>
-                <p className="text-xs uppercase tracking-widest text-white/65">
-                  {currentItem.categoryLabel} · {lightboxIndex + 1} / {filteredItems.length}
-                </p>
-              </div>
-            </div>
-          </motion.div>
+                <div
+                  className="flex max-h-[90vh] w-full max-w-5xl flex-col items-center px-10 sm:px-14"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {currentItem.type === 'video' && currentItem.videoSrc ? (
+                    <video
+                      key={currentItem.id}
+                      src={currentItem.videoSrc}
+                      poster={currentItem.fallback}
+                      controls
+                      autoPlay
+                      playsInline
+                      preload="metadata"
+                      className="max-h-[75vh] max-w-full rounded-xl bg-black shadow-2xl"
+                    />
+                  ) : (
+                    <motion.img
+                      key={currentItem.id}
+                      initial={{ scale: 0.94, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      exit={{ scale: 0.94, opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                      src={currentItem.webp}
+                      alt={currentItem.title}
+                      className="max-h-[75vh] max-w-full rounded-xl object-contain shadow-2xl"
+                    />
+                  )}
+                  <div className="mt-4 flex flex-col items-center gap-1 text-center">
+                    <p className="font-heading italic text-2xl text-white">{currentItem.title}</p>
+                    <p className="text-xs uppercase tracking-widest text-white/70">
+                      {currentItem.categoryLabel} · {lightboxIndex + 1} / {filteredItems.length}
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </section>
   );
 }

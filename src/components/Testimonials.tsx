@@ -1,4 +1,5 @@
 import { FormEvent, TouchEvent, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertCircle, ArrowUpRight, CheckCircle, ChevronLeft, ChevronRight, Loader2, Send, Star, X } from 'lucide-react';
 import emailjs from '@emailjs/browser';
@@ -374,218 +375,222 @@ export function Testimonials() {
         </button>
       </motion.div>
 
-      <AnimatePresence>
-        {selectedTestimonial && (
-          <>
-            <motion.button
-              type="button"
-              aria-label="Close full love note"
-              onClick={() => setSelectedTestimonial(null)}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[60] bg-black/65 backdrop-blur-sm"
-            />
-            <div className="fixed inset-x-4 top-6 z-[60] md:inset-0 md:grid md:place-items-center md:p-8 pointer-events-none">
-              <motion.div
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="full-love-note-title"
-                initial={{ opacity: 0, y: 24, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 24, scale: 0.98 }}
-                transition={{ duration: 0.2, ease: 'easeOut' }}
-                className="pointer-events-auto liquid-glass-strong max-h-[calc(100vh-3rem)] overflow-y-auto rounded-2xl border border-white/30 p-6 md:w-full md:max-w-2xl md:max-h-[calc(100vh-4rem)] md:p-8"
-              >
-                <div className="mb-6 flex items-start justify-between gap-4">
-                  <div>
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-                      {selectedTestimonial.event}
-                    </p>
-                    <h3 id="full-love-note-title" className="font-heading text-3xl italic text-white md:text-4xl">
-                      {selectedTestimonial.author}
-                    </h3>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedTestimonial(null)}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:bg-white/10"
-                    aria-label="Close full love note"
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {selectedTestimonial && (
+              <>
+                <motion.button
+                  type="button"
+                  aria-label="Close full love note"
+                  onClick={() => setSelectedTestimonial(null)}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="fixed inset-0 z-[90] bg-black/65 backdrop-blur-sm"
+                />
+                <div className="fixed inset-x-4 top-6 z-[95] md:inset-0 md:grid md:place-items-center md:p-8 pointer-events-none">
+                  <motion.div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="full-love-note-title"
+                    initial={{ opacity: 0, y: 24, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 24, scale: 0.98 }}
+                    transition={{ duration: 0.2, ease: 'easeOut' }}
+                    className="pointer-events-auto liquid-glass-strong max-h-[calc(100vh-3rem)] overflow-y-auto rounded-2xl border border-white/30 p-6 md:w-full md:max-w-2xl md:max-h-[calc(100vh-4rem)] md:p-8"
                   >
-                    <X className="h-5 w-5" />
-                  </button>
-                </div>
-                <p className="whitespace-pre-line text-base leading-relaxed text-white/85 md:text-lg">
-                  {selectedTestimonial.fullNote}
-                </p>
-              </motion.div>
-            </div>
-          </>
-        )}
-
-        {isOpen && (
-          <>
-            <motion.button
-              type="button"
-              aria-label="Close love note form"
-              onClick={closeForm}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm"
-            />
-            <div className="fixed inset-x-4 top-6 z-50 md:inset-0 md:grid md:place-items-center md:p-8 pointer-events-none">
-              <motion.div
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="testimonial-title"
-                initial={{ opacity: 0, y: 24, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 24, scale: 0.98 }}
-                transition={{ duration: 0.2, ease: 'easeOut' }}
-                className="pointer-events-auto liquid-glass-strong max-h-[calc(100vh-3rem)] overflow-y-auto rounded-2xl border border-white/30 p-6 md:w-full md:max-w-xl md:max-h-[calc(100vh-4rem)] md:p-8"
-              >
-                <div className="mb-6 flex items-start justify-between gap-4">
-                  <div>
-                    <h3 id="testimonial-title" className="font-heading text-3xl italic text-white">
-                      Leave a Love Note
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-white/70">
-                      Share a note about your experience with C&amp;N Event Management.
+                    <div className="mb-6 flex items-start justify-between gap-4">
+                      <div>
+                        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+                          {selectedTestimonial.event}
+                        </p>
+                        <h3 id="full-love-note-title" className="font-heading text-3xl italic text-white md:text-4xl">
+                          {selectedTestimonial.author}
+                        </h3>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedTestimonial(null)}
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:bg-white/10"
+                        aria-label="Close full love note"
+                      >
+                        <X className="h-5 w-5" />
+                      </button>
+                    </div>
+                    <p className="whitespace-pre-line text-base leading-relaxed text-white/85 md:text-lg">
+                      {selectedTestimonial.fullNote}
                     </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={closeForm}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:bg-white/10"
-                    aria-label="Close love note form"
-                  >
-                    <X className="h-5 w-5" />
-                  </button>
+                  </motion.div>
                 </div>
+              </>
+            )}
 
-                {formState === 'success' ? (
-                  <div className="py-10 text-center">
-                    <CheckCircle className="mx-auto mb-4 h-14 w-14 text-green-400" />
-                    <h4 className="mb-2 font-heading text-2xl italic text-white">Thank you!</h4>
-                    <p className="mb-8 text-white/70">Your love note has been sent.</p>
-                    <button
-                      type="button"
-                      onClick={closeForm}
-                      className="rounded-full border border-white/30 px-8 py-3 text-sm font-medium text-white transition-colors hover:bg-white/10"
-                    >
-                      Close
-                    </button>
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="space-y-5">
-                    <div className="grid gap-5 md:grid-cols-2">
-                      <div className="space-y-2">
-                        <label htmlFor="testimonial-name" className="text-sm font-medium text-white/90">
-                          Name *
+            {isOpen && (
+              <>
+                <motion.button
+                  type="button"
+                  aria-label="Close love note form"
+                  onClick={closeForm}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="fixed inset-0 z-[90] bg-black/65 backdrop-blur-sm"
+                />
+                <div className="fixed inset-x-4 top-6 z-[95] md:inset-0 md:grid md:place-items-center md:p-8 pointer-events-none">
+                  <motion.div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="testimonial-title"
+                    initial={{ opacity: 0, y: 24, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 24, scale: 0.98 }}
+                    transition={{ duration: 0.2, ease: 'easeOut' }}
+                    className="pointer-events-auto liquid-glass-strong max-h-[calc(100vh-3rem)] overflow-y-auto rounded-2xl border border-white/30 p-6 md:w-full md:max-w-xl md:max-h-[calc(100vh-4rem)] md:p-8"
+                  >
+                    <div className="mb-6 flex items-start justify-between gap-4">
+                      <div>
+                        <h3 id="testimonial-title" className="font-heading text-3xl italic text-white">
+                          Leave a Love Note
+                        </h3>
+                        <p className="mt-2 text-sm leading-relaxed text-white/70">
+                          Share a note about your experience with C&amp;N Event Management.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={closeForm}
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:bg-white/10"
+                        aria-label="Close love note form"
+                      >
+                        <X className="h-5 w-5" />
+                      </button>
+                    </div>
+
+                    {formState === 'success' ? (
+                      <div className="py-10 text-center">
+                        <CheckCircle className="mx-auto mb-4 h-14 w-14 text-green-400" />
+                        <h4 className="mb-2 font-heading text-2xl italic text-white">Thank you!</h4>
+                        <p className="mb-8 text-white/70">Your love note has been sent.</p>
+                        <button
+                          type="button"
+                          onClick={closeForm}
+                          className="rounded-full border border-white/30 px-8 py-3 text-sm font-medium text-white transition-colors hover:bg-white/10"
+                        >
+                          Close
+                        </button>
+                      </div>
+                    ) : (
+                      <form onSubmit={handleSubmit} className="space-y-5">
+                        <div className="grid gap-5 md:grid-cols-2">
+                          <div className="space-y-2">
+                            <label htmlFor="testimonial-name" className="text-sm font-medium text-white/90">
+                              Name *
+                            </label>
+                            <input
+                              id="testimonial-name"
+                              name="name"
+                              type="text"
+                              value={form.name}
+                              onChange={handleChange}
+                              required
+                              className="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-white placeholder-white/40 focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/50"
+                              placeholder="Jane Doe"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <label htmlFor="testimonial-email" className="text-sm font-medium text-white/90">
+                              Email *
+                            </label>
+                            <input
+                              id="testimonial-email"
+                              name="email"
+                              type="email"
+                              value={form.email}
+                              onChange={handleChange}
+                              required
+                              className="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-white placeholder-white/40 focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/50"
+                              placeholder="jane@example.com"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-2">
+                          <label htmlFor="testimonial-event" className="text-sm font-medium text-white/90">
+                            Event or Occasion
+                          </label>
+                          <input
+                            id="testimonial-event"
+                            name="event"
+                            type="text"
+                            value={form.event}
+                            onChange={handleChange}
+                            className="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-white placeholder-white/40 focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/50"
+                            placeholder="Wedding, birthday, shower..."
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <label htmlFor="testimonial-message" className="text-sm font-medium text-white/90">
+                            Your Note *
+                          </label>
+                          <textarea
+                            id="testimonial-message"
+                            name="message"
+                            value={form.message}
+                            onChange={handleChange}
+                            required
+                            rows={5}
+                            className="w-full resize-none rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-white placeholder-white/40 focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/50"
+                            placeholder="Tell us what you loved about your event..."
+                          />
+                        </div>
+
+                        <label className="flex items-start gap-3 rounded-lg border border-white/10 bg-white/5 p-4 text-sm leading-relaxed text-white/80">
+                          <input
+                            id="permission"
+                            name="permission"
+                            type="checkbox"
+                            checked={form.permission}
+                            onChange={handleChange}
+                            className="mt-1 h-4 w-4 rounded border-white/30 bg-transparent accent-primary"
+                          />
+                          C&amp;N Event Management may feature this note on the website or social media.
                         </label>
-                        <input
-                          id="testimonial-name"
-                          name="name"
-                          type="text"
-                          value={form.name}
-                          onChange={handleChange}
-                          required
-                          className="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-white placeholder-white/40 focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/50"
-                          placeholder="Jane Doe"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <label htmlFor="testimonial-email" className="text-sm font-medium text-white/90">
-                          Email *
-                        </label>
-                        <input
-                          id="testimonial-email"
-                          name="email"
-                          type="email"
-                          value={form.email}
-                          onChange={handleChange}
-                          required
-                          className="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-white placeholder-white/40 focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/50"
-                          placeholder="jane@example.com"
-                        />
-                      </div>
-                    </div>
 
-                    <div className="space-y-2">
-                      <label htmlFor="testimonial-event" className="text-sm font-medium text-white/90">
-                        Event or Occasion
-                      </label>
-                      <input
-                        id="testimonial-event"
-                        name="event"
-                        type="text"
-                        value={form.event}
-                        onChange={handleChange}
-                        className="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-white placeholder-white/40 focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/50"
-                        placeholder="Wedding, birthday, shower..."
-                      />
-                    </div>
+                        {formState === 'error' && (
+                          <div className="flex items-start gap-2 rounded-lg border border-red-400/30 bg-red-950/40 px-4 py-3 text-sm leading-relaxed text-red-100">
+                            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-300" />
+                            <span>Something went wrong. {errorMessage}</span>
+                          </div>
+                        )}
 
-                    <div className="space-y-2">
-                      <label htmlFor="testimonial-message" className="text-sm font-medium text-white/90">
-                        Your Note *
-                      </label>
-                      <textarea
-                        id="testimonial-message"
-                        name="message"
-                        value={form.message}
-                        onChange={handleChange}
-                        required
-                        rows={5}
-                        className="w-full resize-none rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-white placeholder-white/40 focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/50"
-                        placeholder="Tell us what you loved about your event..."
-                      />
-                    </div>
-
-                    <label className="flex items-start gap-3 rounded-lg border border-white/10 bg-white/5 p-4 text-sm leading-relaxed text-white/80">
-                      <input
-                        id="permission"
-                        name="permission"
-                        type="checkbox"
-                        checked={form.permission}
-                        onChange={handleChange}
-                        className="mt-1 h-4 w-4 rounded border-white/30 bg-transparent accent-primary"
-                      />
-                      C&amp;N Event Management may feature this note on the website or social media.
-                    </label>
-
-                    {formState === 'error' && (
-                      <div className="flex items-start gap-2 rounded-lg border border-red-400/30 bg-red-950/40 px-4 py-3 text-sm leading-relaxed text-red-100">
-                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-300" />
-                        <span>Something went wrong. {errorMessage}</span>
-                      </div>
+                        <button
+                          type="submit"
+                          disabled={formState === 'loading'}
+                          className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-8 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          {formState === 'loading' ? (
+                            <>
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                              Sending...
+                            </>
+                          ) : (
+                            <>
+                              Send Note
+                              <Send className="h-4 w-4" />
+                            </>
+                          )}
+                        </button>
+                      </form>
                     )}
-
-                    <button
-                      type="submit"
-                      disabled={formState === 'loading'}
-                      className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-8 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      {formState === 'loading' ? (
-                        <>
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                          Sending...
-                        </>
-                      ) : (
-                        <>
-                          Send Note
-                          <Send className="h-4 w-4" />
-                        </>
-                      )}
-                    </button>
-                  </form>
-                )}
-              </motion.div>
-            </div>
-          </>
+                  </motion.div>
+                </div>
+              </>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </section>
   );
 }
