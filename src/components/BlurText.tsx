@@ -4,17 +4,18 @@ interface BlurTextProps {
   text: string;
   className?: string;
   delay?: number;
+  as?: 'h1' | 'h2' | 'div';
 }
 
-export function BlurText({ text, className = '', delay = 0 }: BlurTextProps) {
+export function BlurText({ text, className = '', delay = 0, as = 'div' }: BlurTextProps) {
   const words = text.split(' ');
 
   const container = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
-      transition: { staggerChildren: 0.1, delayChildren: delay }
-    }
+      transition: { staggerChildren: 0.1, delayChildren: delay },
+    },
   };
 
   const child = {
@@ -23,16 +24,18 @@ export function BlurText({ text, className = '', delay = 0 }: BlurTextProps) {
       filter: 'blur(0px)',
       opacity: 1,
       y: 0,
-      transition: { duration: 0.35, ease: 'easeOut' }
-    }
+      transition: { duration: 0.35, ease: 'easeOut' as const },
+    },
   };
 
+  const MotionTag = as === 'h1' ? motion.h1 : as === 'h2' ? motion.h2 : motion.div;
+
   return (
-    <motion.div
+    <MotionTag
       variants={container}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, margin: "-100px" }}
+      viewport={{ once: true, margin: '-100px' }}
       className={`flex flex-wrap ${className}`}
     >
       {words.map((word, index) => (
@@ -44,6 +47,6 @@ export function BlurText({ text, className = '', delay = 0 }: BlurTextProps) {
           {word}
         </motion.span>
       ))}
-    </motion.div>
+    </MotionTag>
   );
 }

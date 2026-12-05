@@ -1,126 +1,491 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, ChevronUp, Images, Instagram, Maximize2, Play, X } from 'lucide-react';
 
-const images = [
+type PortfolioCategory = 'all' | 'weddings' | 'behind-the-scenes' | 'celebrations';
+
+type PortfolioItem = {
+  id: string;
+  type: 'image' | 'video';
+  webp: string;
+  fallback: string;
+  videoSrc?: string;
+  title: string;
+  category: Exclude<PortfolioCategory, 'all'>;
+  categoryLabel: string;
+  caption: string;
+};
+
+const PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
-    webp: "/images/optimized/portfolio1.webp",
-    fallback: "/images/optimized/portfolio1.jpg",
-    alt: "Birthday Celebration",
-    colSpan: "md:col-span-1",
-    rowSpan: "md:row-span-1",
-    width: 2048,
-    height: 1638,
+    id: 'c-and-r',
+    type: 'image',
+    webp: '/images/gallery/c_and_r.jpg',
+    fallback: '/images/gallery/c_and_r.jpg',
+    title: 'Christine & Raffy',
+    category: 'weddings',
+    categoryLabel: 'Conservatory Wedding',
+    caption: 'Romantic reception portrait framed by glowing white blossom trees and candlelight.',
   },
   {
-    webp: "/images/optimized/portfolio2.webp",
-    fallback: "/images/optimized/portfolio2.jpg",
-    alt: "Wedding Sparkler Exit",
-    colSpan: "md:col-span-1",
-    rowSpan: "md:row-span-2",
-    width: 1152,
-    height: 2048,
+    id: 'arrianne-and-kevin',
+    type: 'image',
+    webp: '/images/gallery/arrianne_and_kevin.jpg',
+    fallback: '/images/gallery/arrianne_and_kevin.jpg',
+    title: 'Arrianne & Kevin',
+    category: 'weddings',
+    categoryLabel: 'Garden Ceremony',
+    caption: 'Sunlit outdoor vows surrounded by vibrant pastel florals and lush greenery.',
   },
   {
-    webp: "/images/optimized/portfolio3.webp",
-    fallback: "/images/optimized/portfolio3.jpg",
-    alt: "Dance Floor Party Event",
-    colSpan: "md:col-span-1",
-    rowSpan: "md:row-span-1",
-    width: 2048,
-    height: 1366,
+    id: 'jonathan-and-mae',
+    type: 'video',
+    videoSrc: '/images/gallery/jonathan_and_mae.mp4',
+    webp: '/images/gallery/jonathan_and_mae_poster.jpg',
+    fallback: '/images/gallery/jonathan_and_mae_poster.jpg',
+    title: 'Jonathan & Maeann',
+    category: 'weddings',
+    categoryLabel: 'Wedding Highlight Reel',
+    caption: 'Press play to watch a joyful wedding moment with Jonathan & Maeann.',
+  },
+  {
+    id: 'venice-and-kris',
+    type: 'image',
+    webp: '/images/gallery/venice_and_kris.jpg',
+    fallback: '/images/gallery/venice_and_kris.jpg',
+    title: 'Venice & Kris',
+    category: 'weddings',
+    categoryLabel: 'Cultural Garden Wedding',
+    caption: 'Hand-embroidered Filipiniana & Barong recessional showered in flower petals.',
+  },
+  {
+    id: 'bride-arrianne',
+    type: 'image',
+    webp: '/images/gallery/bride_arrianne.jpg',
+    fallback: '/images/gallery/bride_arrianne.jpg',
+    title: 'Bride Arrianne',
+    category: 'weddings',
+    categoryLabel: 'Bridal Portrait',
+    caption: 'Radiant bridal moment beneath blush-pink ceiling draping before walking down the aisle.',
+  },
+  {
+    id: 'sister-duo',
+    type: 'image',
+    webp: '/images/gallery/sister_duo.jpg',
+    fallback: '/images/gallery/sister_duo.jpg',
+    title: 'The Sister Duo',
+    category: 'behind-the-scenes',
+    categoryLabel: 'Nina & Char On-Site',
+    caption: 'Back-to-back and ready to bring another fairytale celebration to life.',
+  },
+  {
+    id: 'sparkler',
+    type: 'image',
+    webp: '/images/optimized/portfolio2.webp',
+    fallback: '/images/optimized/portfolio2.jpg',
+    title: 'Midnight Sparkler Exit',
+    category: 'weddings',
+    categoryLabel: 'Wedding Emcee',
+    caption: 'Guiding guests together to give the newlyweds an unforgettable sparkler send-off.',
+  },
+  {
+    id: 'carmina-and-adrianne',
+    type: 'image',
+    webp: '/images/gallery/carmina_and_adrianne.jpg',
+    fallback: '/images/gallery/carmina_and_adrianne.jpg',
+    title: 'Carmina & Adrianne',
+    category: 'weddings',
+    categoryLabel: 'Church Ceremony',
+    caption: 'Timeless cathedral veil and classic church ceremony moments.',
+  },
+  {
+    id: 'christine-and-raffy-altar',
+    type: 'image',
+    webp: '/images/gallery/christine_and_raffy.jpg',
+    fallback: '/images/gallery/christine_and_raffy.jpg',
+    title: 'Christine & Raffy · Altar',
+    category: 'weddings',
+    categoryLabel: 'Church Wedding',
+    caption: 'Sealed with a kiss at the altar surrounded by timeless white florals.',
+  },
+  {
+    id: 'mat-and-cam',
+    type: 'image',
+    webp: '/images/gallery/mat_and_cam.jpg',
+    fallback: '/images/gallery/mat_and_cam.jpg',
+    title: 'Matthew & Camille + C&N',
+    category: 'behind-the-scenes',
+    categoryLabel: 'Couple & Coordinators',
+    caption: 'Celebrating a seamless, joyful night together in the reception photobooth.',
+  },
+  {
+    id: 'church-ootd',
+    type: 'image',
+    webp: '/images/gallery/church_ootd.jpg',
+    fallback: '/images/gallery/church_ootd.jpg',
+    title: 'The C&N Crew',
+    category: 'behind-the-scenes',
+    categoryLabel: 'Ceremony Ready',
+    caption: 'Our full coordination team arriving ceremony-ready in coordinated Filipiniana neutrals.',
+  },
+  {
+    id: 'orchard-venue',
+    type: 'image',
+    webp: '/images/gallery/orchard_venue.jpg',
+    fallback: '/images/gallery/orchard_venue.jpg',
+    title: 'Orchard Venue Team',
+    category: 'behind-the-scenes',
+    categoryLabel: 'On-Site Team',
+    caption: 'All smiles in front of the stone hearth before welcoming reception guests.',
+  },
+  {
+    id: 'rehearsals-m-and-c',
+    type: 'image',
+    webp: '/images/gallery/rehearsals_m_and_c.jpg',
+    fallback: '/images/gallery/rehearsals_m_and_c.jpg',
+    title: 'Ceremony Rehearsal',
+    category: 'behind-the-scenes',
+    categoryLabel: 'Rehearsal Prep',
+    caption: 'Walking through every cue with the couple and officiant so wedding day flows effortlessly.',
+  },
+  {
+    id: 'church-decor-setup',
+    type: 'image',
+    webp: '/images/gallery/church_decor_set_up.jpg',
+    fallback: '/images/gallery/church_decor_set_up.jpg',
+    title: 'Church Decor Setup',
+    category: 'behind-the-scenes',
+    categoryLabel: 'Decor Styling',
+    caption: 'Fine-tuning every welcome sign and floral touch before guests arrive.',
+  },
+  {
+    id: 'the-assistants',
+    type: 'image',
+    webp: '/images/gallery/the_assistants.jpg',
+    fallback: '/images/gallery/the_assistants.jpg',
+    title: 'The Assistants',
+    category: 'behind-the-scenes',
+    categoryLabel: 'Behind the Scenes',
+    caption: 'Bringing good vibes and hustle to outdoor garden setup on a sunny wedding morning.',
+  },
+  {
+    id: 'dancefloor',
+    type: 'image',
+    webp: '/images/optimized/portfolio3.webp',
+    fallback: '/images/optimized/portfolio3.jpg',
+    title: 'Milestone Celebration & Hosting',
+    category: 'celebrations',
+    categoryLabel: 'Emcee & Event Flow',
+    caption: 'High-energy crowd hosting, interactive games, and seamless DJ handoffs all night.',
+  },
+  {
+    id: 'birthday',
+    type: 'image',
+    webp: '/images/optimized/portfolio1.webp',
+    fallback: '/images/optimized/portfolio1.jpg',
+    title: 'Family Birthday Celebration',
+    category: 'celebrations',
+    categoryLabel: 'Private Party Hosting',
+    caption: 'Bringing multi-generational families together with laughter, warmth, and effortless pacing.',
   },
 ];
 
-type PortfolioImage = (typeof images)[number];
+const FILTERS: { id: PortfolioCategory; label: string }[] = [
+  { id: 'all', label: `All Moments (${PORTFOLIO_ITEMS.length})` },
+  { id: 'weddings', label: `Weddings (${PORTFOLIO_ITEMS.filter((i) => i.category === 'weddings').length})` },
+  {
+    id: 'behind-the-scenes',
+    label: `Team & Behind the Scenes (${PORTFOLIO_ITEMS.filter((i) => i.category === 'behind-the-scenes').length})`,
+  },
+  {
+    id: 'celebrations',
+    label: `Celebrations & Emcee (${PORTFOLIO_ITEMS.filter((i) => i.category === 'celebrations').length})`,
+  },
+];
 
 export function Portfolio() {
-  const [selectedImage, setSelectedImage] = useState<PortfolioImage | null>(null);
+  const [activeFilter, setActiveFilter] = useState<PortfolioCategory>('all');
+  const [showAll, setShowAll] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  const filteredItems =
+    activeFilter === 'all' ? PORTFOLIO_ITEMS : PORTFOLIO_ITEMS.filter((item) => item.category === activeFilter);
+
+  const visibleItems = activeFilter === 'all' && !showAll ? filteredItems.slice(0, 8) : filteredItems;
+
+  const currentItem = lightboxIndex !== null ? filteredItems[lightboxIndex] ?? null : null;
+
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLightboxIndex(null);
+      } else if (e.key === 'ArrowRight') {
+        setLightboxIndex((prev) => (prev === null ? null : (prev + 1) % filteredItems.length));
+      } else if (e.key === 'ArrowLeft') {
+        setLightboxIndex((prev) => (prev === null ? null : (prev - 1 + filteredItems.length) % filteredItems.length));
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [lightboxIndex, filteredItems.length]);
+
+  const stepLightbox = (dir: number) => {
+    setLightboxIndex((prev) => {
+      if (prev === null) return null;
+      return (prev + dir + filteredItems.length) % filteredItems.length;
+    });
+  };
 
   return (
-    <section id="portfolio" className="py-24 px-6 lg:px-16 container mx-auto liquid-glass my-12 rounded-3xl shadow-lg border border-white/20">
-      <div className="mb-16 flex flex-col items-center">
-        <motion.h2 
+    <section
+      id="portfolio"
+      className="container mx-auto my-12 scroll-mt-24 rounded-3xl border border-white/20 liquid-glass px-6 py-20 shadow-lg lg:px-14"
+    >
+      <div className="mb-10 flex flex-col items-center text-center">
+        <span className="mb-3 inline-block rounded-full border border-white/20 bg-white/5 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white/75">
+          Real Moments
+        </span>
+        <motion.h2
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          className="text-4xl md:text-5xl font-heading italic text-white mb-4 text-center drop-shadow-md"
+          viewport={{ once: true, margin: '-100px' }}
+          className="mb-4 font-heading italic text-4xl text-white drop-shadow-md md:text-5xl"
         >
           Our Portfolio
         </motion.h2>
-        <motion.p 
+        <motion.p
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={{ once: true, margin: '-100px' }}
           transition={{ delay: 0.1 }}
-          className="text-white/80 max-w-2xl text-center drop-shadow"
+          className="max-w-2xl text-white/80 drop-shadow"
         >
-          A look at the moments we've brought to life — each one crafted with care, creativity, and intention.
+          A look at the moments we&apos;ve brought to life — each one crafted with care, creativity, and intention.
         </motion.p>
+
+        {/* Filter Pills */}
+        <div className="mt-7 flex flex-wrap justify-center gap-2">
+          {FILTERS.map((f) => {
+            const active = activeFilter === f.id;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => {
+                  setActiveFilter(f.id);
+                  setLightboxIndex(null);
+                }}
+                className={`rounded-full border px-5 py-2 text-xs font-semibold uppercase tracking-wider transition-all ${
+                  active
+                    ? 'border-primary bg-primary text-white'
+                    : 'border-white/20 bg-white/5 text-white/80 hover:bg-white/15 hover:text-white'
+                }`}
+              >
+                {f.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[250px] md:auto-rows-[300px]">
-        {images.map((img, i) => (
-          <motion.div
-            key={img.webp}
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ delay: i * 0.15, duration: 0.6 }}
-            className={`relative rounded-xl overflow-hidden cursor-pointer group border border-white/20 ${img.colSpan} ${img.rowSpan}`}
-            onClick={() => setSelectedImage(img)}
+      {/* Balanced Editorial Gallery Grid */}
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {visibleItems.map((item, idx) => {
+          const isVideo = item.type === 'video';
+          return (
+            <motion.button
+              key={item.id}
+              type="button"
+              initial={{ opacity: 0, scale: 0.96 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ delay: Math.min(idx * 0.05, 0.3), duration: 0.45 }}
+              onClick={() => setLightboxIndex(idx)}
+              className="group relative aspect-[4/5] overflow-hidden rounded-2xl border border-white/20 text-left shadow-lg"
+            >
+              <picture className="block h-full w-full">
+                <source srcSet={item.webp} type={item.webp.endsWith('.webp') ? 'image/webp' : 'image/jpeg'} />
+                <img
+                  src={item.fallback}
+                  alt={item.title}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                />
+              </picture>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-95" />
+
+              {isVideo && (
+                <>
+                  <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-primary/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white shadow-md">
+                    <Play className="h-3 w-3 fill-current" />
+                    Video Reel
+                  </div>
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white/40 bg-black/45 text-white shadow-2xl backdrop-blur-md transition-transform duration-300 group-hover:scale-110 group-hover:bg-primary/90">
+                      <Play className="ml-0.5 h-6 w-6 fill-current" />
+                    </span>
+                  </div>
+                </>
+              )}
+
+              <div className="absolute bottom-0 left-0 right-0 p-4">
+                <span className="inline-block rounded-full border border-white/25 bg-black/45 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white/90 backdrop-blur-md">
+                  {item.categoryLabel}
+                </span>
+                <div className="mt-2 flex items-end justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="truncate font-heading italic text-2xl text-white">{item.title}</h3>
+                    <p className="mt-0.5 line-clamp-1 text-xs text-white/75">{item.caption}</p>
+                  </div>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/15 text-white backdrop-blur-md transition-transform group-hover:scale-110">
+                    {isVideo ? <Play className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+                  </span>
+                </div>
+              </div>
+            </motion.button>
+          );
+        })}
+
+        {/* Instagram CTA Tile when showing full gallery or filtered tab */}
+        {(showAll || activeFilter !== 'all') && (
+          <a
+            href="https://www.instagram.com/eventmanagement.cn?igsh=Z3d3djlocGthNTI5"
+            target="_blank"
+            rel="noreferrer"
+            className="group relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-2xl border border-white/20 bg-gradient-to-br from-primary/25 via-[#1f3444]/60 to-black/45 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-white/40"
           >
-            <picture className="block h-full w-full">
-              <source srcSet={img.webp} type="image/webp" />
-              <img
-                src={img.fallback}
-                alt={img.alt}
-                width={img.width}
-                height={img.height}
-                loading="lazy"
-                decoding="async"
-                sizes="(min-width: 768px) 33vw, 100vw"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-            </picture>
-            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-              <span className="text-white bg-black/40 backdrop-blur-md px-4 py-2 rounded-full font-medium text-sm border border-white/20">View</span>
+            <div className="flex items-center justify-between">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white">
+                <Instagram className="h-5 w-5" />
+              </span>
+              <ArrowUpRight className="h-5 w-5 text-white/70 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
             </div>
-          </motion.div>
-        ))}
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-white/70">Follow Along</p>
+              <h3 className="mt-1 font-heading italic text-2xl text-white">More Real Events</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-white/75">
+                Behind-the-scenes reels, wedding highlights, and recent celebrations on{' '}
+                <span className="font-semibold text-white">@eventmanagement.cn</span>
+              </p>
+            </div>
+          </a>
+        )}
       </div>
 
+      {/* Show All / Show Fewer Toggle */}
+      {activeFilter === 'all' && filteredItems.length > 8 && (
+        <div className="mt-10 flex justify-center">
+          <button
+            type="button"
+            onClick={() => setShowAll((prev) => !prev)}
+            className="liquid-glass inline-flex items-center gap-2 rounded-full border border-white/30 px-8 py-3 text-sm font-medium text-white shadow-lg transition-colors hover:bg-white/15"
+          >
+            {showAll ? (
+              <>
+                Show Highlights Only
+                <ChevronUp className="h-4 w-4 text-primary" />
+              </>
+            ) : (
+              <>
+                Explore All {filteredItems.length} Moments
+                <Images className="h-4 w-4 text-primary" />
+              </>
+            )}
+          </button>
+        </div>
+      )}
+
+      {/* Lightbox Modal (Photo + Video + Prev/Next + Keyboard) */}
       <AnimatePresence>
-        {selectedImage && (
-          <motion.div 
+        {currentItem && lightboxIndex !== null && (
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-md flex items-center justify-center p-4 cursor-pointer"
-            onClick={() => setSelectedImage(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Portfolio media viewer"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/92 p-4 backdrop-blur-md"
+            onClick={() => setLightboxIndex(null)}
           >
-            <button 
-              className="absolute top-6 right-6 text-white/70 hover:text-white transition-colors z-50 p-2"
-              onClick={(e) => { e.stopPropagation(); setSelectedImage(null); }}
+            <button
+              type="button"
+              aria-label="Close media viewer"
+              onClick={(e) => {
+                e.stopPropagation();
+                setLightboxIndex(null);
+              }}
+              className="absolute top-5 right-5 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20"
             >
-              <X className="w-8 h-8" />
+              <X className="h-6 w-6" />
             </button>
-            <picture className="contents">
-              <source srcSet={selectedImage.webp} type="image/webp" />
-              <motion.img
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.9, opacity: 0 }}
-                transition={{ type: "spring", damping: 25, stiffness: 300 }}
-                src={selectedImage.fallback}
-                alt={selectedImage.alt}
-                width={selectedImage.width}
-                height={selectedImage.height}
-                decoding="async"
-                className="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl cursor-default"
-                onClick={(e) => e.stopPropagation()}
-              />
-            </picture>
+
+            <button
+              type="button"
+              aria-label="Previous item"
+              onClick={(e) => {
+                e.stopPropagation();
+                stepLightbox(-1);
+              }}
+              className="absolute left-4 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 md:left-8"
+            >
+              <ChevronLeft className="h-6 w-6" />
+            </button>
+
+            <button
+              type="button"
+              aria-label="Next item"
+              onClick={(e) => {
+                e.stopPropagation();
+                stepLightbox(1);
+              }}
+              className="absolute right-4 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 md:right-8"
+            >
+              <ChevronRight className="h-6 w-6" />
+            </button>
+
+            <div
+              className="flex max-h-[90vh] max-w-5xl flex-col items-center"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {currentItem.type === 'video' && currentItem.videoSrc ? (
+                <video
+                  key={currentItem.id}
+                  src={currentItem.videoSrc}
+                  poster={currentItem.fallback}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="max-h-[78vh] max-w-full rounded-xl bg-black shadow-2xl"
+                />
+              ) : (
+                <motion.img
+                  key={currentItem.id}
+                  initial={{ scale: 0.94, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.94, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  src={currentItem.webp}
+                  alt={currentItem.title}
+                  className="max-h-[78vh] max-w-full rounded-xl object-contain shadow-2xl"
+                />
+              )}
+              <div className="mt-4 flex flex-col items-center gap-1 text-center">
+                <p className="font-heading italic text-2xl text-white">{currentItem.title}</p>
+                <p className="text-xs uppercase tracking-widest text-white/65">
+                  {currentItem.categoryLabel} · {lightboxIndex + 1} / {filteredItems.length}
+                </p>
+              </div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

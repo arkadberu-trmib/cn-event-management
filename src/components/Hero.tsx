@@ -1,64 +1,91 @@
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Play } from 'lucide-react';
+import { ArrowUpRight, Globe, HeartHandshake, Sparkles, Star } from 'lucide-react';
 import { BlurText } from './BlurText';
 
 export function Hero() {
   return (
-    <section id="home" className="relative h-screen flex items-center justify-center">
-      {/* Content */}
-      <div className="relative z-10 container mx-auto px-6 lg:px-16 flex flex-col items-start mt-20">
-        
+    <section id="home" className="relative flex min-h-screen flex-col justify-between pt-28 pb-10">
+      <div className="container relative z-10 mx-auto my-auto flex flex-col items-start px-6 lg:px-16">
         {/* Badge */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-          className="liquid-glass rounded-full flex items-center p-1 pr-4 mb-6"
+          transition={{ duration: 0.6, ease: 'easeOut' }}
+          className="liquid-glass mb-6 flex items-center rounded-full p-1 pr-4"
         >
-          <span className="bg-primary text-white text-xs font-bold px-3 py-1 rounded-full mr-3">
+          <span className="mr-3 rounded-full bg-primary px-3 py-1 text-xs font-bold text-white">
             New
           </span>
-          <span className="text-white/90 text-sm font-medium font-body">
+          <span className="font-body text-sm font-medium text-white/90">
             Now Booking 2027 / 2028
           </span>
         </motion.div>
 
-        {/* Heading */}
-        <BlurText 
-          text="Beautiful Events, Effortlessly Planned" 
-          className="text-5xl sm:text-6xl md:text-7xl lg:text-[5.5rem] font-heading italic text-white leading-[0.9] max-w-3xl tracking-normal mb-8 drop-shadow-lg"
+        {/* Semantic H1 Heading */}
+        <BlurText
+          as="h1"
+          text="Beautiful Events, Effortlessly Planned"
+          className="mb-8 max-w-3xl font-heading italic text-5xl leading-[0.94] tracking-normal text-white drop-shadow-lg sm:text-6xl md:text-7xl lg:text-[5.5rem]"
         />
 
         {/* Subheading */}
         <motion.p
           initial={{ filter: 'blur(10px)', opacity: 0, y: 20 }}
           animate={{ filter: 'blur(0px)', opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.6 }}
-          className="text-white/90 text-lg md:text-xl font-body max-w-xl leading-relaxed mb-10 drop-shadow"
+          transition={{ duration: 0.8, delay: 0.55 }}
+          className="mb-10 max-w-xl font-body text-lg leading-relaxed text-white/90 drop-shadow md:text-xl"
         >
           We create unforgettable events that feel effortlessly elegant and timelessly refined. Let Nina and Char bring your vision to life.
         </motion.p>
 
         {/* CTA Buttons */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.8 }}
-          className="flex flex-col sm:flex-row items-center gap-6"
+          transition={{ duration: 0.6, delay: 0.75 }}
+          className="flex w-full flex-col items-stretch gap-4 sm:w-auto sm:flex-row sm:items-center sm:gap-5"
         >
-          <a href="#services" className="w-full sm:w-auto liquid-glass rounded-full px-8 py-3.5 flex items-center justify-center gap-2 text-white font-medium hover:bg-white/15 transition-colors">
-            Our Services
-            <ArrowUpRight className="w-5 h-5" />
+          <a
+            href="#quote"
+            className="flex items-center justify-center gap-2 rounded-full bg-primary px-8 py-3.5 font-medium text-white shadow-lg shadow-black/25 transition-all hover:-translate-y-0.5 hover:bg-primary/90"
+          >
+            Get a Custom Quote
+            <ArrowUpRight className="h-5 w-5" />
           </a>
-          <a href="#quote" className="w-full sm:w-auto flex items-center justify-center gap-2 font-medium text-white hover:text-white/80 transition-colors">
-            <span className="flex items-center justify-center w-10 h-10 rounded-full border border-white/30 bg-white/10 backdrop-blur-sm">
-              <Play className="w-4 h-4 ml-0.5 fill-current" />
-            </span>
-            Book Now
+          <a
+            href="#services"
+            className="liquid-glass flex items-center justify-center gap-2 rounded-full border border-white/25 px-8 py-3.5 font-medium text-white transition-colors hover:bg-white/15"
+          >
+            Explore Packages &amp; Estimator
+            <Sparkles className="h-4 w-4 text-primary" />
           </a>
         </motion.div>
-
       </div>
+
+      {/* Subtle Trust Strip */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, delay: 0.9 }}
+        className="container relative z-10 mx-auto mt-12 px-6 lg:px-16"
+      >
+        <div className="liquid-glass flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/15 px-6 py-4 text-xs font-medium tracking-wide text-white/85 sm:text-sm">
+          <div className="flex items-center gap-2">
+            <HeartHandshake className="h-4 w-4 shrink-0 text-primary" />
+            <span>Sister Duo Tandem — Planner &amp; Emcee</span>
+          </div>
+          <span className="hidden text-white/25 md:inline">|</span>
+          <div className="flex items-center gap-2">
+            <Globe className="h-4 w-4 shrink-0 text-primary" />
+            <span>Cultural &amp; Filipino Wedding Specialists</span>
+          </div>
+          <span className="hidden text-white/25 md:inline">|</span>
+          <div className="flex items-center gap-2">
+            <Star className="h-4 w-4 shrink-0 fill-primary text-primary" />
+            <span>5.0 Client Love Notes Across Weddings &amp; Celebrations</span>
+          </div>
+        </div>
+      </motion.div>
     </section>
   );
 }
