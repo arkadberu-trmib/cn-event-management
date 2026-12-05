@@ -94,7 +94,7 @@ const PORTFOLIO_ITEMS: PortfolioItem[] = [
     type: 'image',
     webp: '/images/gallery/carmina_and_adrianne.jpg',
     fallback: '/images/gallery/carmina_and_adrianne.jpg',
-    title: 'Carmina & Adrianne',
+    title: 'Carmina & Adrian',
     category: 'weddings',
     categoryLabel: 'Church Ceremony',
     caption: 'Timeless cathedral veil and classic church ceremony moments.',
