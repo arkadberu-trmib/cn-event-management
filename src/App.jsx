@@ -13,6 +13,7 @@ function App() {
   const contactEmail = 'eventmanagement.cn@gmail.com';
   const instagramUrl = 'https://www.instagram.com/eventmanagement.cn?igsh=Z3d3djlocGthNTI5';
   const facebookUrl = 'https://www.facebook.com/share/1CppSJWD8E/?mibextid=wwXIfr';
+  const youtubeUrl = 'https://www.youtube.com/@CNEvent';
 
   const [selectedServices, setSelectedServices] = useState(['Day-of Coordination']);
   const [bundleNotice, setBundleNotice] = useState('');
@@ -85,6 +86,9 @@ function App() {
             </a>
             <a href={facebookUrl} target="_blank" rel="noreferrer" className="transition-colors hover:text-white">
               Facebook
+            </a>
+            <a href={youtubeUrl} target="_blank" rel="noreferrer" className="transition-colors hover:text-white">
+              YouTube
             </a>
             <a href="#services" className="transition-colors hover:text-white">
               Packages
