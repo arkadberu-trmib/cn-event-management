@@ -5,12 +5,20 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, ChevronUp, Images, Instagram, 
 
 type PortfolioCategory = 'all' | 'weddings' | 'behind-the-scenes' | 'celebrations';
 
+type AlbumPhoto = {
+  webp: string;
+  fallback: string;
+  caption: string;
+};
+
 type PortfolioItem = {
   id: string;
-  type: 'image' | 'video';
+  type: 'image' | 'video' | 'album';
   webp: string;
   fallback: string;
   videoSrc?: string;
+  album?: AlbumPhoto[];
+  objectPosition?: 'top' | 'center';
   title: string;
   category: Exclude<PortfolioCategory, 'all'>;
   categoryLabel: string;
@@ -18,6 +26,105 @@ type PortfolioItem = {
 };
 
 const PORTFOLIO_ITEMS: PortfolioItem[] = [
+  {
+    id: 'janina-and-james',
+    type: 'image',
+    webp: '/images/gallery/janina_and_james.webp',
+    fallback: '/images/gallery/janina_and_james.jpg',
+    title: 'Janina & James',
+    category: 'weddings',
+    categoryLabel: 'Morgan Creek Golf Course',
+    caption: 'Timeless garden wedding portraits framed by lush white hydrangeas at Morgan Creek Golf Course.',
+  },
+  {
+    id: 'kristin-and-julia',
+    type: 'image',
+    webp: '/images/gallery/kristin_and_julia.webp',
+    fallback: '/images/gallery/kristin_and_julia.jpg',
+    objectPosition: 'center',
+    title: 'Kristin & Julia',
+    category: 'weddings',
+    categoryLabel: 'Tipsy Squirrel · July 18, 2026',
+    caption: 'Sunlit outdoor vows beneath weeping willows and a draped dusty-blue floral arch at Tipsy Squirrel.',
+  },
+  {
+    id: 'decor-setup-collection',
+    type: 'album',
+    webp: '/images/gallery/decor_setup_03.webp',
+    fallback: '/images/gallery/decor_setup_03.jpg',
+    objectPosition: 'center',
+    title: 'Decor Setup Collection',
+    category: 'behind-the-scenes',
+    categoryLabel: 'Decor Styling',
+    caption: 'Full ceremony & reception styling — sweetheart table, lanterns, welcome signage, seating chart, and custom details.',
+    album: [
+      {
+        webp: '/images/gallery/decor_setup_03.webp',
+        fallback: '/images/gallery/decor_setup_03.jpg',
+        caption: 'Candlelit sweetheart table styled with draped tulle, greenery garland, and a stone-hearth backdrop.',
+      },
+      {
+        webp: '/images/gallery/decor_setup_12.webp',
+        fallback: '/images/gallery/decor_setup_12.jpg',
+        caption: 'Full reception room reveal with warm wood ceilings, wagon-wheel chandelier, and glowing lantern tables.',
+      },
+      {
+        webp: '/images/gallery/decor_setup_05.webp',
+        fallback: '/images/gallery/decor_setup_05.jpg',
+        caption: 'Outdoor ceremony aisle lined with white rose petals leading to a draped willow-tree arch.',
+      },
+      {
+        webp: '/images/gallery/decor_setup_04.webp',
+        fallback: '/images/gallery/decor_setup_04.jpg',
+        caption: 'Rustic wood-slice centerpiece featuring a warm lantern, acrylic table number, and ivory-and-blue blooms.',
+      },
+      {
+        webp: '/images/gallery/decor_setup_01.webp',
+        fallback: '/images/gallery/decor_setup_01.jpg',
+        caption: 'Beaded glass charger paired with a navy chiffon napkin, pearl ring, and delicate greenery sprig.',
+      },
+      {
+        webp: '/images/gallery/decor_setup_08.webp',
+        fallback: '/images/gallery/decor_setup_08.jpg',
+        caption: 'Place-setting detail with handwritten calligraphy place cards and emcee microphone ready for the night.',
+      },
+      {
+        webp: '/images/gallery/decor_setup_06.webp',
+        fallback: '/images/gallery/decor_setup_06.jpg',
+        caption: 'Acrylic ceremony welcome sign tucked beside a mossy willow tree with rustic candle crate and eucalyptus.',
+      },
+      {
+        webp: '/images/gallery/decor_setup_13.webp',
+        fallback: '/images/gallery/decor_setup_13.jpg',
+        caption: 'Reception entrance vignette pairing floral acrylic welcome signage with a satin-ribbon couple portrait.',
+      },
+      {
+        webp: '/images/gallery/decor_setup_11.webp',
+        fallback: '/images/gallery/decor_setup_11.jpg',
+        caption: 'Rustic oak wine barrel cards station paired with a custom floral-crowned seating chart.',
+      },
+      {
+        webp: '/images/gallery/decor_setup_09.webp',
+        fallback: '/images/gallery/decor_setup_09.jpg',
+        caption: 'Bistro-lit entry display blending warm wood doors, cards box, candles, and seating chart.',
+      },
+      {
+        webp: '/images/gallery/decor_setup_07.webp',
+        fallback: '/images/gallery/decor_setup_07.jpg',
+        caption: 'Close-up of the framed seating chart topped with navy, dusty-blue, and cream roses.',
+      },
+      {
+        webp: '/images/gallery/decor_setup_02.webp',
+        fallback: '/images/gallery/decor_setup_02.jpg',
+        caption: 'Glass terrarium cards box, glowing pillar candles, and blue-and-white florals on a wine barrel.',
+      },
+      {
+        webp: '/images/gallery/decor_setup_10.webp',
+        fallback: '/images/gallery/decor_setup_10.jpg',
+        caption: 'Live guest illustration station styled with fairy lights, mini wooden easels, and a custom chalkboard sign.',
+      },
+    ],
+  },
   {
     id: 'c-and-r',
     type: 'image',
@@ -208,6 +315,7 @@ export function Portfolio() {
   const [activeFilter, setActiveFilter] = useState<PortfolioCategory>('all');
   const [showAll, setShowAll] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [albumIndex, setAlbumIndex] = useState(0);
 
   const filteredItems =
     activeFilter === 'all' ? PORTFOLIO_ITEMS : PORTFOLIO_ITEMS.filter((item) => item.category === activeFilter);
@@ -215,6 +323,34 @@ export function Portfolio() {
   const visibleItems = activeFilter === 'all' && !showAll ? filteredItems.slice(0, 8) : filteredItems;
 
   const currentItem = lightboxIndex !== null ? filteredItems[lightboxIndex] ?? null : null;
+  const currentAlbum = currentItem?.type === 'album' && currentItem.album?.length ? currentItem.album : null;
+  const currentAlbumPhoto = currentAlbum ? currentAlbum[albumIndex] ?? currentAlbum[0] : null;
+
+  const openLightbox = (idx: number) => {
+    setLightboxIndex(idx);
+    setAlbumIndex(0);
+  };
+
+  const stepAlbum = (dir: number) => {
+    if (!currentAlbum) return;
+    setAlbumIndex((prev) => (prev + dir + currentAlbum.length) % currentAlbum.length);
+  };
+
+  const stepItem = (dir: number) => {
+    setLightboxIndex((prev) => {
+      if (prev === null) return null;
+      return (prev + dir + filteredItems.length) % filteredItems.length;
+    });
+    setAlbumIndex(0);
+  };
+
+  const stepLightbox = (dir: number) => {
+    if (currentAlbum) {
+      stepAlbum(dir);
+      return;
+    }
+    stepItem(dir);
+  };
 
   useEffect(() => {
     if (lightboxIndex === null) return;
@@ -227,9 +363,17 @@ export function Portfolio() {
       if (e.key === 'Escape') {
         setLightboxIndex(null);
       } else if (e.key === 'ArrowRight') {
-        setLightboxIndex((prev) => (prev === null ? null : (prev + 1) % filteredItems.length));
+        if (currentAlbum) {
+          setAlbumIndex((prev) => (prev + 1) % currentAlbum.length);
+        } else {
+          setLightboxIndex((prev) => (prev === null ? null : (prev + 1) % filteredItems.length));
+        }
       } else if (e.key === 'ArrowLeft') {
-        setLightboxIndex((prev) => (prev === null ? null : (prev - 1 + filteredItems.length) % filteredItems.length));
+        if (currentAlbum) {
+          setAlbumIndex((prev) => (prev - 1 + currentAlbum.length) % currentAlbum.length);
+        } else {
+          setLightboxIndex((prev) => (prev === null ? null : (prev - 1 + filteredItems.length) % filteredItems.length));
+        }
       }
     };
 
@@ -239,14 +383,7 @@ export function Portfolio() {
       document.documentElement.style.overflow = prevHtmlOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [lightboxIndex, filteredItems.length]);
-
-  const stepLightbox = (dir: number) => {
-    setLightboxIndex((prev) => {
-      if (prev === null) return null;
-      return (prev + dir + filteredItems.length) % filteredItems.length;
-    });
-  };
+  }, [lightboxIndex, filteredItems.length, currentAlbum]);
 
   return (
     <section
@@ -304,6 +441,7 @@ export function Portfolio() {
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {visibleItems.map((item, idx) => {
           const isVideo = item.type === 'video';
+          const isAlbum = item.type === 'album' && Boolean(item.album?.length);
           return (
             <motion.button
               key={item.id}
@@ -312,7 +450,7 @@ export function Portfolio() {
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true, margin: '-40px' }}
               transition={{ delay: Math.min(idx * 0.05, 0.3), duration: 0.45 }}
-              onClick={() => setLightboxIndex(idx)}
+              onClick={() => openLightbox(idx)}
               className="group relative aspect-[4/5] overflow-hidden rounded-2xl border border-white/20 text-left shadow-lg"
             >
               <picture className="block h-full w-full">
@@ -322,7 +460,7 @@ export function Portfolio() {
                   alt={item.title}
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                  className={`h-full w-full object-cover ${item.objectPosition === 'center' ? 'object-center' : 'object-top'} transition-transform duration-700 group-hover:scale-105`}
                 />
               </picture>
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-95" />
@@ -341,6 +479,13 @@ export function Portfolio() {
                 </>
               )}
 
+              {isAlbum && item.album && (
+                <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-primary/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white shadow-md backdrop-blur-md">
+                  <Images className="h-3 w-3" />
+                  {item.album.length} Photos
+                </div>
+              )}
+
               <div className="absolute bottom-0 left-0 right-0 p-4">
                 <span className="inline-block rounded-full border border-white/25 bg-black/45 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white/90 backdrop-blur-md">
                   {item.categoryLabel}
@@ -351,7 +496,13 @@ export function Portfolio() {
                     <p className="mt-0.5 line-clamp-1 text-xs text-white/75">{item.caption}</p>
                   </div>
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/15 text-white backdrop-blur-md transition-transform group-hover:scale-110">
-                    {isVideo ? <Play className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+                    {isVideo ? (
+                      <Play className="h-3.5 w-3.5" />
+                    ) : isAlbum ? (
+                      <Images className="h-3.5 w-3.5" />
+                    ) : (
+                      <Maximize2 className="h-3.5 w-3.5" />
+                    )}
                   </span>
                 </div>
               </div>
@@ -460,7 +611,7 @@ export function Portfolio() {
                 </button>
 
                 <div
-                  className="flex max-h-[90vh] w-full max-w-5xl flex-col items-center px-10 sm:px-14"
+                  className="flex max-h-[92vh] w-full max-w-5xl flex-col items-center px-10 sm:px-14"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {currentItem.type === 'video' && currentItem.videoSrc ? (
@@ -474,24 +625,85 @@ export function Portfolio() {
                       preload="metadata"
                       className="max-h-[75vh] max-w-full rounded-xl bg-black shadow-2xl"
                     />
+                  ) : currentAlbum && currentAlbumPhoto ? (
+                    <motion.picture
+                      key={`${currentItem.id}-${albumIndex}`}
+                      initial={{ scale: 0.96, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      exit={{ scale: 0.96, opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="flex items-center justify-center"
+                    >
+                      <source srcSet={currentAlbumPhoto.webp} type="image/webp" />
+                      <img
+                        src={currentAlbumPhoto.fallback}
+                        alt={`${currentItem.title} — ${albumIndex + 1} of ${currentAlbum.length}`}
+                        className="max-h-[66vh] max-w-full rounded-xl object-contain shadow-2xl"
+                      />
+                    </motion.picture>
                   ) : (
-                    <motion.img
+                    <motion.picture
                       key={currentItem.id}
                       initial={{ scale: 0.94, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       exit={{ scale: 0.94, opacity: 0 }}
                       transition={{ duration: 0.2 }}
-                      src={currentItem.webp}
-                      alt={currentItem.title}
-                      className="max-h-[75vh] max-w-full rounded-xl object-contain shadow-2xl"
-                    />
+                      className="flex items-center justify-center"
+                    >
+                      <source
+                        srcSet={currentItem.webp}
+                        type={currentItem.webp.endsWith('.webp') ? 'image/webp' : 'image/jpeg'}
+                      />
+                      <img
+                        src={currentItem.fallback}
+                        alt={currentItem.title}
+                        className="max-h-[75vh] max-w-full rounded-xl object-contain shadow-2xl"
+                      />
+                    </motion.picture>
                   )}
+
                   <div className="mt-4 flex flex-col items-center gap-1 text-center">
                     <p className="font-heading italic text-2xl text-white">{currentItem.title}</p>
-                    <p className="text-xs uppercase tracking-widest text-white/70">
-                      {currentItem.categoryLabel} · {lightboxIndex + 1} / {filteredItems.length}
+                    <p className="max-w-xl text-xs text-white/80">
+                      {currentAlbumPhoto ? currentAlbumPhoto.caption : currentItem.caption}
+                    </p>
+                    <p className="text-[11px] uppercase tracking-widest text-white/60">
+                      {currentAlbum
+                        ? `${currentItem.categoryLabel} · Photo ${albumIndex + 1} / ${currentAlbum.length}`
+                        : `${currentItem.categoryLabel} · ${lightboxIndex + 1} / ${filteredItems.length}`}
                     </p>
                   </div>
+
+                  {currentAlbum && (
+                    <div className="mt-3 flex max-w-full items-center gap-2 overflow-x-auto px-2 pb-1">
+                      {currentAlbum.map((photo, thumbIdx) => {
+                        const isActive = thumbIdx === albumIndex;
+                        return (
+                          <button
+                            key={photo.fallback}
+                            type="button"
+                            aria-label={`View decor photo ${thumbIdx + 1}`}
+                            onClick={() => setAlbumIndex(thumbIdx)}
+                            className={`touch-manipulation relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border-2 transition-all ${
+                              isActive
+                                ? 'scale-105 border-primary opacity-100 shadow-lg'
+                                : 'border-white/20 opacity-55 hover:opacity-90'
+                            }`}
+                          >
+                            <picture className="block h-full w-full">
+                              <source srcSet={photo.webp} type="image/webp" />
+                              <img
+                                src={photo.fallback}
+                                alt=""
+                                loading="lazy"
+                                className="h-full w-full object-cover"
+                              />
+                            </picture>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </motion.div>
             )}
