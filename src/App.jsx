@@ -81,13 +81,13 @@ function App() {
             {contactEmail}
           </a>
           <div className="mb-12 mt-6 flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm text-white/70">
-            <a href={instagramUrl} target="_blank" rel="noreferrer" className="transition-colors hover:text-white">
+            <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white">
               Instagram
             </a>
-            <a href={facebookUrl} target="_blank" rel="noreferrer" className="transition-colors hover:text-white">
+            <a href={facebookUrl} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white">
               Facebook
             </a>
-            <a href={youtubeUrl} target="_blank" rel="noreferrer" className="transition-colors hover:text-white">
+            <a href={youtubeUrl} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white">
               YouTube
             </a>
             <a href="#services" className="transition-colors hover:text-white">

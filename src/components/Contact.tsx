@@ -1,4 +1,4 @@
-import { useState, FormEvent } from 'react';
+import { useState, useRef, FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import { Send, CheckCircle, AlertCircle, Loader2, Mail, Check, Plus, ChevronDown, Sparkles } from 'lucide-react';
 import emailjs from '@emailjs/browser';
@@ -8,6 +8,10 @@ const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
 const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
 const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 const TO_EMAIL = 'eventmanagement.cn@gmail.com';
+const SUBMIT_COOLDOWN_MS = 30000;
+const MIN_HUMAN_SUBMIT_MS = 1500;
+const sanitizeHeaderLine = (value: string, maxLen: number) =>
+  value.replace(/[\r\n]+/g, ' ').trim().slice(0, maxLen);
 
 type FormState = 'idle' | 'loading' | 'success' | 'error';
 
@@ -29,6 +33,9 @@ interface ContactProps {
 export function Contact({ selectedServices, onToggleService, bundleNotice, onClearBundle }: ContactProps) {
   const [formState, setFormState] = useState<FormState>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const [honeypot, setHoneypot] = useState('');
+  const mountedAtRef = useRef<number>(Date.now());
+  const lastSubmittedAtRef = useRef<number>(0);
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -45,26 +52,53 @@ export function Contact({ selectedServices, onToggleService, bundleNotice, onCle
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+
+    // Silent bot trap: honeypot filled or instantaneous automated post
+    if (honeypot.trim() !== '' || Date.now() - mountedAtRef.current < MIN_HUMAN_SUBMIT_MS) {
+      setFormState('success');
+      return;
+    }
+
+    // Client cooldown to prevent duplicate or rapid-fire submissions
+    if (lastSubmittedAtRef.current && Date.now() - lastSubmittedAtRef.current < SUBMIT_COOLDOWN_MS) {
+      setErrorMessage('Please wait a moment before sending another inquiry.');
+      setFormState('error');
+      return;
+    }
+
+    const cleanName = sanitizeHeaderLine(form.name, 120);
+    const cleanEmail = sanitizeHeaderLine(form.email, 180);
+    const cleanType = sanitizeHeaderLine(form.type, 60);
+    const cleanDate = sanitizeHeaderLine(form.date, 80) || 'Not specified';
+    const cleanLocation = sanitizeHeaderLine(form.location, 160) || 'Not specified';
+    const cleanGuests = sanitizeHeaderLine(form.guests, 60);
+    const cleanMessage = form.message.trim().slice(0, 3000);
+
+    if (!cleanName || !cleanEmail || !cleanMessage) {
+      setErrorMessage('Please complete all required fields.');
+      setFormState('error');
+      return;
+    }
+
     setFormState('loading');
     setErrorMessage('');
-    const eventDate = form.date || 'Not specified';
     const servicesText = selectedServices.length > 0 ? selectedServices.join(', ') : 'Not specified';
     const fullMessage = [
-      `Name: ${form.name}`,
-      `Email: ${form.email}`,
+      `Name: ${cleanName}`,
+      `Email: ${cleanEmail}`,
       `Services Interested In: ${servicesText}`,
-      `Event Type: ${form.type}`,
-      `Estimated Date: ${eventDate}`,
-      `Venue / City: ${form.location || 'Not specified'}`,
-      `Estimated Guest Count: ${form.guests}`,
+      `Event Type: ${cleanType}`,
+      `Estimated Date: ${cleanDate}`,
+      `Venue / City: ${cleanLocation}`,
+      `Estimated Guest Count: ${cleanGuests}`,
       '',
       'Event Details:',
-      form.message,
+      cleanMessage,
     ].join('\n');
 
     try {
       if (!isEmailJsConfigured) {
-        throw new Error('Email service is not configured yet.');
+        throw new Error('UNCONFIGURED');
       }
 
       await emailjs.send(
@@ -72,16 +106,17 @@ export function Contact({ selectedServices, onToggleService, bundleNotice, onCle
         TEMPLATE_ID,
         {
           to_email: TO_EMAIL,
-          from_name: form.name,
-          from_email: form.email,
-          reply_to: form.email,
-          event_type: form.type,
-          event_date: eventDate,
-          subject: `New ${form.type} inquiry from ${form.name}`,
+          from_name: cleanName,
+          from_email: cleanEmail,
+          reply_to: cleanEmail,
+          event_type: cleanType,
+          event_date: cleanDate,
+          subject: `New ${cleanType} inquiry from ${cleanName}`,
           message: fullMessage,
         },
         { publicKey: PUBLIC_KEY }
       );
+      lastSubmittedAtRef.current = Date.now();
       setFormState('success');
       setForm({
         name: '',
@@ -92,15 +127,8 @@ export function Contact({ selectedServices, onToggleService, bundleNotice, onCle
         guests: 'Not sure yet',
         message: '',
       });
-    } catch (error) {
-      const statusText =
-        error && typeof error === 'object' && 'text' in error
-          ? String(error.text)
-          : error instanceof Error
-            ? error.message
-            : '';
-
-      setErrorMessage(statusText || `Please email us directly at ${TO_EMAIL}.`);
+    } catch {
+      setErrorMessage(`We could not send your inquiry right now. Please email us directly at ${TO_EMAIL}.`);
       setFormState('error');
     }
   };
@@ -170,6 +198,19 @@ export function Contact({ selectedServices, onToggleService, bundleNotice, onCle
             className="relative z-10 space-y-6"
             onSubmit={handleSubmit}
           >
+            {/* Anti-spam honeypot field */}
+            <div className="sr-only" aria-hidden="true">
+              <label htmlFor="quote-website">Website</label>
+              <input
+                id="quote-website"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </div>
             {/* Bundle Notice Banner */}
             {bundleNotice && (
               <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/40 bg-primary/15 px-4 py-3 text-sm text-white">
@@ -223,6 +264,8 @@ export function Contact({ selectedServices, onToggleService, bundleNotice, onCle
                   value={form.name}
                   onChange={handleChange}
                   required
+                  maxLength={120}
+                  autoComplete="name"
                   className="w-full rounded-lg border border-white/20 bg-black/25 px-4 py-3 text-white placeholder-white/40 transition-colors focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/50"
                   placeholder="Jane Doe"
                 />
@@ -237,6 +280,8 @@ export function Contact({ selectedServices, onToggleService, bundleNotice, onCle
                   value={form.email}
                   onChange={handleChange}
                   required
+                  maxLength={180}
+                  autoComplete="email"
                   className="w-full rounded-lg border border-white/20 bg-black/25 px-4 py-3 text-white placeholder-white/40 transition-colors focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/50"
                   placeholder="jane@example.com"
                 />
@@ -274,6 +319,7 @@ export function Contact({ selectedServices, onToggleService, bundleNotice, onCle
                   id="date"
                   value={form.date}
                   onChange={handleChange}
+                  maxLength={80}
                   className="w-full rounded-lg border border-white/20 bg-black/25 px-4 py-3 text-white placeholder-white/40 transition-colors focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/50"
                   placeholder="e.g., Fall 2027 or Oct 16, 2027"
                 />
@@ -290,6 +336,7 @@ export function Contact({ selectedServices, onToggleService, bundleNotice, onCle
                   id="location"
                   value={form.location}
                   onChange={handleChange}
+                  maxLength={160}
                   className="w-full rounded-lg border border-white/20 bg-black/25 px-4 py-3 text-white placeholder-white/40 transition-colors focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/50"
                   placeholder="Venue name or city"
                 />
@@ -325,6 +372,7 @@ export function Contact({ selectedServices, onToggleService, bundleNotice, onCle
                 value={form.message}
                 onChange={handleChange}
                 required
+                maxLength={3000}
                 rows={4}
                 className="w-full resize-none rounded-lg border border-white/20 bg-black/25 px-4 py-3 text-white placeholder-white/40 transition-colors focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/50"
                 placeholder="Share your vision, cultural traditions, vibe, or any questions you have..."

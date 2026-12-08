@@ -8,6 +8,10 @@ const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
 const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
 const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 const TO_EMAIL = 'eventmanagement.cn@gmail.com';
+const SUBMIT_COOLDOWN_MS = 30000;
+const MIN_HUMAN_SUBMIT_MS = 1200;
+const sanitizeHeaderLine = (value: string, maxLen: number) =>
+  value.replace(/[\r\n]+/g, ' ').trim().slice(0, maxLen);
 
 type FormState = 'idle' | 'loading' | 'success' | 'error';
 type Testimonial = {
@@ -100,6 +104,9 @@ export function Testimonials() {
   const [carouselDirection, setCarouselDirection] = useState<'left' | 'right'>('right');
   const [formState, setFormState] = useState<FormState>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const [honeypot, setHoneypot] = useState('');
+  const modalOpenedAtRef = useRef<number>(0);
+  const lastSubmittedAtRef = useRef<number>(0);
   const touchStartX = useRef(0);
   const [form, setForm] = useState({
     name: '',
@@ -187,24 +194,48 @@ export function Testimonials() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+
+    // Silent bot trap: honeypot filled or instantaneous automated post
+    if (honeypot.trim() !== '' || (modalOpenedAtRef.current && Date.now() - modalOpenedAtRef.current < MIN_HUMAN_SUBMIT_MS)) {
+      setFormState('success');
+      return;
+    }
+
+    if (lastSubmittedAtRef.current && Date.now() - lastSubmittedAtRef.current < SUBMIT_COOLDOWN_MS) {
+      setErrorMessage('Please wait a moment before sending another love note.');
+      setFormState('error');
+      return;
+    }
+
+    const cleanName = sanitizeHeaderLine(form.name, 120);
+    const cleanEmail = sanitizeHeaderLine(form.email, 180);
+    const cleanEvent = sanitizeHeaderLine(form.event, 120) || 'Not specified';
+    const cleanMessage = form.message.trim().slice(0, 3000);
+
+    if (!cleanName || !cleanEmail || !cleanMessage) {
+      setErrorMessage('Please complete all required fields.');
+      setFormState('error');
+      return;
+    }
+
     setFormState('loading');
     setErrorMessage('');
 
     const fullMessage = [
       'New love note submission',
       '',
-      `Name: ${form.name}`,
-      `Email: ${form.email}`,
-      `Event: ${form.event || 'Not specified'}`,
+      `Name: ${cleanName}`,
+      `Email: ${cleanEmail}`,
+      `Event: ${cleanEvent}`,
       `Permission to feature publicly: ${form.permission ? 'Yes' : 'No'}`,
       '',
       'Love Note:',
-      form.message,
+      cleanMessage,
     ].join('\n');
 
     try {
       if (!isEmailJsConfigured) {
-        throw new Error('Email service is not configured yet.');
+        throw new Error('UNCONFIGURED');
       }
 
       await emailjs.send(
@@ -212,28 +243,22 @@ export function Testimonials() {
         TEMPLATE_ID,
         {
           to_email: TO_EMAIL,
-          from_name: form.name,
-          from_email: form.email,
-          reply_to: form.email,
+          from_name: cleanName,
+          from_email: cleanEmail,
+          reply_to: cleanEmail,
           event_type: 'love note',
-          event_date: form.event || 'Not specified',
-          subject: `New love note from ${form.name}`,
+          event_date: cleanEvent,
+          subject: `New love note from ${cleanName}`,
           message: fullMessage,
         },
         { publicKey: PUBLIC_KEY }
       );
 
+      lastSubmittedAtRef.current = Date.now();
       setFormState('success');
       setForm({ name: '', email: '', event: '', message: '', permission: false });
-    } catch (error) {
-      const statusText =
-        error && typeof error === 'object' && 'text' in error
-          ? String(error.text)
-          : error instanceof Error
-            ? error.message
-            : '';
-
-      setErrorMessage(statusText || `Please email us directly at ${TO_EMAIL}.`);
+    } catch {
+      setErrorMessage(`We could not send your note right now. Please email us directly at ${TO_EMAIL}.`);
       setFormState('error');
     }
   };
@@ -367,7 +392,10 @@ export function Testimonials() {
       >
         <button
           type="button"
-          onClick={() => setIsOpen(true)}
+          onClick={() => {
+            modalOpenedAtRef.current = Date.now();
+            setIsOpen(true);
+          }}
           className="liquid-glass inline-flex items-center justify-center gap-2 rounded-full border border-white/30 px-8 py-3.5 text-sm font-medium text-white shadow-lg transition-colors hover:bg-white/15"
         >
           Leave a Love Note
@@ -482,6 +510,19 @@ export function Testimonials() {
                       </div>
                     ) : (
                       <form onSubmit={handleSubmit} className="space-y-5">
+                        {/* Anti-spam honeypot field */}
+                        <div className="sr-only" aria-hidden="true">
+                          <label htmlFor="testimonial-website">Website</label>
+                          <input
+                            id="testimonial-website"
+                            name="website"
+                            type="text"
+                            tabIndex={-1}
+                            autoComplete="off"
+                            value={honeypot}
+                            onChange={(e) => setHoneypot(e.target.value)}
+                          />
+                        </div>
                         <div className="grid gap-5 md:grid-cols-2">
                           <div className="space-y-2">
                             <label htmlFor="testimonial-name" className="text-sm font-medium text-white/90">
@@ -494,6 +535,8 @@ export function Testimonials() {
                               value={form.name}
                               onChange={handleChange}
                               required
+                              maxLength={120}
+                              autoComplete="name"
                               className="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-white placeholder-white/40 focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/50"
                               placeholder="Jane Doe"
                             />
@@ -509,6 +552,8 @@ export function Testimonials() {
                               value={form.email}
                               onChange={handleChange}
                               required
+                              maxLength={180}
+                              autoComplete="email"
                               className="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-white placeholder-white/40 focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/50"
                               placeholder="jane@example.com"
                             />
@@ -525,6 +570,7 @@ export function Testimonials() {
                             type="text"
                             value={form.event}
                             onChange={handleChange}
+                            maxLength={120}
                             className="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-white placeholder-white/40 focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/50"
                             placeholder="Wedding, birthday, shower..."
                           />
@@ -540,6 +586,7 @@ export function Testimonials() {
                             value={form.message}
                             onChange={handleChange}
                             required
+                            maxLength={3000}
                             rows={5}
                             className="w-full resize-none rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-white placeholder-white/40 focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/50"
                             placeholder="Tell us what you loved about your event..."

@@ -515,7 +515,7 @@ export function Portfolio() {
           <a
             href="https://www.instagram.com/eventmanagement.cn?igsh=Z3d3djlocGthNTI5"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="group relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-2xl border border-white/20 bg-gradient-to-br from-primary/25 via-[#1f3444]/60 to-black/45 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-white/40"
           >
             <div className="flex items-center justify-between">
