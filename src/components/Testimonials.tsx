@@ -264,8 +264,8 @@ export function Testimonials() {
   };
 
   return (
-    <section id="testimonials" className="container relative mx-auto scroll-mt-24 overflow-hidden px-6 py-24 lg:px-16">
-      <div className="relative z-10 mb-14 text-center">
+    <section id="testimonials" className="container relative mx-auto scroll-mt-24 overflow-hidden px-5 py-14 sm:px-6 md:py-24 lg:px-16">
+      <div className="relative z-10 mb-10 text-center md:mb-14">
         <span className="mb-3 inline-block rounded-full border border-white/20 bg-white/5 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white/75">
           Client Stories
         </span>

@@ -33,9 +33,9 @@ export function FAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="container mx-auto scroll-mt-24 px-6 py-20 lg:px-16">
+    <section id="faq" className="container mx-auto scroll-mt-24 px-5 py-14 sm:px-6 md:py-20 lg:px-16">
       <div className="mx-auto max-w-4xl">
-        <div className="mb-12 text-center">
+        <div className="mb-9 text-center md:mb-12">
           <span className="mb-3 inline-block rounded-full border border-white/20 bg-white/5 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white/75">
             Common Questions
           </span>

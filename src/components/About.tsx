@@ -66,7 +66,7 @@ export function About() {
   const bioData = activeBio ? FOUNDER_BIOS[activeBio] : null;
 
   return (
-    <section id="about" className="container mx-auto scroll-mt-24 px-6 py-24 lg:px-16">
+    <section id="about" className="container mx-auto scroll-mt-24 px-5 py-14 sm:px-6 md:py-24 lg:px-16">
       <div className="flex flex-col items-center gap-14 lg:flex-row">
         {/* 4:3 Framing so both Nina & Char fit naturally */}
         <motion.div
@@ -138,17 +138,17 @@ export function About() {
                 <span className="text-xs font-semibold uppercase tracking-wider">Event Planner &amp; Coordinator</span>
               </div>
               <h3 className="font-heading text-2xl text-white">Nina</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-white/75">
+              <p className="mt-1.5 text-[15px] leading-relaxed text-white/85">
                 Trained in Wedding &amp; Event Management at Vancouver Community College with roots at GA&amp;A Events, Nina brings thoughtful planning, creativity, and genuine care to every celebration.
               </p>
-              <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] text-white/65">
+              <div className="mt-3 flex flex-wrap gap-1.5 text-xs text-white/80">
                 <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5">Vancouver</span>
                 <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5">VCC Trained</span>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveBio('nina')}
-                className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-white/85 transition-colors hover:text-primary"
+                className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-white/90 transition-colors hover:text-primary"
               >
                 Read Nina&apos;s Full Bio
                 <ArrowUpRight className="h-3.5 w-3.5" />
@@ -163,17 +163,17 @@ export function About() {
               <h3 className="font-heading text-2xl text-white">
                 Char <span className="font-body text-sm font-normal text-white/60">(Host Char)</span>
               </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-white/75">
+              <p className="mt-1.5 text-[15px] leading-relaxed text-white/85">
                 Former TV reporter for Balitang Vancouver on Shaw and seasoned GA&amp;A Events emcee, blending elegance, humour, warmth, and seamless program flow.
               </p>
-              <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] text-white/65">
+              <div className="mt-3 flex flex-wrap gap-1.5 text-xs text-white/80">
                 <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5">Host Char</span>
                 <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5">Broadcast &amp; Live MC</span>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveBio('char')}
-                className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-white/85 transition-colors hover:text-primary"
+                className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-white/90 transition-colors hover:text-primary"
               >
                 Read Char&apos;s Full Bio
                 <ArrowUpRight className="h-3.5 w-3.5" />

@@ -108,8 +108,12 @@ interface ServicesProps {
 
 export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
   const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
+  const [activeMobileId, setActiveMobileId] = useState<string>(SERVICE_LIST[0]?.id ?? '');
   const [selectedBaseId, setSelectedBaseId] = useState<string>('day-of');
   const [selectedAddons, setSelectedAddons] = useState<string[]>(['emcee']);
+
+  const activeMobileService =
+    SERVICE_LIST.find((s) => s.id === activeMobileId) || SERVICE_LIST[0];
 
   const toggleCard = (id: string) => {
     setExpandedCards((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -146,8 +150,8 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
   };
 
   return (
-    <section id="services" className="container mx-auto scroll-mt-24 px-6 py-24 lg:px-16">
-      <div className="mb-16 text-center">
+    <section id="services" className="container mx-auto scroll-mt-24 px-5 py-14 sm:px-6 md:py-24 lg:px-16">
+      <div className="mb-10 text-center md:mb-16">
         <span className="mb-3 inline-block rounded-full border border-white/20 bg-white/5 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white/75">
           Packages &amp; Add-Ons
         </span>
@@ -170,8 +174,88 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
         </motion.p>
       </div>
 
-      {/* 5 Service Cards */}
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-7 md:grid-cols-2 xl:grid-cols-6">
+      {/* Dedicated Adaptive Mobile Package Switcher (< 768px): compact selector + single expanded card */}
+      <div className="mb-10 space-y-4 md:hidden">
+        <div
+          role="tablist"
+          aria-label="Event packages"
+          className="grid grid-cols-2 gap-2.5"
+        >
+          {SERVICE_LIST.map((service, idx) => {
+            const isActive = service.id === activeMobileService.id;
+            const spanLast = idx === SERVICE_LIST.length - 1 && SERVICE_LIST.length % 2 === 1;
+            return (
+              <button
+                key={service.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveMobileId(service.id)}
+                className={`flex min-h-[48px] items-center justify-center rounded-xl border px-3 py-2.5 text-center text-sm font-semibold leading-tight transition-all ${
+                  spanLast ? 'col-span-2' : ''
+                } ${
+                  isActive
+                    ? 'border-primary bg-primary text-white shadow-md'
+                    : 'border-white/20 bg-white/5 text-white/85 hover:border-white/40'
+                }`}
+              >
+                {service.title}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="liquid-glass rounded-2xl border border-white/25 p-6 shadow-lg">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-white/80">
+              {activeMobileService.category}
+            </span>
+            {activeMobileService.badge && (
+              <span className="rounded-full bg-primary/90 px-3 py-1 text-xs font-semibold text-white">
+                {activeMobileService.badge}
+              </span>
+            )}
+          </div>
+
+          <h3 className="font-heading text-2xl leading-tight text-white">
+            {activeMobileService.title}
+          </h3>
+          <p className="mt-2.5 text-[15px] leading-relaxed text-white/85">
+            {activeMobileService.description}
+          </p>
+
+          <ul className="mt-4 space-y-2 border-t border-white/15 pt-4 text-sm leading-relaxed text-white/90">
+            {activeMobileService.includes.map((item) => (
+              <li key={item} className="flex items-start gap-2">
+                <Check className="mt-1 h-4 w-4 shrink-0 text-primary" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-5 flex flex-col gap-3 border-t border-white/15 pt-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wider text-white/75">
+                Investment
+              </span>
+              <span className="text-base font-semibold text-white">
+                {activeMobileService.priceLabel}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleInquireSingle(activeMobileService.title)}
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-md transition-colors hover:bg-primary/90"
+            >
+              Inquire About {activeMobileService.title}
+              <ArrowUpRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop 5 Service Cards (>= 768px — untouched) */}
+      <div className="mx-auto hidden max-w-6xl grid-cols-1 gap-7 md:grid md:grid-cols-2 xl:grid-cols-6">
         {SERVICE_LIST.map((service, i) => {
           const isOpen = !!expandedCards[service.id];
           return (
@@ -256,7 +340,7 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '-80px' }}
         transition={{ duration: 0.6 }}
-        className="liquid-glass mx-auto mt-14 max-w-5xl rounded-3xl border border-white/25 p-7 shadow-2xl md:p-10"
+        className="liquid-glass mx-auto mt-10 max-w-5xl rounded-3xl border border-white/25 p-5 shadow-2xl sm:p-7 md:mt-14 md:p-10"
       >
         <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
@@ -292,7 +376,7 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
                     key={tier.id}
                     type="button"
                     onClick={() => setSelectedBaseId(tier.id)}
-                    className={`rounded-xl border p-3.5 text-left transition-all ${
+                    className={`min-h-[48px] rounded-xl border p-3.5 text-left transition-all ${
                       active
                         ? 'border-primary bg-primary/25 text-white shadow-md'
                         : 'border-white/15 bg-black/20 text-white/80 hover:border-white/35 hover:bg-white/5'
@@ -327,7 +411,7 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
                     key={addon.id}
                     type="button"
                     onClick={() => toggleAddon(addon.id)}
-                    className={`flex w-full items-center justify-between rounded-xl border p-3.5 text-left transition-all ${
+                    className={`flex min-h-[48px] w-full items-center justify-between rounded-xl border p-3.5 text-left transition-all ${
                       active
                         ? 'border-primary bg-primary/25 text-white shadow-md'
                         : 'border-white/15 bg-black/20 text-white/80 hover:border-white/35 hover:bg-white/5'
@@ -372,7 +456,7 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
           <button
             type="button"
             onClick={handleInquireBundle}
-            className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-semibold text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-primary/90 sm:w-auto"
+            className="inline-flex min-h-[48px] w-full shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-semibold text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-primary/90 sm:w-auto"
           >
             Inquire With This Bundle
             <ArrowDownRight className="h-4 w-4" />

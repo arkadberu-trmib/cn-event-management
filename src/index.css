@@ -28,7 +28,27 @@
   @media (max-width: 767px) {
     html,
     body {
+      overflow-x: clip;
       overscroll-behavior-y: none;
+    }
+
+    /* ONIN Mobile Craft typography & outdoor daylight contrast floor */
+    .text-\[10px\],
+    .text-\[11px\] {
+      font-size: 0.75rem !important;
+      line-height: 1.4 !important;
+    }
+
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+
+    [class*='text-white/55'],
+    [class*='text-white/60'],
+    [class*='text-white/65'] {
+      color: rgba(255, 255, 255, 0.8) !important;
     }
   }
 

@@ -388,7 +388,7 @@ export function Portfolio() {
   return (
     <section
       id="portfolio"
-      className="container mx-auto my-12 scroll-mt-24 rounded-3xl border border-white/20 liquid-glass px-6 py-20 shadow-lg lg:px-14"
+      className="container mx-auto my-8 scroll-mt-24 rounded-3xl border border-white/20 liquid-glass px-5 py-14 shadow-lg sm:px-6 md:my-12 md:py-20 lg:px-14"
     >
       <div className="mb-10 flex flex-col items-center text-center">
         <span className="mb-3 inline-block rounded-full border border-white/20 bg-white/5 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white/75">
@@ -424,7 +424,7 @@ export function Portfolio() {
                   setActiveFilter(f.id);
                   setLightboxIndex(null);
                 }}
-                className={`rounded-full border px-5 py-2 text-xs font-semibold uppercase tracking-wider transition-all ${
+                className={`min-h-[44px] rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-all sm:px-5 ${
                   active
                     ? 'border-primary bg-primary text-white'
                     : 'border-white/20 bg-white/5 text-white/80 hover:bg-white/15 hover:text-white'
@@ -437,8 +437,8 @@ export function Portfolio() {
         </div>
       </div>
 
-      {/* Balanced Editorial Gallery Grid */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Balanced Editorial Gallery Grid (2-up on mobile for half the scroll) */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
         {visibleItems.map((item, idx) => {
           const isVideo = item.type === 'video';
           const isAlbum = item.type === 'album' && Boolean(item.album?.length);
@@ -467,7 +467,7 @@ export function Portfolio() {
 
               {isVideo && (
                 <>
-                  <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-primary/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white shadow-md">
+                  <div className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-primary/90 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-white shadow-md sm:top-3.5 sm:left-3.5 sm:px-3">
                     <Play className="h-3 w-3 fill-current" />
                     Video Reel
                   </div>
@@ -480,20 +480,20 @@ export function Portfolio() {
               )}
 
               {isAlbum && item.album && (
-                <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-primary/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white shadow-md backdrop-blur-md">
+                <div className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-primary/90 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-white shadow-md backdrop-blur-md sm:top-3.5 sm:left-3.5 sm:px-3">
                   <Images className="h-3 w-3" />
                   {item.album.length} Photos
                 </div>
               )}
 
-              <div className="absolute bottom-0 left-0 right-0 p-4">
-                <span className="inline-block rounded-full border border-white/25 bg-black/45 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white/90 backdrop-blur-md">
+              <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4">
+                <span className="inline-block rounded-full border border-white/25 bg-black/55 px-2.5 py-0.5 text-xs font-medium uppercase tracking-wider text-white/95 backdrop-blur-md">
                   {item.categoryLabel}
                 </span>
-                <div className="mt-2 flex items-end justify-between gap-2">
+                <div className="mt-1.5 flex items-end justify-between gap-2 sm:mt-2">
                   <div className="min-w-0">
-                    <h3 className="truncate font-heading italic text-2xl text-white">{item.title}</h3>
-                    <p className="mt-0.5 line-clamp-1 text-xs text-white/75">{item.caption}</p>
+                    <h3 className="truncate font-heading italic text-lg text-white sm:text-2xl">{item.title}</h3>
+                    <p className="mt-0.5 hidden line-clamp-1 text-xs text-white/80 sm:block">{item.caption}</p>
                   </div>
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/15 text-white backdrop-blur-md transition-transform group-hover:scale-110">
                     {isVideo ? (
@@ -542,7 +542,7 @@ export function Portfolio() {
           <button
             type="button"
             onClick={() => setShowAll((prev) => !prev)}
-            className="liquid-glass inline-flex items-center gap-2 rounded-full border border-white/30 px-8 py-3 text-sm font-medium text-white shadow-lg transition-colors hover:bg-white/15"
+            className="liquid-glass inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/30 px-8 py-3 text-sm font-medium text-white shadow-lg transition-colors hover:bg-white/15"
           >
             {showAll ? (
               <>

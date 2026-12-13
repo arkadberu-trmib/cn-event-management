@@ -134,8 +134,8 @@ export function Contact({ selectedServices, onToggleService, bundleNotice, onCle
   };
 
   return (
-    <section id="quote" className="container mx-auto scroll-mt-24 px-6 py-24 lg:px-16">
-      <div className="liquid-glass relative mx-auto max-w-4xl overflow-hidden rounded-3xl border border-white/20 p-8 shadow-2xl md:p-12">
+    <section id="quote" className="container mx-auto scroll-mt-24 px-5 py-14 sm:px-6 md:py-24 lg:px-16">
+      <div className="liquid-glass relative mx-auto max-w-4xl overflow-hidden rounded-3xl border border-white/20 p-6 shadow-2xl sm:p-8 md:p-12">
         <div className="pointer-events-none absolute top-0 right-0 -z-10 h-64 w-64 rounded-full bg-primary/20 blur-[80px]" />
 
         <div className="mb-10 text-center">
@@ -239,7 +239,7 @@ export function Contact({ selectedServices, onToggleService, bundleNotice, onCle
                       key={service.id}
                       type="button"
                       onClick={() => onToggleService(service.title)}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-all ${
+                      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-all ${
                         active
                           ? 'border-primary bg-primary text-white shadow-sm'
                           : 'border-white/20 bg-black/25 text-white/80 hover:border-white/40 hover:text-white'
@@ -394,7 +394,7 @@ export function Contact({ selectedServices, onToggleService, bundleNotice, onCle
               <button
                 type="submit"
                 disabled={formState === 'loading'}
-                className="mx-auto inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-10 py-3.5 font-semibold text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50 md:w-auto"
+                className="mx-auto inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-primary px-10 py-3.5 font-semibold text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50 md:w-auto"
               >
                 {formState === 'loading' ? (
                   <>
