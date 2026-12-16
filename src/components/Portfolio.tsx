@@ -370,7 +370,7 @@ export function Portfolio() {
   };
 
   return (
-    <section id="portfolio" className="scroll-mt-20 border-t border-ink/8 bg-alabaster py-20 text-ink md:py-28">
+    <section id="portfolio" className="scroll-mt-20 border-t border-ink/10 bg-alabaster py-20 text-ink md:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
         <div className="mb-10 flex flex-col justify-between gap-6 md:mb-12 lg:flex-row lg:items-end">
           <MaskedHeadline
@@ -533,7 +533,7 @@ export function Portfolio() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="fixed inset-0 z-[90] bg-obsidian/92 backdrop-blur-sm"
+                  className="fixed inset-0 z-[90] bg-obsidian/90 backdrop-blur-sm"
                 />
                 <div className="pointer-events-none fixed inset-3 z-[95] grid place-items-center sm:inset-6 md:inset-10">
                   <motion.div
@@ -545,7 +545,7 @@ export function Portfolio() {
                     exit={{ opacity: 0, scale: 0.97 }}
                     className="pointer-events-auto relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-lg border border-champagne/25 bg-obsidian text-silk shadow-2xl"
                   >
-                    <div className="flex items-center justify-between border-b border-silk/12 px-5 py-4">
+                    <div className="flex items-center justify-between border-b border-silk/15 px-5 py-4">
                       <div>
                         <p className="text-xs font-medium tracking-[0.14em] text-champagne uppercase">
                           {activeItem.categoryLabel}
@@ -628,7 +628,7 @@ export function Portfolio() {
                       </button>
                     </div>
 
-                    <div className="border-t border-silk/12 px-5 py-4 text-sm text-silk/85">
+                    <div className="border-t border-silk/15 px-5 py-4 text-sm text-silk/85">
                       {activeAlbumPhoto ? activeAlbumPhoto.caption : activeItem.caption}
                     </div>
                   </motion.div>

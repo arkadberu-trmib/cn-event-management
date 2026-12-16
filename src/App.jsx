@@ -65,7 +65,7 @@ function App() {
 
       <main>
         <Hero onOpenInquiry={openInquiry} />
-        <About />
+        <About onOpenInquiry={openInquiry} />
         <Portfolio />
         <Services
           onSelectService={handleSelectSingleService}
@@ -87,9 +87,9 @@ function App() {
 
       <AmbientAudio />
 
-      <footer className="atelier-twilight border-t border-silk/12 py-14">
+      <footer className="atelier-twilight border-t border-silk/15 py-14">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
-          <div className="flex flex-col items-start justify-between gap-8 border-b border-silk/12 pb-10 md:flex-row md:items-end">
+          <div className="flex flex-col items-start justify-between gap-8 border-b border-silk/15 pb-10 md:flex-row md:items-end">
             <div>
               <h2 className="font-heading italic text-3xl text-silk sm:text-4xl">
                 C&amp;N Event Management

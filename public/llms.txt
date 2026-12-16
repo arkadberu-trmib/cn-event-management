@@ -10,6 +10,7 @@
 - **Email:** eventmanagement.cn@gmail.com
 - **Instagram:** @eventmanagement.cn (https://www.instagram.com/eventmanagement.cn?igsh=Z3d3djlocGthNTI5)
 - **Facebook:** https://www.facebook.com/share/1CppSJWD8E/?mibextid=wwXIfr
+- **YouTube:** @CNEvent (https://www.youtube.com/@CNEvent)
 - **Booking Availability:** Now booking 2027 and 2028 dates
 - **Inquiry Response Time:** Within 24–48 hours
 
@@ -34,5 +35,6 @@
 
 ## Canonical URLs
 - Homepage: https://www.cneventmanagement.com/
+- Consultation Inquiry: https://www.cneventmanagement.com/inquire
 - Sitemap: https://www.cneventmanagement.com/sitemap.xml
 - AI Summary (this file): https://www.cneventmanagement.com/llms.txt

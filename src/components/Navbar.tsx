@@ -61,7 +61,7 @@ export function Navbar({ onOpenInquiry }: NavbarProps) {
       <header
         className={`fixed inset-x-0 top-0 z-50 bg-alabaster/95 backdrop-blur-md transition-all duration-300 ${
           scrolled
-            ? 'border-b border-ink/8 py-2.5 shadow-[0_4px_24px_rgba(27,23,20,0.05)]'
+            ? 'border-b border-ink/10 py-2.5 shadow-[0_4px_24px_rgba(27,23,20,0.05)]'
             : 'border-b border-transparent py-3.5 md:py-4'
         }`}
       >
@@ -145,7 +145,7 @@ export function Navbar({ onOpenInquiry }: NavbarProps) {
               <div className="mb-3 border-b border-ink/10 pb-2 text-xs font-medium tracking-wide text-mutedInk">
                 Vancouver · 2027 &amp; 2028
               </div>
-              <div className="flex flex-col divide-y divide-ink/8">
+              <div className="flex flex-col divide-y divide-ink/10">
                 {navItems.map((item) => (
                   <a
                     key={item.id}

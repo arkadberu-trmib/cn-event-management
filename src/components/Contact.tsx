@@ -46,7 +46,7 @@ export function Contact({ onOpenInquiry }: ContactFinaleProps) {
       className="scroll-mt-20 border-t border-espresso/10 bg-alabaster py-20 text-espresso md:py-28"
     >
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
-        <div className="relative overflow-hidden rounded-2xl border border-espresso/12 bg-linen/55 px-6 py-14 text-center sm:px-12 sm:py-20">
+        <div className="relative overflow-hidden rounded-2xl border border-espresso/15 bg-linen/55 px-6 py-14 text-center sm:px-12 sm:py-20">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-3 rounded-xl border border-brass/20 sm:inset-4"
@@ -264,11 +264,11 @@ export function StationeryInquiryModal({
 
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/75 via-obsidian/15 to-obsidian/88"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/75 via-obsidian/15 to-obsidian/90"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-5 border border-champagne/22"
+              className="pointer-events-none absolute inset-5 border border-champagne/25"
             />
 
             <div className="relative z-10 flex items-baseline justify-between">
@@ -314,7 +314,7 @@ export function StationeryInquiryModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close consultation sheet"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-espresso/18 bg-alabaster px-5 py-2 text-xs font-medium tracking-[0.18em] text-espresso uppercase transition-colors hover:border-espresso hover:bg-espresso hover:text-alabaster"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-espresso/20 bg-alabaster px-5 py-2 text-xs font-medium tracking-[0.18em] text-espresso uppercase transition-colors hover:border-espresso hover:bg-espresso hover:text-alabaster"
               >
                 <span>Close</span>
                 <X className="h-3.5 w-3.5" />
@@ -410,7 +410,7 @@ export function StationeryInquiryModal({
                         required
                         maxLength={120}
                         autoComplete="name"
-                        className="mt-1 w-full rounded-none border-0 border-b border-espresso/22 bg-transparent px-0 py-2 text-base text-espresso placeholder:text-mutedInk/55 focus:border-brass focus:outline-none"
+                        className="mt-1 w-full rounded-none border-0 border-b border-espresso/25 bg-transparent px-0 py-2 text-base text-espresso placeholder:text-mutedInk/55 focus:border-brass focus:outline-none"
                         placeholder="First & last name"
                       />
                     </div>
@@ -430,7 +430,7 @@ export function StationeryInquiryModal({
                         required
                         maxLength={180}
                         autoComplete="email"
-                        className="mt-1 w-full rounded-none border-0 border-b border-espresso/22 bg-transparent px-0 py-2 text-base text-espresso placeholder:text-mutedInk/55 focus:border-brass focus:outline-none"
+                        className="mt-1 w-full rounded-none border-0 border-b border-espresso/25 bg-transparent px-0 py-2 text-base text-espresso placeholder:text-mutedInk/55 focus:border-brass focus:outline-none"
                         placeholder="name@example.com"
                       />
                     </div>
@@ -446,7 +446,7 @@ export function StationeryInquiryModal({
                         id="inquire-type"
                         value={form.type}
                         onChange={handleField('type')}
-                        className="mt-1 w-full cursor-pointer rounded-none border-0 border-b border-espresso/22 bg-transparent px-0 py-2 pr-2 text-base text-espresso focus:border-brass focus:outline-none"
+                        className="mt-1 w-full cursor-pointer rounded-none border-0 border-b border-espresso/25 bg-transparent px-0 py-2 pr-2 text-base text-espresso focus:border-brass focus:outline-none"
                       >
                         <option value="Wedding" className="bg-alabaster text-espresso">
                           Wedding
@@ -482,7 +482,7 @@ export function StationeryInquiryModal({
                         value={form.date}
                         onChange={handleField('date')}
                         maxLength={80}
-                        className="mt-1 w-full rounded-none border-0 border-b border-espresso/22 bg-transparent px-0 py-2 text-base text-espresso placeholder:text-mutedInk/55 focus:border-brass focus:outline-none"
+                        className="mt-1 w-full rounded-none border-0 border-b border-espresso/25 bg-transparent px-0 py-2 text-base text-espresso placeholder:text-mutedInk/55 focus:border-brass focus:outline-none"
                         placeholder="e.g., Fall 2027 or Oct 16, 2027"
                       />
                     </div>
@@ -500,7 +500,7 @@ export function StationeryInquiryModal({
                         value={form.location}
                         onChange={handleField('location')}
                         maxLength={160}
-                        className="mt-1 w-full rounded-none border-0 border-b border-espresso/22 bg-transparent px-0 py-2 text-base text-espresso placeholder:text-mutedInk/55 focus:border-brass focus:outline-none"
+                        className="mt-1 w-full rounded-none border-0 border-b border-espresso/25 bg-transparent px-0 py-2 text-base text-espresso placeholder:text-mutedInk/55 focus:border-brass focus:outline-none"
                         placeholder="Vancouver or Lower Mainland"
                       />
                     </div>
@@ -516,7 +516,7 @@ export function StationeryInquiryModal({
                         id="inquire-guests"
                         value={form.guests}
                         onChange={handleField('guests')}
-                        className="mt-1 w-full cursor-pointer rounded-none border-0 border-b border-espresso/22 bg-transparent px-0 py-2 pr-2 text-base text-espresso focus:border-brass focus:outline-none"
+                        className="mt-1 w-full cursor-pointer rounded-none border-0 border-b border-espresso/25 bg-transparent px-0 py-2 pr-2 text-base text-espresso focus:border-brass focus:outline-none"
                       >
                         <option value="Not sure yet" className="bg-alabaster text-espresso">
                           Not sure yet
@@ -551,7 +551,7 @@ export function StationeryInquiryModal({
                       required
                       maxLength={3000}
                       rows={2}
-                      className="mt-1 w-full resize-none rounded-none border-0 border-b border-espresso/22 bg-transparent px-0 py-2 text-base text-espresso placeholder:text-mutedInk/55 focus:border-brass focus:outline-none"
+                      className="mt-1 w-full resize-none rounded-none border-0 border-b border-espresso/25 bg-transparent px-0 py-2 text-base text-espresso placeholder:text-mutedInk/55 focus:border-brass focus:outline-none"
                       placeholder="Share your vision, cultural traditions, packages of interest, or questions..."
                     />
                   </div>

@@ -312,7 +312,7 @@ export function Testimonials() {
               {visibleTestimonials.map((item) => (
                 <article
                   key={item.author}
-                  className="flex flex-col justify-between border-t border-ink/12 pt-7 transition-colors hover:border-brass"
+                  className="flex flex-col justify-between border-t border-ink/15 pt-7 transition-colors hover:border-brass"
                 >
                   <div>
                     <div className="mb-4 flex items-center justify-between">
@@ -391,7 +391,7 @@ export function Testimonials() {
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 16 }}
-                    className="pointer-events-auto max-h-[85vh] w-full max-w-xl overflow-y-auto border border-brass/35 bg-ivory p-7 text-ink shadow-2xl"
+                    className="pointer-events-auto max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-ink/15 bg-alabaster p-7 text-ink shadow-2xl"
                   >
                     <div className="mb-5 flex items-start justify-between border-b border-ink/10 pb-4">
                       <div>
@@ -404,7 +404,7 @@ export function Testimonials() {
                         type="button"
                         onClick={() => setSelectedTestimonial(null)}
                         aria-label="Close"
-                        className="flex h-11 w-11 items-center justify-center border border-ink/15 text-ink hover:border-ink"
+                        className="flex h-11 w-11 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors hover:border-ink"
                       >
                         <X className="h-5 w-5" />
                       </button>
@@ -443,7 +443,7 @@ export function Testimonials() {
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 16 }}
-                    className="pointer-events-auto max-h-[90vh] w-full max-w-lg overflow-y-auto border border-brass/35 bg-ivory p-6 text-ink shadow-2xl sm:p-8"
+                    className="pointer-events-auto max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-ink/15 bg-alabaster p-6 text-ink shadow-2xl sm:p-8"
                   >
                     <div className="mb-5 flex items-start justify-between border-b border-ink/10 pb-4">
                       <div>
@@ -454,7 +454,7 @@ export function Testimonials() {
                         type="button"
                         onClick={closeForm}
                         aria-label="Close form"
-                        className="flex h-11 w-11 items-center justify-center border border-ink/15 text-ink hover:border-ink"
+                        className="flex h-11 w-11 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors hover:border-ink"
                       >
                         <X className="h-5 w-5" />
                       </button>
@@ -468,13 +468,13 @@ export function Testimonials() {
                         <button
                           type="button"
                           onClick={closeForm}
-                          className="mt-6 min-h-[44px] bg-obsidian px-6 py-2.5 text-sm font-medium text-silk"
+                          className="mt-6 min-h-[44px] rounded-full bg-espresso px-7 py-2.5 text-sm font-medium text-alabaster transition-colors hover:bg-brass hover:text-obsidian"
                         >
                           Close
                         </button>
                       </div>
                     ) : (
-                      <form onSubmit={handleSubmit} className="space-y-4">
+                      <form onSubmit={handleSubmit} className="space-y-5">
                         <div className="sr-only" aria-hidden="true">
                           <label htmlFor="note-website">Website</label>
                           <input
@@ -489,7 +489,10 @@ export function Testimonials() {
                         </div>
 
                         <div>
-                          <label htmlFor="note-name" className="mb-1 block text-sm font-medium text-ink">
+                          <label
+                            htmlFor="note-name"
+                            className="block text-[11px] font-medium tracking-[0.18em] text-mutedInk uppercase"
+                          >
                             Your Name(s) *
                           </label>
                           <input
@@ -500,12 +503,15 @@ export function Testimonials() {
                             maxLength={120}
                             value={form.name}
                             onChange={handleChange}
-                            className="w-full border border-ink/20 bg-linen/40 px-3.5 py-2.5 text-ink focus:border-brass focus:outline-none"
+                            className="mt-1 w-full rounded-none border-0 border-b border-espresso/25 bg-transparent px-0 py-2.5 text-base text-espresso focus:border-brass focus:outline-none"
                           />
                         </div>
 
                         <div>
-                          <label htmlFor="note-email" className="mb-1 block text-sm font-medium text-ink">
+                          <label
+                            htmlFor="note-email"
+                            className="block text-[11px] font-medium tracking-[0.18em] text-mutedInk uppercase"
+                          >
                             Email Address *
                           </label>
                           <input
@@ -516,12 +522,15 @@ export function Testimonials() {
                             maxLength={180}
                             value={form.email}
                             onChange={handleChange}
-                            className="w-full border border-ink/20 bg-linen/40 px-3.5 py-2.5 text-ink focus:border-brass focus:outline-none"
+                            className="mt-1 w-full rounded-none border-0 border-b border-espresso/25 bg-transparent px-0 py-2.5 text-base text-espresso focus:border-brass focus:outline-none"
                           />
                         </div>
 
                         <div>
-                          <label htmlFor="note-event" className="mb-1 block text-sm font-medium text-ink">
+                          <label
+                            htmlFor="note-event"
+                            className="block text-[11px] font-medium tracking-[0.18em] text-mutedInk uppercase"
+                          >
                             Event &amp; Date (Optional)
                           </label>
                           <input
@@ -532,23 +541,26 @@ export function Testimonials() {
                             value={form.event}
                             onChange={handleChange}
                             placeholder="e.g. Wedding · Summer 2026"
-                            className="w-full border border-ink/20 bg-linen/40 px-3.5 py-2.5 text-ink focus:border-brass focus:outline-none"
+                            className="mt-1 w-full rounded-none border-0 border-b border-espresso/25 bg-transparent px-0 py-2.5 text-base text-espresso placeholder:text-mutedInk/55 focus:border-brass focus:outline-none"
                           />
                         </div>
 
                         <div>
-                          <label htmlFor="note-message" className="mb-1 block text-sm font-medium text-ink">
+                          <label
+                            htmlFor="note-message"
+                            className="block text-[11px] font-medium tracking-[0.18em] text-mutedInk uppercase"
+                          >
                             Your Love Note *
                           </label>
                           <textarea
                             id="note-message"
                             name="message"
                             required
-                            rows={4}
+                            rows={3}
                             maxLength={3000}
                             value={form.message}
                             onChange={handleChange}
-                            className="w-full border border-ink/20 bg-linen/40 px-3.5 py-2.5 text-ink focus:border-brass focus:outline-none"
+                            className="mt-1 w-full resize-none rounded-none border-0 border-b border-espresso/25 bg-transparent px-0 py-2.5 text-base text-espresso focus:border-brass focus:outline-none"
                           />
                         </div>
 
@@ -558,14 +570,14 @@ export function Testimonials() {
                             type="checkbox"
                             checked={form.permission}
                             onChange={handleChange}
-                            className="mt-1 h-4 w-4 accent-obsidian"
+                            className="mt-1 h-4 w-4 accent-espresso"
                           />
                           <span>Yes, C&amp;N Event Management may feature my review publicly.</span>
                         </label>
 
                         {formState === 'error' && (
-                          <div className="flex items-start gap-2 border border-red-700/30 bg-red-50 px-3.5 py-2.5 text-sm text-red-900">
-                            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                          <div className="flex items-start gap-2 border border-red-800/25 bg-red-50/90 px-3.5 py-2.5 text-sm text-red-900">
+                            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-700" />
                             <span>{errorMessage}</span>
                           </div>
                         )}
@@ -573,7 +585,7 @@ export function Testimonials() {
                         <button
                           type="submit"
                           disabled={formState === 'loading'}
-                          className="flex min-h-[48px] w-full items-center justify-center gap-2 bg-obsidian px-6 py-3 text-sm font-medium text-silk transition-colors hover:bg-velvet disabled:opacity-50"
+                          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-espresso px-6 py-3 text-sm font-medium text-alabaster transition-colors hover:bg-brass hover:text-obsidian disabled:opacity-50"
                         >
                           {formState === 'loading' ? (
                             <>

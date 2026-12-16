@@ -62,7 +62,11 @@ const TANDEM_ACTS = [
   },
 ];
 
-export function About() {
+interface AboutProps {
+  onOpenInquiry: () => void;
+}
+
+export function About({ onOpenInquiry }: AboutProps) {
   const [activeBio, setActiveBio] = useState<FounderKey | null>(null);
 
   useEffect(() => {
@@ -116,7 +120,7 @@ export function About() {
             </p>
 
             <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2">
-              <div className="flex flex-col justify-between border-t border-ink/12 pt-5">
+              <div className="flex flex-col justify-between border-t border-ink/15 pt-5">
                 <div>
                   <div className="mb-2 flex items-center gap-2 text-brass">
                     <Compass className="h-4 w-4" />
@@ -139,7 +143,7 @@ export function About() {
                 </button>
               </div>
 
-              <div className="flex flex-col justify-between border-t border-ink/12 pt-5">
+              <div className="flex flex-col justify-between border-t border-ink/15 pt-5">
                 <div>
                   <div className="mb-2 flex items-center gap-2 text-brass">
                     <Mic className="h-4 w-4" />
@@ -240,14 +244,17 @@ export function About() {
                       >
                         {bioData.switchLabel} →
                       </button>
-                      <a
-                        href="#quote"
-                        onClick={() => setActiveBio(null)}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveBio(null);
+                          onOpenInquiry();
+                        }}
                         className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-espresso px-5 py-2.5 text-sm font-medium text-silk transition-colors hover:bg-espressoSoft"
                       >
                         Inquire With Nina &amp; Char
                         <ArrowUpRight className="h-4 w-4" />
-                      </a>
+                      </button>
                     </div>
                   </motion.div>
                 </div>

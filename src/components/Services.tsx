@@ -229,7 +229,7 @@ export function Services({ onSelectService, onApplyBundle, onOpenInquiry }: Serv
   return (
     <section id="services" className="atelier-twilight scroll-mt-20 py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
-        <div className="mb-12 flex flex-col justify-between gap-4 border-b border-silk/12 pb-8 lg:flex-row lg:items-end">
+        <div className="mb-12 flex flex-col justify-between gap-4 border-b border-silk/15 pb-8 lg:flex-row lg:items-end">
           <MaskedHeadline
             text="Packages"
             accentText="& Investment."
@@ -281,7 +281,7 @@ export function Services({ onSelectService, onApplyBundle, onOpenInquiry }: Serv
             </div>
             <h3 className="font-heading text-3xl text-silk">{activeMobileService.title}</h3>
             <p className="mt-2 text-[15px] leading-relaxed text-silkMuted">{activeMobileService.description}</p>
-            <ul className="mt-4 space-y-2 border-t border-silk/12 pt-4 text-sm text-silk/90">
+            <ul className="mt-4 space-y-2 border-t border-silk/15 pt-4 text-sm text-silk/90">
               {activeMobileService.includes.map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
                   <Check className="mt-1 h-4 w-4 shrink-0 text-champagne" />
@@ -289,7 +289,7 @@ export function Services({ onSelectService, onApplyBundle, onOpenInquiry }: Serv
                 </li>
               ))}
             </ul>
-            <div className="mt-5 flex flex-col gap-3 border-t border-silk/12 pt-4">
+            <div className="mt-5 flex flex-col gap-3 border-t border-silk/15 pt-4">
               <div className="flex items-baseline justify-between">
                 <span className="text-xs text-silkMuted uppercase">Starting Investment</span>
                 <span className="font-heading text-2xl text-champagne tabular-figures">
@@ -309,7 +309,7 @@ export function Services({ onSelectService, onApplyBundle, onOpenInquiry }: Serv
         </div>
 
         {/* Desktop Editorial Package Ledger (>= 768px) */}
-        <div className="mb-14 hidden divide-y divide-silk/12 border-y border-silk/12 md:block">
+        <div className="mb-14 hidden divide-y divide-silk/15 border-y border-silk/15 md:block">
           {SERVICE_LIST.map((service) => {
             const open = !!expandedCards[service.id];
             return (
@@ -469,7 +469,7 @@ export function Services({ onSelectService, onApplyBundle, onOpenInquiry }: Serv
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-lg border border-silk/12 bg-obsidian p-6 lg:col-span-4 lg:p-7">
+            <div className="flex flex-col justify-between rounded-lg border border-silk/15 bg-obsidian p-6 lg:col-span-4 lg:p-7">
               <div>
                 <p className="text-xs font-medium tracking-[0.14em] text-champagne uppercase">
                   Estimated Starting Rate

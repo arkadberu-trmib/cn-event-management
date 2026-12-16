@@ -351,7 +351,7 @@ function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
           <div
             ref={duskVeilRef}
             style={{ opacity: 0 }}
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/30 via-obsidian/28 to-obsidian/58"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/30 via-obsidian/30 to-obsidian/60"
           />
 
           {/* Centered Sentiment Revealed Once Inside the Candlelit Orchard */}
@@ -408,7 +408,7 @@ function HeroMobile({ onOpenInquiry }: HeroProps) {
             />
           )}
 
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/65 via-obsidian/18 to-obsidian/65" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/65 via-obsidian/20 to-obsidian/65" />
 
           <div className="absolute inset-0 flex flex-col items-center justify-between px-5 py-8 text-center">
             <div className="mt-2">
