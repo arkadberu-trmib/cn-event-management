@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight,
+  ArrowUpRight,
   CheckCircle,
   AlertCircle,
   Loader2,
@@ -30,105 +31,61 @@ const isEmailJsConfigured =
   TEMPLATE_ID !== 'your_template_id' &&
   PUBLIC_KEY !== 'your_public_key';
 
-function AtelierMonogramCrest() {
-  return (
-    <div className="mx-auto mb-3 flex flex-col items-center">
-      <div className="relative flex h-16 w-16 items-center justify-center">
-        <svg
-          viewBox="0 0 80 80"
-          className="h-full w-full text-brass/80"
-          fill="none"
-          aria-hidden="true"
-        >
-          <ellipse cx="40" cy="40" rx="28" ry="34" stroke="currentColor" strokeWidth="1" />
-          <ellipse
-            cx="40"
-            cy="40"
-            rx="24"
-            ry="30"
-            stroke="currentColor"
-            strokeWidth="0.6"
-            strokeDasharray="2 2.5"
-          />
-          <path
-            d="M40 4C42.5 8 45.5 9.5 49 9.5C45.5 10.5 42.5 12 40 15C37.5 12 34.5 10.5 31 9.5C34.5 9.5 37.5 8 40 4Z"
-            fill="currentColor"
-            opacity="0.72"
-          />
-          <circle cx="40" cy="74" r="1.75" fill="currentColor" opacity="0.72" />
-        </svg>
-        <span className="absolute font-heading text-xl italic tracking-tight text-brass">
-          C&amp;N
-        </span>
-      </div>
-    </div>
-  );
-}
-
 interface ContactFinaleProps {
   onOpenInquiry: () => void;
 }
 
 /**
- * Quiet Cotton-Ivory Invitation Finale at the bottom of the homepage.
- * Opens the dedicated `/inquire` Botanical Stationery page without duplicating a heavy form inline.
+ * Quiet Warm-Alabaster Architectural Invitation Finale at the bottom of the homepage.
+ * Opens the dedicated single-screen `/inquire` Atelier Split Folio.
  */
 export function Contact({ onOpenInquiry }: ContactFinaleProps) {
   return (
     <section
       id="quote"
-      className="relative scroll-mt-20 overflow-hidden border-t border-espresso/10 bg-paper text-espresso"
+      className="scroll-mt-20 border-t border-espresso/10 bg-alabaster py-20 text-espresso md:py-28"
     >
-      {/* Top Botanical Watercolor Garland */}
-      <img
-        src="/images/stationery-top-garland.webp"
-        alt=""
-        aria-hidden="true"
-        className="stationery-mask-top pointer-events-none absolute inset-x-0 top-0 max-h-[130px] w-full object-cover object-top mix-blend-multiply opacity-90 sm:max-h-[170px] lg:max-h-[205px]"
-      />
+      <div className="mx-auto max-w-5xl px-5 sm:px-8">
+        <div className="relative overflow-hidden rounded-2xl border border-espresso/12 bg-linen/55 px-6 py-14 text-center sm:px-12 sm:py-20">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-3 rounded-xl border border-brass/20 sm:inset-4"
+          />
 
-      {/* Bottom Pacific Northwest Glass Conservatory Watercolor Horizon */}
-      <img
-        src="/images/stationery-estate-horizon.webp"
-        alt=""
-        aria-hidden="true"
-        className="stationery-mask-bottom pointer-events-none absolute inset-x-0 bottom-0 max-h-[190px] w-full object-contain object-bottom mix-blend-multiply opacity-90 sm:max-h-[245px] lg:max-h-[295px]"
-      />
+          <div className="relative z-10 mx-auto max-w-xl">
+            <p className="text-xs font-medium tracking-[0.22em] text-brass uppercase">
+              Now Booking 2027 &amp; 2028
+            </p>
 
-      <div className="relative z-10 mx-auto max-w-2xl px-6 pt-28 pb-44 text-center sm:px-10 sm:pt-36 sm:pb-56 lg:pt-40 lg:pb-64">
-        <AtelierMonogramCrest />
+            <h2 className="mt-4 font-heading text-4xl font-normal leading-[1.06] text-espresso sm:text-5xl lg:text-[3.5rem]">
+              Ready to Begin <span className="italic text-brass">Your Chapter?</span>
+            </h2>
 
-        <p className="text-[11px] font-medium tracking-[0.26em] text-brass uppercase sm:text-xs">
-          Now Booking 2027 &amp; 2028
-        </p>
+            <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-mutedInk">
+              Share your date and celebration vision. Nina &amp; Char reply personally within 24 to 48 hours.
+            </p>
 
-        <h2 className="mt-3 font-heading text-[2rem] font-normal tracking-[0.05em] text-espresso uppercase sm:text-[2.65rem] md:whitespace-nowrap lg:text-[3.05rem]">
-          Your Story Begins Here
-        </h2>
+            <div className="mt-8 flex flex-col items-center gap-4">
+              <button
+                type="button"
+                onClick={onOpenInquiry}
+                className="inline-flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-full bg-espresso px-9 py-3 text-sm font-medium text-alabaster transition-colors hover:bg-brass hover:text-obsidian sm:w-auto"
+              >
+                <span>Reserve Your Consultation</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </button>
 
-        <p className="mx-auto mt-3 max-w-md font-heading text-lg italic leading-relaxed text-mutedInk sm:text-xl">
-          Share your target date and celebration vision. Nina &amp; Char reply personally within 24 to 48 hours.
-        </p>
-
-        <div className="mt-9 flex flex-col items-center">
-          <button
-            type="button"
-            onClick={onOpenInquiry}
-            className="inline-flex min-h-[52px] w-full items-center justify-center gap-3 border border-espresso/40 bg-paper/90 px-10 py-3.5 text-xs font-medium tracking-[0.22em] text-espresso uppercase transition-all hover:border-espresso hover:bg-espresso hover:text-alabaster sm:w-auto"
-          >
-            <span>Open Inquiry Invitation</span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
-
-          <p className="mt-5 text-xs text-mutedInk">
-            Or write directly ·{' '}
-            <a
-              href={`mailto:${TO_EMAIL}`}
-              className="inline-flex min-h-[44px] items-center text-espresso underline decoration-espresso/30 underline-offset-4 transition-colors hover:text-brass hover:decoration-brass"
-            >
-              {TO_EMAIL}
-            </a>
-          </p>
+              <p className="text-xs text-mutedInk">
+                Or write directly ·{' '}
+                <a
+                  href={`mailto:${TO_EMAIL}`}
+                  className="inline-flex min-h-[44px] items-center text-espresso underline decoration-espresso/30 underline-offset-4 transition-colors hover:text-brass hover:decoration-brass"
+                >
+                  {TO_EMAIL}
+                </a>
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -143,6 +100,11 @@ interface StationeryInquiryModalProps {
   onClearBundle: () => void;
 }
 
+/**
+ * Dedicated `/inquire` Single-Screen Atelier Split Folio.
+ * Fits cleanly in one 100svh viewport on desktop (zero vertical scroll) in C&N's exact
+ * Deep Espresso + Warm Alabaster + Antique Champagne palette.
+ */
 export function StationeryInquiryModal({
   isOpen,
   onClose,
@@ -284,65 +246,89 @@ export function StationeryInquiryModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.28, ease: 'easeOut' }}
-          className="fixed inset-0 z-[95] overflow-y-auto bg-paper"
+          transition={{ duration: 0.26, ease: 'easeOut' }}
+          className="fixed inset-0 z-[95] grid bg-alabaster text-espresso max-lg:overflow-y-auto lg:h-[100svh] lg:grid-cols-12 lg:overflow-hidden"
         >
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close inquiry invitation"
-            className="fixed top-4 right-4 z-[105] inline-flex min-h-[44px] items-center gap-2 rounded-full border border-espresso/18 bg-paper/92 px-5 py-2 text-xs font-medium tracking-[0.18em] text-espresso uppercase shadow-sm backdrop-blur-sm transition-colors hover:border-espresso hover:bg-espresso hover:text-alabaster sm:top-6 sm:right-7"
-          >
-            <span>Close</span>
-            <X className="h-3.5 w-3.5" />
-          </button>
+          {/* Left Folio Panel: Deep Espresso Chiaroscuro Candlelight Still Life (Desktop) */}
+          <aside className="relative hidden overflow-hidden bg-obsidian text-silk lg:col-span-5 lg:flex lg:h-full lg:flex-col lg:justify-between lg:p-10 xl:p-12">
+            <picture className="pointer-events-none absolute inset-0 block h-full w-full">
+              <source srcSet="/images/atelier-inquiry-plate.webp" type="image/webp" />
+              <img
+                src="/images/atelier-inquiry-plate.jpg"
+                alt="Warm twilight taper candles, fluted crystal coupe, and white garden roses on a walnut wedding table"
+                width={960}
+                height={1280}
+                className="h-full w-full object-cover object-center"
+              />
+            </picture>
 
-          <div className="relative min-h-full w-full overflow-hidden bg-paper text-espresso">
-            {/* Top Botanical Watercolor Garland */}
-            <img
-              src="/images/stationery-top-garland.webp"
-              alt=""
+            <div
               aria-hidden="true"
-              className="stationery-mask-top pointer-events-none absolute inset-x-0 top-0 max-h-[145px] w-full object-cover object-top mix-blend-multiply opacity-95 sm:max-h-[185px] lg:max-h-[225px]"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/75 via-obsidian/15 to-obsidian/88"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-5 border border-champagne/22"
             />
 
-            {/* Left & Right Climbing Botanical Watercolor Vines (Desktop) */}
-            <img
-              src="/images/stationery-side-vine.webp"
-              alt=""
-              aria-hidden="true"
-              className="stationery-mask-side pointer-events-none absolute top-28 bottom-28 left-0 hidden w-[145px] object-contain object-left mix-blend-multiply opacity-90 lg:block xl:w-[195px]"
-            />
-            <img
-              src="/images/stationery-side-vine.webp"
-              alt=""
-              aria-hidden="true"
-              className="stationery-mask-side pointer-events-none absolute top-28 right-0 bottom-28 hidden w-[145px] -scale-x-100 object-contain object-left mix-blend-multiply opacity-90 lg:block xl:w-[195px]"
-            />
+            <div className="relative z-10 flex items-baseline justify-between">
+              <span className="font-heading text-3xl font-normal italic tracking-tight text-silk">
+                C&amp;N
+              </span>
+              <span className="text-[11px] font-medium tracking-[0.22em] text-champagne uppercase">
+                Vancouver · 2027 &amp; 2028
+              </span>
+            </div>
 
-            {/* Bottom Pacific Northwest Glass Conservatory Watercolor Horizon */}
-            <img
-              src="/images/stationery-estate-horizon.webp"
-              alt=""
-              aria-hidden="true"
-              className="stationery-mask-bottom pointer-events-none absolute inset-x-0 bottom-0 max-h-[215px] w-full object-contain object-bottom mix-blend-multiply opacity-95 sm:max-h-[275px] lg:max-h-[330px]"
-            />
+            <div className="relative z-10">
+              <p className="max-w-xs font-heading text-2xl font-normal italic leading-snug text-silk xl:text-[1.75rem]">
+                Two sisters. One calm room. Every detail held.
+              </p>
 
-            {/* Minimalist Letterpress Stationery Form */}
-            <div className="relative z-10 mx-auto max-w-[740px] px-6 pt-28 pb-48 sm:px-10 sm:pt-36 sm:pb-60 lg:pt-44 lg:pb-72">
-              <div className="mb-10 text-center">
-                <AtelierMonogramCrest />
+              <div className="mt-5 border-t border-silk/15 pt-4 text-xs leading-relaxed text-silkMuted">
+                <a
+                  href={`mailto:${TO_EMAIL}`}
+                  className="inline-flex min-h-[36px] items-center text-champagne underline decoration-champagne/40 underline-offset-4 transition-colors hover:text-silk"
+                >
+                  {TO_EMAIL}
+                </a>
+                <p className="mt-1">Personal reply within 24 to 48 hours</p>
+              </div>
+            </div>
+          </aside>
 
-                <p className="text-[11px] font-medium tracking-[0.26em] text-brass uppercase sm:text-xs">
-                  An Invitation to Begin
-                </p>
+          {/* Right Folio Panel: Single-Screen Warm Alabaster Consultation Sheet */}
+          <div className="relative flex flex-col justify-between bg-alabaster px-6 pt-5 pb-20 sm:px-10 sm:py-8 lg:col-span-7 lg:h-full lg:px-14 lg:py-8 xl:px-20 xl:py-10">
+            {/* Top Utility Bar */}
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className="font-heading text-2xl italic text-espresso lg:hidden">
+                  C&amp;N
+                </span>
+                <span className="text-[11px] font-medium tracking-[0.22em] text-brass uppercase">
+                  Private Consultation
+                </span>
+              </div>
 
-                <h2 className="mt-3 font-heading text-[2rem] font-normal tracking-[0.05em] text-espresso uppercase sm:text-[2.65rem] md:whitespace-nowrap lg:text-[3.05rem]">
-                  Your Story Begins Here
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close consultation sheet"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-espresso/18 bg-alabaster px-5 py-2 text-xs font-medium tracking-[0.18em] text-espresso uppercase transition-colors hover:border-espresso hover:bg-espresso hover:text-alabaster"
+              >
+                <span>Close</span>
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            {/* Centered Form Core (Sized to Fit Cleanly Inside 100svh Without Scrolling on Desktop) */}
+            <div className="mx-auto my-auto w-full max-w-[580px] py-6 lg:py-0">
+              <div className="mb-6 xl:mb-7">
+                <h2 className="font-heading text-3xl font-normal leading-[1.06] text-espresso sm:text-4xl xl:text-[2.85rem]">
+                  Reserve Your <span className="italic text-brass">Consultation.</span>
                 </h2>
-
-                <p className="mx-auto mt-3 max-w-md font-heading text-lg italic leading-relaxed text-mutedInk sm:text-xl">
-                  Tell us about your celebration and let Nina &amp; Char imagine the first pages together.
+                <p className="mt-2 text-sm leading-relaxed text-mutedInk">
+                  Tell Nina &amp; Char your target date and celebration vision for a complimentary chat.
                 </p>
               </div>
 
@@ -350,32 +336,32 @@ export function StationeryInquiryModal({
                 <motion.div
                   initial={{ opacity: 0, scale: 0.97 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="flex flex-col items-center justify-center border-y border-espresso/15 bg-paper/80 py-14 text-center backdrop-blur-[2px]"
+                  className="flex flex-col items-start border-y border-espresso/15 py-10"
                 >
-                  <CheckCircle className="mb-4 h-12 w-12 text-brass" />
+                  <CheckCircle className="mb-3 h-11 w-11 text-brass" />
                   <h3 className="font-heading text-3xl italic text-espresso">Inquiry Received</h3>
-                  <p className="mt-2 max-w-sm text-sm leading-relaxed text-mutedInk">
-                    Thank you for writing to us. Nina &amp; Char reply personally within 24 to 48 hours.
+                  <p className="mt-2 max-w-md text-sm leading-relaxed text-mutedInk">
+                    Thank you for writing to us. Nina &amp; Char will reply personally within 24 to 48 hours.
                   </p>
-                  <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+                  <div className="mt-6 flex flex-wrap items-center gap-3">
                     <button
                       type="button"
                       onClick={() => setFormState('idle')}
-                      className="inline-flex min-h-[46px] items-center justify-center border border-espresso/35 px-7 py-2.5 text-xs font-medium tracking-[0.2em] text-espresso uppercase transition-colors hover:border-espresso hover:bg-espresso hover:text-alabaster"
+                      className="inline-flex min-h-[46px] items-center justify-center rounded-full bg-espresso px-7 py-2.5 text-xs font-medium tracking-[0.18em] text-alabaster uppercase transition-colors hover:bg-brass hover:text-obsidian"
                     >
-                      Send Another Inquiry
+                      Send Another
                     </button>
                     <button
                       type="button"
                       onClick={onClose}
-                      className="inline-flex min-h-[46px] items-center justify-center px-6 py-2.5 text-xs font-medium tracking-[0.2em] text-mutedInk uppercase hover:text-espresso"
+                      className="inline-flex min-h-[46px] items-center justify-center rounded-full border border-espresso/20 px-6 py-2.5 text-xs font-medium tracking-[0.18em] text-espresso uppercase hover:border-espresso"
                     >
                       Return to Site
                     </button>
                   </div>
                 </motion.div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-8">
+                <form onSubmit={handleSubmit} className="space-y-5 xl:space-y-6">
                   {/* Honeypot */}
                   <div className="sr-only" aria-hidden="true">
                     <label htmlFor="inquire-website">Website</label>
@@ -390,9 +376,9 @@ export function StationeryInquiryModal({
                     />
                   </div>
 
-                  {/* Subtle Single-Line Attached Suite Note (Shown Only If Selected From Packages) */}
+                  {/* Subtle Single-Line Suite Note Only If Selected From Packages */}
                   {bundleNotice && (
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-y border-brass/30 bg-alabaster/70 px-4 py-2.5 text-xs text-espresso sm:text-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-y border-brass/30 bg-linen/75 px-3.5 py-2 text-xs text-espresso">
                       <div className="flex items-center gap-2">
                         <Sparkles className="h-3.5 w-3.5 shrink-0 text-brass" />
                         <span>{bundleNotice}</span>
@@ -400,15 +386,15 @@ export function StationeryInquiryModal({
                       <button
                         type="button"
                         onClick={onClearBundle}
-                        className="min-h-[36px] text-xs font-medium text-brass underline hover:text-espresso"
+                        className="text-xs font-medium text-brass underline hover:text-espresso"
                       >
                         Clear
                       </button>
                     </div>
                   )}
 
-                  {/* Pure Airy Letterpress Hairline Grid */}
-                  <div className="grid grid-cols-1 gap-x-10 gap-y-8 md:grid-cols-2">
+                  {/* Clean Hairline 2-Column Editorial Grid */}
+                  <div className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2 xl:gap-y-6">
                     <div>
                       <label
                         htmlFor="inquire-name"
@@ -424,7 +410,7 @@ export function StationeryInquiryModal({
                         required
                         maxLength={120}
                         autoComplete="name"
-                        className="mt-1 w-full rounded-none border-0 border-b border-espresso/22 bg-transparent px-0 py-2.5 text-base text-espresso placeholder:text-mutedInk/55 focus:border-brass focus:outline-none"
+                        className="mt-1 w-full rounded-none border-0 border-b border-espresso/22 bg-transparent px-0 py-2 text-base text-espresso placeholder:text-mutedInk/55 focus:border-brass focus:outline-none"
                         placeholder="First & last name"
                       />
                     </div>
@@ -444,7 +430,7 @@ export function StationeryInquiryModal({
                         required
                         maxLength={180}
                         autoComplete="email"
-                        className="mt-1 w-full rounded-none border-0 border-b border-espresso/22 bg-transparent px-0 py-2.5 text-base text-espresso placeholder:text-mutedInk/55 focus:border-brass focus:outline-none"
+                        className="mt-1 w-full rounded-none border-0 border-b border-espresso/22 bg-transparent px-0 py-2 text-base text-espresso placeholder:text-mutedInk/55 focus:border-brass focus:outline-none"
                         placeholder="name@example.com"
                       />
                     </div>
@@ -460,24 +446,24 @@ export function StationeryInquiryModal({
                         id="inquire-type"
                         value={form.type}
                         onChange={handleField('type')}
-                        className="mt-1 w-full cursor-pointer rounded-none border-0 border-b border-espresso/22 bg-transparent px-0 py-2.5 pr-2 text-base text-espresso focus:border-brass focus:outline-none"
+                        className="mt-1 w-full cursor-pointer rounded-none border-0 border-b border-espresso/22 bg-transparent px-0 py-2 pr-2 text-base text-espresso focus:border-brass focus:outline-none"
                       >
-                        <option value="Wedding" className="bg-paper text-espresso">
+                        <option value="Wedding" className="bg-alabaster text-espresso">
                           Wedding
                         </option>
-                        <option value="Birthday / Debut" className="bg-paper text-espresso">
+                        <option value="Birthday / Debut" className="bg-alabaster text-espresso">
                           Birthday / Debut
                         </option>
-                        <option value="Baby Shower" className="bg-paper text-espresso">
+                        <option value="Baby Shower" className="bg-alabaster text-espresso">
                           Baby Shower
                         </option>
-                        <option value="Private Party" className="bg-paper text-espresso">
+                        <option value="Private Party" className="bg-alabaster text-espresso">
                           Private Party
                         </option>
-                        <option value="Corporate Event" className="bg-paper text-espresso">
+                        <option value="Corporate Event" className="bg-alabaster text-espresso">
                           Corporate Event
                         </option>
-                        <option value="Other" className="bg-paper text-espresso">
+                        <option value="Other" className="bg-alabaster text-espresso">
                           Other
                         </option>
                       </select>
@@ -496,7 +482,7 @@ export function StationeryInquiryModal({
                         value={form.date}
                         onChange={handleField('date')}
                         maxLength={80}
-                        className="mt-1 w-full rounded-none border-0 border-b border-espresso/22 bg-transparent px-0 py-2.5 text-base text-espresso placeholder:text-mutedInk/55 focus:border-brass focus:outline-none"
+                        className="mt-1 w-full rounded-none border-0 border-b border-espresso/22 bg-transparent px-0 py-2 text-base text-espresso placeholder:text-mutedInk/55 focus:border-brass focus:outline-none"
                         placeholder="e.g., Fall 2027 or Oct 16, 2027"
                       />
                     </div>
@@ -514,7 +500,7 @@ export function StationeryInquiryModal({
                         value={form.location}
                         onChange={handleField('location')}
                         maxLength={160}
-                        className="mt-1 w-full rounded-none border-0 border-b border-espresso/22 bg-transparent px-0 py-2.5 text-base text-espresso placeholder:text-mutedInk/55 focus:border-brass focus:outline-none"
+                        className="mt-1 w-full rounded-none border-0 border-b border-espresso/22 bg-transparent px-0 py-2 text-base text-espresso placeholder:text-mutedInk/55 focus:border-brass focus:outline-none"
                         placeholder="Vancouver or Lower Mainland"
                       />
                     </div>
@@ -524,27 +510,27 @@ export function StationeryInquiryModal({
                         htmlFor="inquire-guests"
                         className="block text-[11px] font-medium tracking-[0.18em] text-mutedInk uppercase"
                       >
-                        Approximate Number of Guests
+                        Approximate Guests
                       </label>
                       <select
                         id="inquire-guests"
                         value={form.guests}
                         onChange={handleField('guests')}
-                        className="mt-1 w-full cursor-pointer rounded-none border-0 border-b border-espresso/22 bg-transparent px-0 py-2.5 pr-2 text-base text-espresso focus:border-brass focus:outline-none"
+                        className="mt-1 w-full cursor-pointer rounded-none border-0 border-b border-espresso/22 bg-transparent px-0 py-2 pr-2 text-base text-espresso focus:border-brass focus:outline-none"
                       >
-                        <option value="Not sure yet" className="bg-paper text-espresso">
+                        <option value="Not sure yet" className="bg-alabaster text-espresso">
                           Not sure yet
                         </option>
-                        <option value="Under 50 guests" className="bg-paper text-espresso">
+                        <option value="Under 50 guests" className="bg-alabaster text-espresso">
                           Under 50 guests
                         </option>
-                        <option value="50 - 100 guests" className="bg-paper text-espresso">
+                        <option value="50 - 100 guests" className="bg-alabaster text-espresso">
                           50 - 100 guests
                         </option>
-                        <option value="100 - 175 guests" className="bg-paper text-espresso">
+                        <option value="100 - 175 guests" className="bg-alabaster text-espresso">
                           100 - 175 guests
                         </option>
-                        <option value="175+ guests" className="bg-paper text-espresso">
+                        <option value="175+ guests" className="bg-alabaster text-espresso">
                           175+ guests
                         </option>
                       </select>
@@ -564,51 +550,55 @@ export function StationeryInquiryModal({
                       onChange={handleField('message')}
                       required
                       maxLength={3000}
-                      rows={3}
-                      className="mt-1 w-full resize-none rounded-none border-0 border-b border-espresso/22 bg-transparent px-0 py-2.5 text-base text-espresso placeholder:text-mutedInk/55 focus:border-brass focus:outline-none"
-                      placeholder="Share your vision, cultural traditions, packages of interest, or any questions..."
+                      rows={2}
+                      className="mt-1 w-full resize-none rounded-none border-0 border-b border-espresso/22 bg-transparent px-0 py-2 text-base text-espresso placeholder:text-mutedInk/55 focus:border-brass focus:outline-none"
+                      placeholder="Share your vision, cultural traditions, packages of interest, or questions..."
                     />
                   </div>
 
                   {formState === 'error' && (
-                    <div className="flex items-start gap-2 border border-red-800/25 bg-red-50/90 px-4 py-3 text-sm text-red-900">
+                    <div className="flex items-start gap-2 border border-red-800/25 bg-red-50/90 px-3.5 py-2.5 text-sm text-red-900">
                       <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-700" />
                       <span>{errorMessage}</span>
                     </div>
                   )}
 
-                  <div className="pt-3 text-center">
+                  <div className="flex flex-col items-start justify-between gap-4 pt-2 sm:flex-row sm:items-center">
                     <button
                       type="submit"
                       disabled={formState === 'loading'}
-                      className="inline-flex min-h-[52px] w-full items-center justify-center gap-3 border border-espresso/40 bg-paper/90 px-10 py-3.5 text-xs font-medium tracking-[0.22em] text-espresso uppercase transition-all hover:border-espresso hover:bg-espresso hover:text-alabaster disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                      className="inline-flex min-h-[50px] w-full items-center justify-center gap-3 rounded-full bg-espresso px-9 py-3 text-xs font-medium tracking-[0.2em] text-alabaster uppercase transition-colors hover:bg-brass hover:text-obsidian disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                     >
                       {formState === 'loading' ? (
                         <>
                           <Loader2 className="h-4 w-4 animate-spin" />
-                          Preparing...
+                          Sending...
                         </>
                       ) : (
                         <>
-                          Prepare My Inquiry
+                          Send Inquiry
                           <ArrowRight className="h-4 w-4" />
                         </>
                       )}
                     </button>
 
-                    <p className="mt-5 text-xs text-mutedInk">
-                      Or write to us directly ·{' '}
-                      <a
-                        href={`mailto:${TO_EMAIL}`}
-                        className="inline-flex min-h-[44px] items-center text-espresso underline decoration-espresso/30 underline-offset-4 transition-colors hover:text-brass hover:decoration-brass"
-                      >
-                        {TO_EMAIL}
-                      </a>{' '}
-                      · Replies in 24 to 48 hours
-                    </p>
+                    <span className="text-xs text-mutedInk">
+                      Complimentary consultation · Zero obligation
+                    </span>
                   </div>
                 </form>
               )}
+            </div>
+
+            {/* Quiet Bottom Bar (Left-Aligned So Bottom-Right Sound Pill Never Overlaps) */}
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-espresso/10 pt-4 text-xs text-mutedInk">
+              <span>Vancouver &amp; Lower Mainland, BC</span>
+              <a
+                href={`mailto:${TO_EMAIL}`}
+                className="inline-flex min-h-[44px] items-center text-espresso underline decoration-espresso/30 underline-offset-4 hover:text-brass lg:hidden"
+              >
+                {TO_EMAIL}
+              </a>
             </div>
           </div>
         </motion.div>

@@ -7,6 +7,7 @@ import { Services } from './components/Services';
 import { Testimonials } from './components/Testimonials';
 import { FAQ } from './components/FAQ';
 import { Contact, StationeryInquiryModal } from './components/Contact';
+import { AmbientAudio } from './components/AmbientAudio';
 
 function App() {
   const contactEmail = 'eventmanagement.cn@gmail.com';
@@ -83,6 +84,8 @@ function App() {
         bundleNotice={bundleNotice}
         onClearBundle={handleClearBundle}
       />
+
+      <AmbientAudio />
 
       <footer className="atelier-twilight border-t border-silk/12 py-14">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">

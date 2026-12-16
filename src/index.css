@@ -138,13 +138,31 @@
     mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
   }
 
-  .stationery-mask-bottom {
-    -webkit-mask-image: linear-gradient(to top, #000 0%, #000 76%, transparent 100%);
-    mask-image: linear-gradient(to top, #000 0%, #000 76%, transparent 100%);
+  @keyframes atelier-eq {
+    0%, 100% {
+      transform: scaleY(0.32);
+    }
+    50% {
+      transform: scaleY(1);
+    }
   }
 
-  .stationery-mask-side {
-    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 68%, transparent 100%);
-    mask-image: linear-gradient(to right, #000 0%, #000 68%, transparent 100%);
+  .atelier-eq-bar {
+    transform-origin: bottom center;
+    animation: atelier-eq 1.15s ease-in-out infinite;
+  }
+
+  .atelier-eq-bar-delay-1 {
+    animation-delay: 0.22s;
+  }
+
+  .atelier-eq-bar-delay-2 {
+    animation-delay: 0.46s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .atelier-eq-bar {
+      animation: none;
+    }
   }
 }
