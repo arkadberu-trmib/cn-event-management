@@ -34,8 +34,8 @@ export function FAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="scroll-mt-20 bg-alabaster py-20 text-ink md:py-28">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-14">
+    <section id="faq" className="scroll-mt-20 bg-alabaster py-12 text-ink md:py-28">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-7 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-14">
         <div className="lg:col-span-5">
           <MaskedHeadline
             text="Common"
@@ -57,9 +57,9 @@ export function FAQ() {
                   type="button"
                   onClick={() => setOpenIndex(isOpen ? null : i)}
                   aria-expanded={isOpen}
-                  className="flex min-h-[60px] w-full items-center justify-between gap-4 py-5 text-left transition-colors hover:text-brass"
+                  className="flex min-h-[56px] w-full items-center justify-between gap-4 py-4 text-left transition-colors hover:text-brass sm:min-h-[60px] sm:py-5"
                 >
-                  <span className="font-heading text-2xl leading-snug text-ink sm:text-[1.6rem]">
+                  <span className="font-heading text-xl leading-snug text-ink sm:text-[1.6rem]">
                     {item.q}
                   </span>
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink">
@@ -75,7 +75,7 @@ export function FAQ() {
                       transition={{ duration: 0.22, ease: 'easeOut' }}
                       className="overflow-hidden"
                     >
-                      <p className="pb-6 pr-8 text-base leading-relaxed text-mutedInk">{item.a}</p>
+                      <p className="pb-5 text-[15px] leading-relaxed text-mutedInk sm:pb-6 sm:pr-8 sm:text-base">{item.a}</p>
                     </motion.div>
                   )}
                 </AnimatePresence>

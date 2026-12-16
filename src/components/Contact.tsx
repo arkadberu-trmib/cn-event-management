@@ -44,10 +44,10 @@ export function Contact({ onOpenInquiry }: ContactFinaleProps) {
   return (
     <section
       id="quote"
-      className="scroll-mt-20 border-t border-espresso/10 bg-alabaster py-20 text-espresso md:py-28"
+      className="scroll-mt-20 border-t border-espresso/10 bg-alabaster py-12 text-espresso md:py-28"
     >
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
-        <div className="relative overflow-hidden rounded-2xl border border-espresso/15 bg-linen/55 px-6 py-14 text-center sm:px-12 sm:py-20">
+        <div className="relative overflow-hidden rounded-2xl border border-espresso/15 bg-linen/55 px-5 py-10 text-center sm:px-12 sm:py-20">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-3 rounded-xl border border-brass/20 sm:inset-4"
@@ -281,7 +281,7 @@ export function StationeryInquiryModal({
               <span className="font-heading text-3xl font-normal italic tracking-tight text-silk">
                 C&amp;N
               </span>
-              <span className="text-[11px] font-medium tracking-[0.22em] text-champagne uppercase">
+              <span className="text-xs font-medium tracking-[0.2em] text-champagne uppercase">
                 Vancouver · 2027 &amp; 2028
               </span>
             </div>
@@ -304,14 +304,14 @@ export function StationeryInquiryModal({
           </aside>
 
           {/* Right Folio Panel: Single-Screen Warm Alabaster Consultation Sheet */}
-          <div className="relative flex flex-col justify-between bg-alabaster px-6 pt-5 pb-20 sm:px-10 sm:py-8 lg:col-span-7 lg:h-full lg:px-14 lg:py-8 xl:px-20 xl:py-10">
+          <div className="relative flex flex-col justify-between bg-alabaster px-5 pt-4 pb-8 sm:px-10 sm:py-8 lg:col-span-7 lg:h-full lg:px-14 lg:py-8 xl:px-20 xl:py-10">
             {/* Top Utility Bar */}
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <span className="font-heading text-2xl italic text-espresso lg:hidden">
                   C&amp;N
                 </span>
-                <span className="text-[11px] font-medium tracking-[0.22em] text-brass uppercase">
+                <span className="text-xs font-medium tracking-[0.18em] text-brass uppercase">
                   Private Consultation
                 </span>
               </div>
@@ -392,7 +392,7 @@ export function StationeryInquiryModal({
                       <button
                         type="button"
                         onClick={onClearBundle}
-                        className="text-xs font-medium text-brass underline hover:text-espresso"
+                        className="inline-flex min-h-[44px] items-center px-2 text-xs font-medium text-brass underline hover:text-espresso"
                       >
                         Clear
                       </button>
@@ -404,7 +404,7 @@ export function StationeryInquiryModal({
                     <div>
                       <label
                         htmlFor="inquire-name"
-                        className="block text-[11px] font-medium tracking-[0.18em] text-mutedInk uppercase"
+                        className="block text-xs font-medium tracking-[0.16em] text-mutedInk uppercase"
                       >
                         Your Name *
                       </label>
@@ -424,7 +424,7 @@ export function StationeryInquiryModal({
                     <div>
                       <label
                         htmlFor="inquire-email"
-                        className="block text-[11px] font-medium tracking-[0.18em] text-mutedInk uppercase"
+                        className="block text-xs font-medium tracking-[0.16em] text-mutedInk uppercase"
                       >
                         Your Email *
                       </label>
@@ -444,7 +444,7 @@ export function StationeryInquiryModal({
                     <div>
                       <label
                         htmlFor="inquire-type"
-                        className="block text-[11px] font-medium tracking-[0.18em] text-mutedInk uppercase"
+                        className="block text-xs font-medium tracking-[0.16em] text-mutedInk uppercase"
                       >
                         Event Type
                       </label>
@@ -478,7 +478,7 @@ export function StationeryInquiryModal({
                     <div>
                       <label
                         htmlFor="inquire-date"
-                        className="block text-[11px] font-medium tracking-[0.18em] text-mutedInk uppercase"
+                        className="block text-xs font-medium tracking-[0.16em] text-mutedInk uppercase"
                       >
                         Date or Season
                       </label>
@@ -496,7 +496,7 @@ export function StationeryInquiryModal({
                     <div>
                       <label
                         htmlFor="inquire-location"
-                        className="block text-[11px] font-medium tracking-[0.18em] text-mutedInk uppercase"
+                        className="block text-xs font-medium tracking-[0.16em] text-mutedInk uppercase"
                       >
                         Venue or City
                       </label>
@@ -514,7 +514,7 @@ export function StationeryInquiryModal({
                     <div>
                       <label
                         htmlFor="inquire-guests"
-                        className="block text-[11px] font-medium tracking-[0.18em] text-mutedInk uppercase"
+                        className="block text-xs font-medium tracking-[0.16em] text-mutedInk uppercase"
                       >
                         Approximate Guests
                       </label>
@@ -546,7 +546,7 @@ export function StationeryInquiryModal({
                   <div>
                     <label
                       htmlFor="inquire-message"
-                      className="block text-[11px] font-medium tracking-[0.18em] text-mutedInk uppercase"
+                      className="block text-xs font-medium tracking-[0.16em] text-mutedInk uppercase"
                     >
                       Tell Us About Your Celebration *
                     </label>

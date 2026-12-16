@@ -268,9 +268,9 @@ export function Testimonials() {
   };
 
   return (
-    <section id="testimonials" className="scroll-mt-20 bg-linen py-20 text-ink md:py-28">
+    <section id="testimonials" className="scroll-mt-20 bg-linen py-12 text-ink md:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
-        <div className="mb-12 flex flex-col justify-between gap-6 border-b border-ink/10 pb-8 lg:flex-row lg:items-end">
+        <div className="mb-8 flex flex-col justify-between gap-4 border-b border-ink/10 pb-6 md:mb-12 md:gap-6 md:pb-8 lg:flex-row lg:items-end">
           <div>
             <MaskedHeadline
               text="Words From"
@@ -318,10 +318,10 @@ export function Testimonials() {
               {visibleTestimonials.map((item) => (
                 <article
                   key={item.author}
-                  className="flex flex-col justify-between border-t border-ink/15 pt-7 transition-colors hover:border-brass"
+                  className="flex flex-col justify-between border-t border-ink/15 pt-5 transition-colors hover:border-brass md:pt-7"
                 >
                   <div>
-                    <div className="mb-4 flex items-center justify-between">
+                    <div className="mb-3 flex items-center justify-between md:mb-4">
                       <span
                         aria-hidden="true"
                         className="font-heading text-4xl leading-none text-brass/55 select-none"
@@ -334,12 +334,12 @@ export function Testimonials() {
                         ))}
                       </div>
                     </div>
-                    <p className="font-heading text-[1.65rem] leading-snug text-ink italic">
+                    <p className="font-heading text-2xl leading-snug text-ink italic sm:text-[1.65rem]">
                       {item.excerpt}
                     </p>
                   </div>
 
-                  <div className="mt-7 flex items-end justify-between border-t border-ink/10 pt-4">
+                  <div className="mt-6 flex items-end justify-between border-t border-ink/10 pt-3.5 md:mt-7 md:pt-4">
                     <div>
                       <p className="text-sm font-semibold text-ink">{item.author}</p>
                       <p className="text-xs text-mutedInk">{item.event}</p>
@@ -347,10 +347,10 @@ export function Testimonials() {
                     <button
                       type="button"
                       onClick={() => setSelectedTestimonial(item)}
-                      className="inline-flex min-h-[44px] items-center gap-1 text-xs font-medium text-brass transition-colors hover:text-ink"
+                      className="inline-flex min-h-[44px] items-center gap-1 text-sm font-medium text-brass transition-colors hover:text-ink"
                     >
                       Read full note
-                      <ArrowUpRight className="h-3.5 w-3.5" />
+                      <ArrowUpRight className="h-4 w-4" />
                     </button>
                   </div>
                 </article>
@@ -359,14 +359,14 @@ export function Testimonials() {
           </AnimatePresence>
         </div>
 
-        <div className="mt-12 flex justify-center">
+        <div className="mt-8 flex justify-center md:mt-12">
           <button
             type="button"
             onClick={() => {
               modalOpenedAtRef.current = Date.now();
               setIsOpen(true);
             }}
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-ink/20 bg-alabaster px-7 py-3 text-sm font-medium text-ink transition-colors hover:border-espresso hover:bg-espresso hover:text-silk"
+            className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-ink/20 bg-alabaster px-7 py-3 text-sm font-medium text-ink transition-colors hover:border-espresso hover:bg-espresso hover:text-silk sm:w-auto"
           >
             Celebrated With Us? Share Your Experience
             <ArrowUpRight className="h-4 w-4" />
@@ -501,7 +501,7 @@ export function Testimonials() {
                         <div>
                           <label
                             htmlFor="note-name"
-                            className="block text-[11px] font-medium tracking-[0.18em] text-mutedInk uppercase"
+                            className="block text-xs font-medium tracking-[0.16em] text-mutedInk uppercase"
                           >
                             Your Name(s) *
                           </label>
@@ -520,7 +520,7 @@ export function Testimonials() {
                         <div>
                           <label
                             htmlFor="note-email"
-                            className="block text-[11px] font-medium tracking-[0.18em] text-mutedInk uppercase"
+                            className="block text-xs font-medium tracking-[0.16em] text-mutedInk uppercase"
                           >
                             Email Address *
                           </label>
@@ -539,7 +539,7 @@ export function Testimonials() {
                         <div>
                           <label
                             htmlFor="note-event"
-                            className="block text-[11px] font-medium tracking-[0.18em] text-mutedInk uppercase"
+                            className="block text-xs font-medium tracking-[0.16em] text-mutedInk uppercase"
                           >
                             Event &amp; Date (Optional)
                           </label>
@@ -558,7 +558,7 @@ export function Testimonials() {
                         <div>
                           <label
                             htmlFor="note-message"
-                            className="block text-[11px] font-medium tracking-[0.18em] text-mutedInk uppercase"
+                            className="block text-xs font-medium tracking-[0.16em] text-mutedInk uppercase"
                           >
                             Your Love Note *
                           </label>

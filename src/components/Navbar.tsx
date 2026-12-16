@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { SoundwaveGlyph } from './AmbientAudio';
 
 const navItems = [
   { label: 'Story', id: 'about' },
@@ -12,9 +13,10 @@ const navItems = [
 
 interface NavbarProps {
   onOpenInquiry: () => void;
+  audioPlaying?: boolean;
 }
 
-export function Navbar({ onOpenInquiry }: NavbarProps) {
+export function Navbar({ onOpenInquiry, audioPlaying = false }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
@@ -62,7 +64,7 @@ export function Navbar({ onOpenInquiry }: NavbarProps) {
         className={`fixed inset-x-0 top-0 z-50 bg-alabaster/95 backdrop-blur-md transition-all duration-300 ${
           scrolled
             ? 'border-b border-ink/10 py-2.5 shadow-[0_4px_24px_rgba(27,23,20,0.05)]'
-            : 'border-b border-transparent py-3.5 md:py-4'
+            : 'border-b border-transparent py-2.5 lg:py-4'
         }`}
       >
         <nav
@@ -99,7 +101,7 @@ export function Navbar({ onOpenInquiry }: NavbarProps) {
             })}
           </ul>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={onOpenInquiry}
@@ -107,6 +109,17 @@ export function Navbar({ onOpenInquiry }: NavbarProps) {
             >
               Inquire
               <ArrowUpRight className="h-3.5 w-3.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('cn-toggle-ambient-audio'))}
+              aria-pressed={audioPlaying}
+              aria-label={audioPlaying ? 'Mute ambient music' : 'Play ambient music'}
+              title={audioPlaying ? 'Mute ambient music' : 'Play ambient music'}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink/15 bg-alabaster text-ink transition-colors hover:border-brass lg:hidden"
+            >
+              <SoundwaveGlyph isPlaying={audioPlaying} />
             </button>
 
             <button
@@ -140,7 +153,7 @@ export function Navbar({ onOpenInquiry }: NavbarProps) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.2, ease: 'easeOut' }}
-              className="fixed inset-x-4 top-20 z-50 rounded-2xl border border-ink/10 bg-alabaster p-6 shadow-2xl lg:hidden"
+              className="fixed inset-x-4 top-[72px] z-50 rounded-2xl border border-ink/10 bg-alabaster p-6 shadow-2xl lg:hidden"
             >
               <div className="mb-3 border-b border-ink/10 pb-2 text-xs font-medium tracking-wide text-mutedInk">
                 Vancouver · 2027 &amp; 2028

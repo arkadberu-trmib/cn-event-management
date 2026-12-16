@@ -319,12 +319,14 @@ const FILTERS: { id: PortfolioCategory; label: string }[] = [
 
 function LazyPortfolioVideo({ src, poster, title }: { src: string; poster: string; title: string }) {
   const prefersReducedMotion = useReducedMotion();
+  const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [shouldLoad, setShouldLoad] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
 
   useEffect(() => {
     if (prefersReducedMotion) return;
-    const el = videoRef.current;
+    const el = containerRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
 
     const io = new IntersectionObserver(
@@ -332,43 +334,45 @@ function LazyPortfolioVideo({ src, poster, title }: { src: string; poster: strin
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             setShouldLoad(true);
-            el.play().catch(() => {});
+            videoRef.current?.play().catch(() => {});
           } else {
-            el.pause();
+            videoRef.current?.pause();
           }
         });
       },
-      { rootMargin: '150px 0px' }
+      { rootMargin: '180px 0px' }
     );
 
     io.observe(el);
     return () => io.disconnect();
   }, [prefersReducedMotion]);
 
-  if (prefersReducedMotion) {
-    return (
+  return (
+    <div ref={containerRef} className="relative h-full w-full">
       <img
         src={poster}
         alt={`${title} highlight film preview`}
-        loading="lazy"
+        loading="eager"
         decoding="async"
         className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
       />
-    );
-  }
-
-  return (
-    <video
-      ref={videoRef}
-      src={shouldLoad ? src : undefined}
-      poster={poster}
-      preload="none"
-      muted
-      loop
-      playsInline
-      aria-label={`${title} highlight film preview`}
-      className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
-    />
+      {!prefersReducedMotion && shouldLoad && (
+        <video
+          ref={videoRef}
+          src={src}
+          poster={poster}
+          autoPlay
+          muted
+          loop
+          playsInline
+          onCanPlay={() => setVideoReady(true)}
+          aria-label={`${title} highlight film preview`}
+          className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 group-hover:scale-[1.03] ${
+            videoReady ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      )}
+    </div>
   );
 }
 
@@ -429,9 +433,9 @@ export function Portfolio() {
   };
 
   return (
-    <section id="portfolio" className="scroll-mt-20 border-t border-ink/10 bg-alabaster py-20 text-ink md:py-28">
+    <section id="portfolio" className="scroll-mt-20 border-t border-ink/10 bg-alabaster py-12 text-ink md:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
-        <div className="mb-10 flex flex-col justify-between gap-6 md:mb-12 lg:flex-row lg:items-end">
+        <div className="mb-7 flex flex-col justify-between gap-4 md:mb-12 md:gap-6 lg:flex-row lg:items-end">
           <MaskedHeadline
             text="Selected"
             accentText="Celebrations."
@@ -442,7 +446,7 @@ export function Portfolio() {
           <div
             role="tablist"
             aria-label="Filter celebrations"
-            className="flex flex-wrap gap-2"
+            className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
           >
             {FILTERS.map((f) => {
               const active = activeFilter === f.id;
@@ -457,7 +461,7 @@ export function Portfolio() {
                     setShowAll(false);
                     setLightboxIndex(null);
                   }}
-                  className={`min-h-[44px] rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
+                  className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
                     active
                       ? 'border-espresso bg-espresso text-silk'
                       : 'border-ink/15 bg-transparent text-mutedInk hover:border-ink/35 hover:text-ink'
@@ -470,12 +474,12 @@ export function Portfolio() {
           </div>
         </div>
 
-        {/* Unified Editorial Lookbook Grid (5-card flush spreads for All, uniform 3-col for filtered tabs) */}
+        {/* Unified Editorial Lookbook Grid (compact 2-col lookbook on mobile, 5-card flush spreads on desktop) */}
         <div
           className={
             activeFilter === 'all'
-              ? 'grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-12'
-              : 'grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3'
+              ? 'grid grid-cols-2 gap-x-3.5 gap-y-6 sm:gap-x-6 sm:gap-y-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-12'
+              : 'grid grid-cols-2 gap-x-3.5 gap-y-6 sm:gap-x-6 sm:gap-y-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12'
           }
         >
           {visibleItems.map((item, idx) => {
@@ -483,7 +487,7 @@ export function Portfolio() {
               activeFilter !== 'all'
                 ? ''
                 : idx % 5 === 0
-                  ? 'lg:col-span-7'
+                  ? 'col-span-2 md:col-span-1 lg:col-span-7'
                   : idx % 5 === 1
                     ? 'lg:col-span-5'
                     : 'lg:col-span-4';
@@ -492,9 +496,9 @@ export function Portfolio() {
               activeFilter !== 'all'
                 ? 'aspect-[4/5]'
                 : idx % 5 === 0
-                  ? 'aspect-[16/11]'
+                  ? 'aspect-[16/10] sm:aspect-[16/11]'
                   : idx % 5 === 1
-                    ? 'aspect-[4/3]'
+                    ? 'aspect-[4/5] lg:aspect-[4/3]'
                     : 'aspect-[4/5]';
 
             return (
@@ -517,7 +521,7 @@ export function Portfolio() {
                         <img
                           src={item.fallback}
                           alt={`${item.title}, ${item.categoryLabel}`}
-                          loading={idx < 3 ? 'eager' : 'lazy'}
+                          loading={idx < 5 ? 'eager' : 'lazy'}
                           decoding="async"
                           className={`h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] ${
                             item.objectPosition === 'center' ? 'object-center' : 'object-top'
@@ -526,20 +530,20 @@ export function Portfolio() {
                       </picture>
                     )}
 
-                    <span className="absolute right-3.5 bottom-3.5 flex h-10 w-10 items-center justify-center rounded-full border border-silk/35 bg-obsidian/70 text-silk backdrop-blur-sm transition-colors group-hover:border-champagne group-hover:bg-espresso">
+                    <span className="absolute right-2.5 bottom-2.5 flex h-8 w-8 items-center justify-center rounded-full border border-silk/35 bg-obsidian/70 text-silk backdrop-blur-sm transition-colors group-hover:border-champagne group-hover:bg-espresso sm:right-3.5 sm:bottom-3.5 sm:h-10 sm:w-10">
                       {item.type === 'video' ? (
-                        <Play className="ml-0.5 h-4 w-4 fill-current" />
+                        <Play className="ml-0.5 h-3.5 w-3.5 fill-current sm:h-4 sm:w-4" />
                       ) : item.album ? (
-                        <Images className="h-4 w-4" />
+                        <Images className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       ) : (
-                        <Maximize2 className="h-4 w-4" />
+                        <Maximize2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       )}
                     </span>
                   </div>
 
-                  <div className="mt-3.5 flex items-baseline justify-between gap-4 border-b border-ink/10 pb-3">
-                    <h3 className="font-heading text-2xl text-ink">{item.title}</h3>
-                    <span className="shrink-0 text-xs font-medium text-mutedInk">
+                  <div className="mt-2.5 flex flex-col gap-0.5 border-b border-ink/10 pb-2.5 sm:mt-3.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 sm:pb-3">
+                    <h3 className="font-heading text-lg leading-snug text-ink sm:text-2xl">{item.title}</h3>
+                    <span className="text-xs font-medium text-mutedInk sm:shrink-0">
                       {item.categoryLabel}
                     </span>
                   </div>
@@ -550,7 +554,7 @@ export function Portfolio() {
         </div>
 
         {/* Clean Expand + Instagram Row */}
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 pt-2 sm:flex-row">
+        <div className="mt-8 flex flex-col items-center justify-between gap-3 pt-1 sm:mt-12 sm:flex-row sm:gap-4 sm:pt-2">
           {hiddenCount > 0 ? (
             <button
               type="button"

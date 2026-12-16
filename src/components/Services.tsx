@@ -227,9 +227,9 @@ export function Services({ onSelectService, onApplyBundle, onOpenInquiry }: Serv
   };
 
   return (
-    <section id="services" className="atelier-twilight scroll-mt-20 py-20 md:py-28">
+    <section id="services" className="atelier-twilight scroll-mt-20 py-12 md:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
-        <div className="mb-12 flex flex-col justify-between gap-4 border-b border-silk/15 pb-8 lg:flex-row lg:items-end">
+        <div className="mb-8 flex flex-col justify-between gap-3 border-b border-silk/15 pb-6 md:mb-12 md:gap-4 md:pb-8 lg:flex-row lg:items-end">
           <MaskedHeadline
             text="Packages"
             accentText="& Investment."
@@ -242,7 +242,7 @@ export function Services({ onSelectService, onApplyBundle, onOpenInquiry }: Serv
         </div>
 
         {/* Mobile Adaptive Tier Switcher (< 768px) */}
-        <div className="mb-12 space-y-4 md:hidden">
+        <div className="mb-8 space-y-4 md:hidden">
           <div role="tablist" aria-label="Event packages" className="grid grid-cols-2 gap-2">
             {SERVICE_LIST.map((service, idx) => {
               const isActive = service.id === activeMobileService.id;
@@ -290,8 +290,10 @@ export function Services({ onSelectService, onApplyBundle, onOpenInquiry }: Serv
               ))}
             </ul>
             <div className="mt-5 flex flex-col gap-3 border-t border-silk/15 pt-4">
-              <div className="flex items-baseline justify-between">
-                <span className="text-xs text-silkMuted uppercase">Starting Investment</span>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <span className="text-xs font-medium tracking-[0.14em] text-silkMuted uppercase">
+                  Investment
+                </span>
                 <span className="font-heading text-2xl text-champagne tabular-figures">
                   {activeMobileService.priceLabel}
                 </span>
@@ -299,9 +301,9 @@ export function Services({ onSelectService, onApplyBundle, onOpenInquiry }: Serv
               <button
                 type="button"
                 onClick={() => handleInquireSingle(activeMobileService.title)}
-                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-champagne px-5 py-3 text-sm font-medium text-obsidian"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-champagne px-5 py-3 text-sm font-medium text-obsidian transition-colors hover:bg-alabaster"
               >
-                Inquire About {activeMobileService.title}
+                Inquire About This Package
                 <ArrowUpRight className="h-4 w-4" />
               </button>
             </div>
@@ -391,7 +393,7 @@ export function Services({ onSelectService, onApplyBundle, onOpenInquiry }: Serv
         </div>
 
         {/* Interactive Celebration Suite Composer */}
-        <div className="cn-flashlight-card flashlight-surface rounded-xl border border-champagne/25 bg-velvet/85 p-6 sm:p-8 lg:p-10">
+        <div className="cn-flashlight-card flashlight-surface rounded-xl border border-champagne/25 bg-velvet/85 p-5 sm:p-8 lg:p-10">
           <span className="flashlight-overlay" aria-hidden="true" />
           <div className="relative z-[2] grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
             <div className="space-y-6 lg:col-span-8">
@@ -478,7 +480,7 @@ export function Services({ onSelectService, onApplyBundle, onOpenInquiry }: Serv
                   ${estimatedTotal.toLocaleString()}
                   <span className="ml-1.5 text-lg text-champagne">CAD</span>
                 </p>
-                <p className="mt-2 text-xs leading-relaxed text-silkMuted">
+                <p className="mt-2 text-sm leading-relaxed text-silkMuted">
                   {pickedLabels.length > 0
                     ? `Selected: ${pickedLabels.join(' + ')}. Final custom pricing tailored on your free discovery call.`
                     : 'Select a planning tier or add-on to preview your custom suite.'}

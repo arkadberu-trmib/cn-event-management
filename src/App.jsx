@@ -17,6 +17,7 @@ function App() {
 
   const [selectedServices, setSelectedServices] = useState([]);
   const [bundleNotice, setBundleNotice] = useState('');
+  const [audioPlaying, setAudioPlaying] = useState(false);
   const [inquiryOpen, setInquiryOpen] = useState(() =>
     typeof window !== 'undefined' && window.location.pathname === '/inquire'
   );
@@ -61,7 +62,7 @@ function App() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-alabaster font-body text-ink">
-      <Navbar onOpenInquiry={openInquiry} />
+      <Navbar onOpenInquiry={openInquiry} audioPlaying={audioPlaying} />
 
       <main>
         <Hero onOpenInquiry={openInquiry} />
@@ -85,9 +86,9 @@ function App() {
         onClearBundle={handleClearBundle}
       />
 
-      <AmbientAudio />
+      <AmbientAudio onStateChange={setAudioPlaying} />
 
-      <footer className="atelier-twilight border-t border-silk/15 py-14">
+      <footer className="atelier-twilight border-t border-silk/15 py-10 md:py-14">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
           <div className="flex flex-col items-start justify-between gap-8 border-b border-silk/15 pb-10 md:flex-row md:items-end">
             <div>

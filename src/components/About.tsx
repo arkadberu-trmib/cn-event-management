@@ -90,10 +90,10 @@ export function About({ onOpenInquiry }: AboutProps) {
   const bioData = activeBio ? FOUNDER_BIOS[activeBio] : null;
 
   return (
-    <section id="about" className="scroll-mt-20 bg-alabaster py-20 text-ink md:py-28">
+    <section id="about" className="scroll-mt-20 bg-alabaster py-12 text-ink md:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
         {/* Sister Founders Spread */}
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-6">
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-sm bg-linen">
               <picture className="block h-full w-full">
@@ -123,7 +123,7 @@ export function About({ onOpenInquiry }: AboutProps) {
               When your planner and emcee are sisters, every cue flows from one shared playbook. Based in Vancouver, Nina guides logistics and decor while Host Char holds the room with broadcast poise.
             </p>
 
-            <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2">
+            <div className="mt-7 grid grid-cols-1 gap-6 sm:grid-cols-2 md:mt-10 md:gap-8">
               <div className="flex flex-col justify-between border-t border-ink/15 pt-5">
                 <div>
                   <div className="mb-2 flex items-center gap-2 text-brass">
@@ -176,8 +176,8 @@ export function About({ onOpenInquiry }: AboutProps) {
         </div>
 
         {/* Minimal 3-Act Tandem Strip */}
-        <div className="mt-16 border-t border-ink/10 pt-12 md:mt-20">
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-3 lg:gap-12">
+        <div className="mt-10 border-t border-ink/10 pt-8 md:mt-20 md:pt-12">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-12">
             {TANDEM_ACTS.map((act) => (
               <div key={act.title}>
                 <h3 className="font-heading text-2xl text-ink">{act.title}</h3>

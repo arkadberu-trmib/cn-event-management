@@ -3,7 +3,37 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 const TARGET_VOLUME = 0.28;
 const DUCKED_VOLUME = 0.02;
 
-export function AmbientAudio() {
+export function SoundwaveGlyph({ isPlaying }: { isPlaying: boolean }) {
+  return (
+    <span className="flex h-3.5 items-end gap-[2.5px]" aria-hidden="true">
+      <span
+        className={`w-[1.5px] rounded-full transition-colors ${
+          isPlaying ? 'atelier-eq-bar h-3.5 bg-brass' : 'h-1.5 bg-espresso/55'
+        }`}
+      />
+      <span
+        className={`w-[1.5px] rounded-full transition-colors ${
+          isPlaying
+            ? 'atelier-eq-bar atelier-eq-bar-delay-1 h-3.5 bg-brass'
+            : 'h-3 bg-espresso/55'
+        }`}
+      />
+      <span
+        className={`w-[1.5px] rounded-full transition-colors ${
+          isPlaying
+            ? 'atelier-eq-bar atelier-eq-bar-delay-2 h-3.5 bg-brass'
+            : 'h-2 bg-espresso/55'
+        }`}
+      />
+    </span>
+  );
+}
+
+interface AmbientAudioProps {
+  onStateChange?: (isPlaying: boolean) => void;
+}
+
+export function AmbientAudio({ onStateChange }: AmbientAudioProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fadeRafRef = useRef<number>(0);
   const enabledRef = useRef<boolean>(false);
@@ -48,6 +78,7 @@ export function AmbientAudio() {
     if (enabledRef.current) {
       enabledRef.current = false;
       setIsPlaying(false);
+      onStateChange?.(false);
       rampVolume(0, 420, () => {
         if (!enabledRef.current) {
           audio.pause();
@@ -61,12 +92,23 @@ export function AmbientAudio() {
       await audio.play();
       enabledRef.current = true;
       setIsPlaying(true);
+      onStateChange?.(true);
       rampVolume(TARGET_VOLUME, 1200);
     } catch {
       enabledRef.current = false;
       setIsPlaying(false);
+      onStateChange?.(false);
     }
-  }, [rampVolume]);
+  }, [onStateChange, rampVolume]);
+
+  // Allow mobile navbar sound button to toggle the same single audio source cleanly
+  useEffect(() => {
+    const onExternalToggle = () => {
+      void toggleSound();
+    };
+    window.addEventListener('cn-toggle-ambient-audio', onExternalToggle);
+    return () => window.removeEventListener('cn-toggle-ambient-audio', onExternalToggle);
+  }, [toggleSound]);
 
   // Listen for any open modal/dialog so the floating button tucks out of the way cleanly
   useEffect(() => {
@@ -147,31 +189,11 @@ export function AmbientAudio() {
         aria-pressed={isPlaying}
         aria-label={isPlaying ? 'Mute ambient music' : 'Play ambient music'}
         title={isPlaying ? 'Mute ambient music' : 'Play ambient music'}
-        className={`fixed right-4 bottom-4 z-[80] flex h-11 w-11 items-center justify-center rounded-full border border-espresso/15 bg-alabaster/95 text-espresso shadow-[0_8px_24px_rgba(19,16,14,0.16)] backdrop-blur-md transition-all duration-200 hover:border-brass hover:bg-alabaster sm:right-6 sm:bottom-6 ${
+        className={`fixed right-6 bottom-6 z-[80] hidden h-11 w-11 items-center justify-center rounded-full border border-espresso/15 bg-alabaster/95 text-espresso shadow-[0_8px_24px_rgba(19,16,14,0.16)] backdrop-blur-md transition-all duration-200 hover:border-brass hover:bg-alabaster lg:flex ${
           isHidden ? 'pointer-events-none scale-90 opacity-0' : 'opacity-100'
         }`}
       >
-        <span className="flex h-3.5 items-end gap-[2.5px]" aria-hidden="true">
-          <span
-            className={`w-[1.5px] rounded-full transition-colors ${
-              isPlaying ? 'atelier-eq-bar h-3.5 bg-brass' : 'h-1.5 bg-espresso/55'
-            }`}
-          />
-          <span
-            className={`w-[1.5px] rounded-full transition-colors ${
-              isPlaying
-                ? 'atelier-eq-bar atelier-eq-bar-delay-1 h-3.5 bg-brass'
-                : 'h-3 bg-espresso/55'
-            }`}
-          />
-          <span
-            className={`w-[1.5px] rounded-full transition-colors ${
-              isPlaying
-                ? 'atelier-eq-bar atelier-eq-bar-delay-2 h-3.5 bg-brass'
-                : 'h-2 bg-espresso/55'
-            }`}
-          />
-        </span>
+        <SoundwaveGlyph isPlaying={isPlaying} />
       </button>
     </>
   );

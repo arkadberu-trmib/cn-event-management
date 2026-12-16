@@ -419,55 +419,53 @@ function HeroMobile({ onOpenInquiry }: HeroProps) {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <div className="mx-auto max-w-2xl px-4 pt-20 pb-10 sm:px-6 sm:pt-24">
-      <div className="relative overflow-hidden rounded-2xl bg-obsidian shadow-[0_20px_50px_rgba(27,23,20,0.14)]">
-        <div className="relative aspect-[4/5] w-full overflow-hidden">
-          {prefersReducedMotion ? (
-            <img
-              src="/images/hero-frames/frame-001.webp"
-              alt="Open dark-iron French conservatory doors revealing a sunlit limestone and walnut wedding reception hall"
-              width={1920}
-              height={1080}
-              className="h-full w-full object-cover object-center"
-            />
-          ) : (
-            <video
-              src="/images/atelier-hero-mobile.mp4"
-              poster="/images/hero-frames/frame-001.webp"
-              autoPlay
-              muted
-              loop
-              playsInline
-              aria-label="Cinematic camera glide through open French conservatory doors into a candlelit wedding reception hall"
-              className="h-full w-full object-cover object-center"
-            />
-          )}
+    <div className="mx-auto flex min-h-[100svh] max-w-2xl flex-col px-4 pt-[68px] pb-5 sm:px-6 sm:pt-20 sm:pb-6">
+      <div className="relative flex min-h-[380px] flex-1 flex-col overflow-hidden rounded-2xl bg-obsidian shadow-[0_20px_50px_rgba(27,23,20,0.14)]">
+        {prefersReducedMotion ? (
+          <img
+            src="/images/hero-frames/frame-001.webp"
+            alt="Open dark-iron French conservatory doors revealing a sunlit limestone and walnut wedding reception hall"
+            width={1920}
+            height={1080}
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
+        ) : (
+          <video
+            src="/images/atelier-hero-mobile.mp4"
+            poster="/images/hero-frames/frame-001.webp"
+            autoPlay
+            muted
+            loop
+            playsInline
+            aria-label="Cinematic camera glide through open French conservatory doors into a candlelit wedding reception hall"
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
+        )}
 
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/70 via-obsidian/25 to-obsidian/70" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/70 via-obsidian/20 to-obsidian/70" />
 
-          <div className="absolute inset-0 flex flex-col items-center justify-between px-5 py-8 text-center">
-            <div className="mt-2">
-              <h1 className="font-heading text-[clamp(2.25rem,10.2vw,3rem)] font-normal leading-[0.98] tracking-[-0.02em] text-silk drop-shadow-[0_4px_20px_rgba(19,16,14,0.55)] sm:text-5xl">
-                <span className="block">Beautiful Events,</span>
-                <span className="block italic">Effortlessly Planned.</span>
-              </h1>
-              <p className="mt-3 text-xs font-medium tracking-[0.16em] text-silk/95 uppercase drop-shadow-[0_2px_12px_rgba(19,16,14,0.75)]">
-                Vancouver · 2027 &amp; 2028
-              </p>
-            </div>
-
-            <p className="text-xs font-medium tracking-[0.14em] text-silk/90 uppercase drop-shadow-[0_2px_12px_rgba(19,16,14,0.75)]">
-              Planning · Coordination · Emcee
+        <div className="relative z-10 flex flex-1 flex-col items-center justify-between px-5 py-7 text-center sm:px-8 sm:py-10">
+          <div className="mt-1">
+            <h1 className="font-heading text-[clamp(2.25rem,10.2vw,3.1rem)] font-normal leading-[0.98] tracking-[-0.02em] text-silk drop-shadow-[0_4px_20px_rgba(19,16,14,0.55)]">
+              <span className="block">Beautiful Events,</span>
+              <span className="block italic">Effortlessly Planned.</span>
+            </h1>
+            <p className="mt-3 text-xs font-medium tracking-[0.16em] text-silk/95 uppercase drop-shadow-[0_2px_12px_rgba(19,16,14,0.75)]">
+              Vancouver · 2027 &amp; 2028
             </p>
           </div>
+
+          <p className="text-xs font-medium tracking-[0.14em] text-silk/90 uppercase drop-shadow-[0_2px_12px_rgba(19,16,14,0.75)]">
+            Planning · Coordination · Emcee
+          </p>
         </div>
       </div>
 
-      <div className="mt-5">
+      <div className="mt-3.5 shrink-0">
         <button
           type="button"
           onClick={onOpenInquiry}
-          className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-espresso px-6 py-3 text-sm font-medium text-silk transition-colors hover:bg-espressoSoft"
+          className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-espresso px-6 py-3 text-sm font-medium text-silk shadow-sm transition-colors hover:bg-espressoSoft"
         >
           Check Your Date
           <ArrowUpRight className="h-4 w-4" />
