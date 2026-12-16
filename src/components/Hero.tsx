@@ -140,9 +140,9 @@ function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
         scrollHintRef.current.style.opacity = hintFade.toFixed(3);
       }
 
-      // 4. Dusk Scrim & Calm Inside-the-Orchard Sentiment
+      // 4. Dusk Scrim & Calm Inside-the-Conservatory Sentiment
       if (duskVeilRef.current) {
-        const veilOpacity = lerp(0.0, 0.44, smoothstep(0.54, 0.78, p));
+        const veilOpacity = lerp(0.0, 0.48, smoothstep(0.54, 0.78, p));
         duskVeilRef.current.style.opacity = veilOpacity.toFixed(3);
       }
 
@@ -160,7 +160,7 @@ function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
     [paintFrame, prefersReducedMotion]
   );
 
-  // Lazy-on-interaction strided preloader: initial open downloads ONLY Frame 1 (~447 KB).
+  // Lazy-on-interaction strided preloader: initial open downloads ONLY Frame 1 (~218 KB).
   // Remaining 35 frames stream progressively the instant the visitor scrolls, moves pointer, or touches.
   useEffect(() => {
     let cancelled = false;
@@ -323,7 +323,7 @@ function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
             <img
               ref={posterImgRef}
               src="/images/hero-frames/frame-001.webp"
-              alt="Rustic floral ceremony arbor opening onto a sunlit wooden wedding banquet table in a Pacific Northwest orchard"
+              alt="Open dark-iron French conservatory doors revealing a sunlit limestone and walnut wedding reception hall"
               width={1920}
               height={1080}
               onLoad={(e) => {
@@ -340,10 +340,10 @@ function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
             />
           </div>
 
-          {/* Feathered Contrast Scrim at p=0 */}
+          {/* Feathered Contrast Scrim at p=0 (tuned for crisp white serif contrast over bright glass skylight) */}
           <div
             ref={coverScrimRef}
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/55 via-obsidian/15 to-obsidian/60"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/70 via-obsidian/25 to-obsidian/65"
           />
 
           {/* Minimal Cover Title & Single Iconic CTA */}
@@ -382,14 +382,14 @@ function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
             </div>
           </div>
 
-          {/* Evening Dusk Scrim for Inside-the-Orchard Sentiment */}
+          {/* Evening Dusk Scrim for Inside-the-Conservatory Sentiment */}
           <div
             ref={duskVeilRef}
             style={{ opacity: 0 }}
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/30 via-obsidian/30 to-obsidian/60"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/35 via-obsidian/35 to-obsidian/65"
           />
 
-          {/* Centered Sentiment Revealed Once Inside the Candlelit Orchard */}
+          {/* Centered Sentiment Revealed Once Inside the Candlelit Conservatory */}
           <div
             ref={statementRef}
             data-testid="garden-statement"
@@ -397,13 +397,13 @@ function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
             className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center px-8 text-center"
           >
             <div
-              className="rounded-full px-10 py-8"
+              className="rounded-full px-14 py-10"
               style={{
                 background:
-                  'radial-gradient(closest-side, rgba(19,16,14,0.68), rgba(19,16,14,0.28) 65%, transparent)',
+                  'radial-gradient(closest-side, rgba(19,16,14,0.74), rgba(19,16,14,0.36) 68%, transparent)',
               }}
             >
-              <p className="max-w-2xl font-heading text-4xl font-normal italic leading-[1.12] text-silk drop-shadow-md xl:text-6xl">
+              <p className="max-w-2xl font-heading text-4xl font-normal italic leading-[1.12] text-silk drop-shadow-[0_4px_24px_rgba(19,16,14,0.65)] xl:text-6xl">
                 You live every moment.
                 <span className="mt-1.5 block not-italic text-silk">We hold the room.</span>
               </p>
@@ -425,7 +425,7 @@ function HeroMobile({ onOpenInquiry }: HeroProps) {
           {prefersReducedMotion ? (
             <img
               src="/images/hero-frames/frame-001.webp"
-              alt="Rustic floral ceremony arbor opening onto a sunlit wooden wedding banquet table in a Pacific Northwest orchard"
+              alt="Open dark-iron French conservatory doors revealing a sunlit limestone and walnut wedding reception hall"
               width={1920}
               height={1080}
               className="h-full w-full object-cover object-center"
@@ -438,25 +438,25 @@ function HeroMobile({ onOpenInquiry }: HeroProps) {
               muted
               loop
               playsInline
-              aria-label="Cinematic camera glide through a white-rose ceremony arbor into a candlelit Pacific Northwest wedding orchard"
+              aria-label="Cinematic camera glide through open French conservatory doors into a candlelit wedding reception hall"
               className="h-full w-full object-cover object-center"
             />
           )}
 
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/65 via-obsidian/20 to-obsidian/65" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/70 via-obsidian/25 to-obsidian/70" />
 
           <div className="absolute inset-0 flex flex-col items-center justify-between px-5 py-8 text-center">
             <div className="mt-2">
-              <h1 className="font-heading text-[2.65rem] font-normal leading-[0.98] tracking-[-0.02em] text-silk drop-shadow-md sm:text-5xl">
+              <h1 className="font-heading text-[clamp(2.25rem,10.2vw,3rem)] font-normal leading-[0.98] tracking-[-0.02em] text-silk drop-shadow-[0_4px_20px_rgba(19,16,14,0.55)] sm:text-5xl">
                 <span className="block">Beautiful Events,</span>
                 <span className="block italic">Effortlessly Planned.</span>
               </h1>
-              <p className="mt-3 text-xs font-medium tracking-[0.16em] text-silk/90 uppercase">
+              <p className="mt-3 text-xs font-medium tracking-[0.16em] text-silk/95 uppercase drop-shadow-[0_2px_12px_rgba(19,16,14,0.75)]">
                 Vancouver · 2027 &amp; 2028
               </p>
             </div>
 
-            <p className="text-xs font-medium tracking-[0.14em] text-silk/85 uppercase">
+            <p className="text-xs font-medium tracking-[0.14em] text-silk/90 uppercase drop-shadow-[0_2px_12px_rgba(19,16,14,0.75)]">
               Planning · Coordination · Emcee
             </p>
           </div>
