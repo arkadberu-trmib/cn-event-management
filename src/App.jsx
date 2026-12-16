@@ -14,7 +14,7 @@ function App() {
   const facebookUrl = 'https://www.facebook.com/share/1CppSJWD8E/?mibextid=wwXIfr';
   const youtubeUrl = 'https://www.youtube.com/@CNEvent';
 
-  const [selectedServices, setSelectedServices] = useState(['Day-of Coordination']);
+  const [selectedServices, setSelectedServices] = useState([]);
   const [bundleNotice, setBundleNotice] = useState('');
   const [inquiryOpen, setInquiryOpen] = useState(() =>
     typeof window !== 'undefined' && window.location.pathname === '/inquire'
@@ -45,18 +45,12 @@ function App() {
 
   const handleSelectSingleService = (title) => {
     setSelectedServices((prev) => (prev.includes(title) ? prev : [...prev, title]));
-    setBundleNotice(`Added "${title}" to your inquiry.`);
+    setBundleNotice(`Selected: ${title}`);
   };
 
   const handleApplyBundle = (services, notice) => {
     setSelectedServices(services);
     setBundleNotice(notice);
-  };
-
-  const handleToggleService = (title) => {
-    setSelectedServices((prev) =>
-      prev.includes(title) ? prev.filter((item) => item !== title) : [...prev, title]
-    );
   };
 
   const handleClearBundle = () => {
@@ -79,19 +73,13 @@ function App() {
         />
         <Testimonials />
         <FAQ />
-        <Contact
-          selectedServices={selectedServices}
-          onToggleService={handleToggleService}
-          bundleNotice={bundleNotice}
-          onClearBundle={handleClearBundle}
-        />
+        <Contact onOpenInquiry={openInquiry} />
       </main>
 
       <StationeryInquiryModal
         isOpen={inquiryOpen}
         onClose={closeInquiry}
         selectedServices={selectedServices}
-        onToggleService={handleToggleService}
         bundleNotice={bundleNotice}
         onClearBundle={handleClearBundle}
       />

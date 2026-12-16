@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
+
+const TOTAL_FRAMES = 71;
+const frameUrl = (index: number) =>
+  `/images/hero-frames/frame-${String(index + 1).padStart(3, '0')}.webp`;
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -13,145 +17,261 @@ interface HeroProps {
   onOpenInquiry: () => void;
 }
 
+function drawCoverImage(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  canvasW: number,
+  canvasH: number
+) {
+  const imgW = img.naturalWidth || 1152;
+  const imgH = img.naturalHeight || 648;
+  const imgRatio = imgW / imgH;
+  const canvasRatio = canvasW / canvasH;
+
+  let drawW = canvasW;
+  let drawH = canvasH;
+  let offsetX = 0;
+  let offsetY = 0;
+
+  if (canvasRatio > imgRatio) {
+    drawW = canvasW;
+    drawH = canvasW / imgRatio;
+    offsetY = (canvasH - drawH) * 0.5;
+  } else {
+    drawH = canvasH;
+    drawW = canvasH * imgRatio;
+    offsetX = (canvasW - drawW) * 0.5;
+  }
+
+  ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+}
+
 function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
   const prefersReducedMotion = useReducedMotion();
   const runwayRef = useRef<HTMLDivElement>(null);
   const apertureRef = useRef<HTMLDivElement>(null);
-  const layerStageRef = useRef<HTMLDivElement>(null);
-  const daylightRef = useRef<HTMLDivElement>(null);
-  const candleRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const coverScrimRef = useRef<HTMLDivElement>(null);
   const coverCopyRef = useRef<HTMLDivElement>(null);
+  const scrollHintRef = useRef<HTMLParagraphElement>(null);
   const duskVeilRef = useRef<HTMLDivElement>(null);
   const statementRef = useRef<HTMLDivElement>(null);
 
-  const pointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const framesRef = useRef<(HTMLImageElement | null)[]>(
+    Array.from({ length: TOTAL_FRAMES }, () => null)
+  );
+  const targetProgressRef = useRef(0);
+  const displayProgressRef = useRef(0);
+  const lastDrawnFrameRef = useRef(-1);
+  const rafRef = useRef(0);
 
-  const syncPortal = useCallback(() => {
-    const outer = runwayRef.current;
-    if (!outer) return;
-
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const rect = outer.getBoundingClientRect();
-    const travel = Math.max(1, rect.height - vh);
-    const p = clamp01(-rect.top / travel);
-
-    // 1. Panoramic Gallery Passe-Partout opens cleanly to full-bleed 100vw
-    const tAperture = smoothstep(0.02, 0.54, p);
-    const padTop = lerp(78, 0, tAperture);
-    const padX = lerp(Math.min(44, vw * 0.03), 0, tAperture);
-    const padBottom = lerp(28, 0, tAperture);
-    const radius = lerp(20, 0, tAperture);
-
-    const curW = vw - padX * 2;
-    const curH = vh - padTop - padBottom;
-
-    if (apertureRef.current) {
-      apertureRef.current.style.top = `${padTop.toFixed(1)}px`;
-      apertureRef.current.style.left = `${padX.toFixed(1)}px`;
-      apertureRef.current.style.width = `${curW.toFixed(1)}px`;
-      apertureRef.current.style.height = `${curH.toFixed(1)}px`;
-      apertureRef.current.style.borderRadius = `${radius.toFixed(1)}px`;
+  const getNearestLoadedFrame = useCallback((targetIdx: number): HTMLImageElement | null => {
+    const frames = framesRef.current;
+    if (frames[targetIdx]) return frames[targetIdx];
+    for (let d = 1; d < TOTAL_FRAMES; d++) {
+      if (targetIdx - d >= 0 && frames[targetIdx - d]) return frames[targetIdx - d];
+      if (targetIdx + d < TOTAL_FRAMES && frames[targetIdx + d]) return frames[targetIdx + d];
     }
+    return null;
+  }, []);
 
-    // 2. Shared 16:9 optical cover frame
-    if (layerStageRef.current) {
-      const stageW = Math.max(curW, (curH * 16) / 9) * 1.02;
-      const stageH = (stageW * 9) / 16;
-      layerStageRef.current.style.width = `${stageW.toFixed(1)}px`;
-      layerStageRef.current.style.height = `${stageH.toFixed(1)}px`;
-    }
+  const paintFrame = useCallback(
+    (frameIdx: number, force = false) => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      if (!force && frameIdx === lastDrawnFrameRef.current) return;
+      const img = getNearestLoadedFrame(frameIdx);
+      if (!img) return;
+      const ctx = canvas.getContext('2d', { alpha: false });
+      if (!ctx) return;
+      drawCoverImage(ctx, img, canvas.width, canvas.height);
+      lastDrawnFrameRef.current = frameIdx;
+    },
+    [getNearestLoadedFrame]
+  );
 
-    const pointerStrength = prefersReducedMotion ? 0 : 1 - smoothstep(0.0, 0.3, p);
-    const mx = pointerRef.current.x * pointerStrength;
-    const my = pointerRef.current.y * pointerStrength;
+  const applyVisualState = useCallback(
+    (p: number, forcePaint = false) => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
 
-    // 3. Minimal Cover Title & Single CTA lift out gently as glide begins
-    const coverFade = 1 - smoothstep(0.01, 0.24, p);
-    const coverShift = prefersReducedMotion ? 0 : lerp(0, -32, smoothstep(0.01, 0.24, p));
-    if (coverCopyRef.current) {
-      coverCopyRef.current.style.opacity = coverFade.toFixed(3);
-      coverCopyRef.current.style.visibility = coverFade <= 0.01 ? 'hidden' : 'visible';
-      coverCopyRef.current.style.transform = coverShift ? `translate3d(0, ${coverShift.toFixed(1)}px, 0)` : 'none';
-    }
-    if (coverScrimRef.current) {
-      coverScrimRef.current.style.opacity = coverFade.toFixed(3);
-    }
+      // 1. Panoramic Gallery Passe-Partout opens cleanly to full-bleed 100vw
+      const tAperture = smoothstep(0.01, 0.40, p);
+      const padTop = lerp(78, 0, tAperture);
+      const padX = lerp(Math.min(44, vw * 0.03), 0, tAperture);
+      const padBottom = lerp(28, 0, tAperture);
+      const radius = lerp(20, 0, tAperture);
 
-    // 4. Coherent Single-Camera Forward Push Through the Floral Arbor (Zero Cutout Seams)
-    if (daylightRef.current) {
-      const dayScale = prefersReducedMotion ? 1.01 : lerp(1.01, 1.24, smoothstep(0.0, 0.64, p));
-      const tx = mx * 6;
-      const ty = my * 4;
-      daylightRef.current.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${dayScale.toFixed(4)})`;
-    }
+      if (apertureRef.current) {
+        apertureRef.current.style.top = `${padTop.toFixed(1)}px`;
+        apertureRef.current.style.left = `${padX.toFixed(1)}px`;
+        apertureRef.current.style.width = `${(vw - padX * 2).toFixed(1)}px`;
+        apertureRef.current.style.height = `${(vh - padTop - padBottom).toFixed(1)}px`;
+        apertureRef.current.style.borderRadius = `${radius.toFixed(1)}px`;
+      }
 
-    // 5. Seamless Arrival Inside the Candlelit Orchard Table
-    const candle = smoothstep(0.14, 0.56, p);
-    if (candleRef.current) {
-      const candleScale = prefersReducedMotion ? 1.01 : lerp(1.0, 1.09, smoothstep(0.14, 1.0, p));
-      candleRef.current.style.opacity = candle.toFixed(3);
-      candleRef.current.style.transform = `scale(${candleScale.toFixed(4)})`;
-    }
+      // 2. Scrub Google Flow 3D Camera Flight (Frames 0 -> 70 across p = 0.0 -> 0.80)
+      const videoProgress = smoothstep(0.0, 0.80, p);
+      const frameIdx = Math.min(
+        TOTAL_FRAMES - 1,
+        Math.max(0, Math.round(videoProgress * (TOTAL_FRAMES - 1)))
+      );
+      paintFrame(frameIdx, forcePaint);
 
-    // 6. Dusk Scrim & Calm Inside-the-Orchard Sentiment
-    if (duskVeilRef.current) {
-      const veilOpacity = lerp(0.0, 0.52, smoothstep(0.36, 0.66, p));
-      duskVeilRef.current.style.opacity = veilOpacity.toFixed(3);
-    }
+      // 3. Minimal Cover Title & Single CTA lift out smoothly as flight begins
+      const coverFade = 1 - smoothstep(0.01, 0.22, p);
+      const coverShift = prefersReducedMotion ? 0 : lerp(0, -30, smoothstep(0.01, 0.22, p));
+      if (coverCopyRef.current) {
+        coverCopyRef.current.style.opacity = coverFade.toFixed(3);
+        coverCopyRef.current.style.visibility = coverFade <= 0.01 ? 'hidden' : 'visible';
+        coverCopyRef.current.style.transform = coverShift
+          ? `translate3d(0, ${coverShift.toFixed(1)}px, 0)`
+          : 'none';
+      }
+      if (coverScrimRef.current) {
+        coverScrimRef.current.style.opacity = coverFade.toFixed(3);
+      }
+      if (scrollHintRef.current) {
+        const hintFade = 1 - smoothstep(0.0, 0.08, p);
+        scrollHintRef.current.style.opacity = hintFade.toFixed(3);
+      }
 
-    if (statementRef.current) {
-      const stmtOpacity =
-        p < 0.86
-          ? smoothstep(0.50, 0.66, p)
-          : 1 - smoothstep(0.86, 0.98, p);
-      const stmtY = prefersReducedMotion ? 0 : lerp(18, 0, smoothstep(0.50, 0.66, p));
-      statementRef.current.style.opacity = stmtOpacity.toFixed(3);
-      statementRef.current.style.visibility = stmtOpacity <= 0.01 ? 'hidden' : 'visible';
-      statementRef.current.style.transform = stmtY ? `translate3d(0, ${stmtY.toFixed(1)}px, 0)` : 'none';
-    }
-  }, [prefersReducedMotion]);
+      // 4. Dusk Scrim & Calm Inside-the-Orchard Sentiment
+      if (duskVeilRef.current) {
+        const veilOpacity = lerp(0.0, 0.44, smoothstep(0.54, 0.78, p));
+        duskVeilRef.current.style.opacity = veilOpacity.toFixed(3);
+      }
 
+      if (statementRef.current) {
+        const stmtOpacity =
+          p < 0.90 ? smoothstep(0.64, 0.78, p) : 1 - smoothstep(0.90, 0.99, p);
+        const stmtY = prefersReducedMotion ? 0 : lerp(16, 0, smoothstep(0.64, 0.78, p));
+        statementRef.current.style.opacity = stmtOpacity.toFixed(3);
+        statementRef.current.style.visibility = stmtOpacity <= 0.01 ? 'hidden' : 'visible';
+        statementRef.current.style.transform = stmtY
+          ? `translate3d(0, ${stmtY.toFixed(1)}px, 0)`
+          : 'none';
+      }
+    },
+    [paintFrame, prefersReducedMotion]
+  );
+
+  // Strided concurrent preloader: Frame 1 & End first, then every 4th frame, then fill gaps
   useEffect(() => {
-    syncPortal();
+    let cancelled = false;
+    const queued = new Set<number>();
+    const order: number[] = [];
 
-    let rafId = 0;
-    const schedule = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(() => {
-          rafId = 0;
-          syncPortal();
-        });
+    const push = (idx: number) => {
+      if (idx >= 0 && idx < TOTAL_FRAMES && !queued.has(idx)) {
+        queued.add(idx);
+        order.push(idx);
       }
     };
 
-    const onResize = () => syncPortal();
+    push(0);
+    push(TOTAL_FRAMES - 1);
+    for (let i = 0; i < TOTAL_FRAMES; i += 4) push(i);
+    for (let i = 2; i < TOTAL_FRAMES; i += 4) push(i);
+    for (let i = 1; i < TOTAL_FRAMES; i += 2) push(i);
 
-    const finePointer = window.matchMedia('(pointer: fine) and (hover: hover)').matches;
-    const onPointerMove = (e: PointerEvent) => {
-      if (!finePointer || prefersReducedMotion) return;
-      pointerRef.current = {
-        x: (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2,
-        y: (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2,
+    let cursor = 0;
+    const workers = 6;
+
+    const loadNext = () => {
+      if (cancelled || cursor >= order.length) return;
+      const idx = order[cursor++];
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        if (cancelled) return;
+        framesRef.current[idx] = img;
+        const activeVideoP = smoothstep(0.0, 0.80, displayProgressRef.current);
+        const activeIdx = Math.round(activeVideoP * (TOTAL_FRAMES - 1));
+        if (idx === 0 || Math.abs(idx - activeIdx) <= 4) {
+          paintFrame(activeIdx, true);
+        }
+        loadNext();
       };
-      schedule();
+      img.onerror = () => {
+        if (!cancelled) loadNext();
+      };
+      img.src = frameUrl(idx);
     };
 
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', onResize, { passive: true });
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    for (let w = 0; w < workers; w++) loadNext();
 
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', onResize);
-      window.removeEventListener('pointermove', onPointerMove);
+      cancelled = true;
     };
-  }, [syncPortal, prefersReducedMotion]);
+  }, [paintFrame]);
+
+  // Size canvas buffer once on mount & resize (never during scroll for 60fps zero-reallocation)
+  useEffect(() => {
+    const syncCanvasSize = () => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(window.innerWidth * dpr));
+      const h = Math.max(1, Math.round(window.innerHeight * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      applyVisualState(displayProgressRef.current, true);
+    };
+
+    const readScrollTarget = () => {
+      const outer = runwayRef.current;
+      if (!outer) return 0;
+      const rect = outer.getBoundingClientRect();
+      const travel = Math.max(1, rect.height - window.innerHeight);
+      return clamp01(-rect.top / travel);
+    };
+
+    const tick = () => {
+      rafRef.current = 0;
+      const target = targetProgressRef.current;
+      const cur = displayProgressRef.current;
+      const diff = target - cur;
+
+      if (Math.abs(diff) < 0.0006 || Math.abs(diff) > 0.45) {
+        displayProgressRef.current = target;
+        applyVisualState(target);
+        return;
+      }
+
+      const next = cur + diff * 0.22;
+      displayProgressRef.current = next;
+      applyVisualState(next);
+      rafRef.current = window.requestAnimationFrame(tick);
+    };
+
+    const schedule = () => {
+      targetProgressRef.current = readScrollTarget();
+      if (!rafRef.current) {
+        rafRef.current = window.requestAnimationFrame(tick);
+      }
+    };
+
+    syncCanvasSize();
+    const initialP = readScrollTarget();
+    targetProgressRef.current = initialP;
+    displayProgressRef.current = initialP;
+    applyVisualState(initialP, true);
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', syncCanvasSize, { passive: true });
+
+    return () => {
+      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', syncCanvasSize);
+    };
+  }, [applyVisualState]);
 
   return (
-    <div ref={runwayRef} className="relative h-[225vh] w-full bg-alabaster">
+    <div ref={runwayRef} className="relative h-[250vh] w-full bg-alabaster">
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-alabaster">
         {/* Panoramic Gallery Passe-Partout Aperture */}
         <div
@@ -165,46 +285,28 @@ function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
           }}
           className="absolute z-10 overflow-hidden bg-obsidian shadow-[0_24px_70px_rgba(27,23,20,0.12)]"
         >
-          {/* Coherent Single-Camera 16:9 Stage (Ready for Google Flow Frame-Sequence Upgrade) */}
-          <div
-            ref={layerStageRef}
-            className="absolute top-1/2 left-1/2 h-full w-full -translate-x-1/2 -translate-y-1/2"
-          >
-            <div ref={daylightRef} className="relative h-full w-full will-change-transform">
-              <picture className="block h-full w-full">
-                <source srcSet="/images/atelier-hero-daylight.webp" type="image/webp" />
-                <img
-                  src="/images/atelier-hero-daylight.jpg"
-                  alt="Rustic floral ceremony arbor opening onto a sunlit wooden wedding banquet table in a Pacific Northwest orchard"
-                  width={1600}
-                  height={900}
-                  className="h-full w-full object-cover object-center"
-                />
-              </picture>
-            </div>
-
-            <div
-              ref={candleRef}
-              style={{ opacity: 0 }}
-              className="pointer-events-none absolute inset-0 h-full w-full will-change-transform"
-            >
-              <picture className="block h-full w-full">
-                <source srcSet="/images/atelier-hero-candlelight.webp" type="image/webp" />
-                <img
-                  src="/images/atelier-hero-candlelight.jpg"
-                  alt=""
-                  width={1600}
-                  height={900}
-                  className="h-full w-full object-cover object-center"
-                />
-              </picture>
-            </div>
+          {/* Full-Viewport Locked Media Plane (Zero Canvas Resize While Scrubbing) */}
+          <div className="pointer-events-none absolute top-1/2 left-1/2 h-[100svh] w-[100vw] -translate-x-1/2 -translate-y-1/2">
+            {/* Instant LCP First-Frame Poster Behind Canvas */}
+            <img
+              src="/images/hero-frames/frame-001.webp"
+              alt="Rustic floral ceremony arbor opening onto a sunlit wooden wedding banquet table in a Pacific Northwest orchard"
+              width={1152}
+              height={648}
+              className="absolute inset-0 h-full w-full object-cover object-center"
+            />
+            {/* 60FPS Scroll-Scrubbed Google Flow Cinema Canvas */}
+            <canvas
+              ref={canvasRef}
+              aria-hidden="true"
+              className="absolute inset-0 h-full w-full"
+            />
           </div>
 
           {/* Feathered Contrast Scrim at p=0 */}
           <div
             ref={coverScrimRef}
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/55 via-obsidian/18 to-obsidian/60"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/55 via-obsidian/15 to-obsidian/60"
           />
 
           {/* Minimal Cover Title & Single Iconic CTA */}
@@ -223,7 +325,7 @@ function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
               </p>
             </div>
 
-            <div className="pointer-events-auto">
+            <div className="pointer-events-auto flex flex-col items-center gap-3">
               <button
                 type="button"
                 onClick={onOpenInquiry}
@@ -232,6 +334,14 @@ function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
                 Reserve Your Date
                 <ArrowUpRight className="h-4 w-4" />
               </button>
+
+              <p
+                ref={scrollHintRef}
+                className="inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.2em] text-silk/80 uppercase drop-shadow-sm"
+              >
+                <span>Scroll to enter</span>
+                <ArrowDown className="h-3 w-3" />
+              </p>
             </div>
           </div>
 
@@ -239,7 +349,7 @@ function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
           <div
             ref={duskVeilRef}
             style={{ opacity: 0 }}
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/35 via-obsidian/30 to-obsidian/60"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/30 via-obsidian/28 to-obsidian/58"
           />
 
           {/* Centered Sentiment Revealed Once Inside the Candlelit Orchard */}
@@ -252,7 +362,8 @@ function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
             <div
               className="rounded-full px-10 py-8"
               style={{
-                background: 'radial-gradient(closest-side, rgba(19,16,14,0.68), rgba(19,16,14,0.28) 65%, transparent)',
+                background:
+                  'radial-gradient(closest-side, rgba(19,16,14,0.68), rgba(19,16,14,0.28) 65%, transparent)',
               }}
             >
               <p className="max-w-2xl font-heading text-4xl font-normal italic leading-[1.12] text-silk drop-shadow-md xl:text-6xl">
@@ -268,20 +379,32 @@ function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
 }
 
 function HeroMobile({ onOpenInquiry }: HeroProps) {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <div className="mx-auto max-w-2xl px-4 pt-20 pb-10 sm:px-6 sm:pt-24">
       <div className="relative overflow-hidden rounded-2xl bg-obsidian shadow-[0_20px_50px_rgba(27,23,20,0.14)]">
         <div className="relative aspect-[4/5] w-full overflow-hidden">
-          <picture className="block h-full w-full">
-            <source srcSet="/images/atelier-hero-daylight.webp" type="image/webp" />
+          {prefersReducedMotion ? (
             <img
-              src="/images/atelier-hero-daylight.jpg"
+              src="/images/hero-frames/frame-001.webp"
               alt="Rustic floral ceremony arbor opening onto a sunlit wooden wedding banquet table in a Pacific Northwest orchard"
-              width={1600}
-              height={900}
+              width={1152}
+              height={648}
               className="h-full w-full object-cover object-center"
             />
-          </picture>
+          ) : (
+            <video
+              src="/images/atelier-hero-mobile.mp4"
+              poster="/images/hero-frames/frame-001.webp"
+              autoPlay
+              muted
+              loop
+              playsInline
+              aria-label="Cinematic camera glide through a white-rose ceremony arbor into a candlelit Pacific Northwest wedding orchard"
+              className="h-full w-full object-cover object-center"
+            />
+          )}
 
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/65 via-obsidian/18 to-obsidian/65" />
 
