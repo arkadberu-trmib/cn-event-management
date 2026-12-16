@@ -7,21 +7,22 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: "#658c51",
-        secondary: "#545454",
-        background: "hsl(var(--background))",
-        contentBg: "#F9F9F9",
-        text: "#333333",
-        textHero: "#FFFFFF",
+        ivory: "#F6F2EC",
+        linen: "#EDE6DC",
+        obsidian: "#110E0D",
+        velvet: "#191412",
+        ink: "#1A1513",
+        mutedInk: "#5C514B",
+        brass: "#8C632C",
+        champagne: "#C8A068",
+        silk: "#F5EFE8",
+        silkMuted: "#C5BBB2",
       },
       fontFamily: {
-        heading: ["'Instrument Serif'", "serif"],
-        body: ["'Barlow'", "sans-serif"],
+        heading: ["'Cormorant Garamond'", "Georgia", "serif"],
+        body: ["'Google Sans Flex'", "system-ui", "sans-serif"],
       },
-      borderRadius: {
-        DEFAULT: "8px",
-      }
     },
   },
   plugins: [],
-}
+};

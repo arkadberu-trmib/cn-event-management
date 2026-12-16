@@ -1,7 +1,17 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowUpRight, ChevronLeft, ChevronRight, ChevronUp, Images, Instagram, Maximize2, Play, X } from 'lucide-react';
+import {
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Images,
+  Instagram,
+  Maximize2,
+  Play,
+  X,
+} from 'lucide-react';
 
 type PortfolioCategory = 'all' | 'weddings' | 'behind-the-scenes' | 'celebrations';
 
@@ -55,8 +65,8 @@ const PORTFOLIO_ITEMS: PortfolioItem[] = [
     objectPosition: 'center',
     title: 'Decor Setup Collection',
     category: 'behind-the-scenes',
-    categoryLabel: 'Decor Styling',
-    caption: 'Full ceremony & reception styling — sweetheart table, lanterns, welcome signage, seating chart, and custom details.',
+    categoryLabel: '13-Look Lookbook',
+    caption: 'Full ceremony and reception styling: sweetheart table, lanterns, welcome signage, seating chart, and bespoke accents.',
     album: [
       {
         webp: '/images/gallery/decor_setup_03.webp',
@@ -303,7 +313,7 @@ const FILTERS: { id: PortfolioCategory; label: string }[] = [
   { id: 'weddings', label: `Weddings (${PORTFOLIO_ITEMS.filter((i) => i.category === 'weddings').length})` },
   {
     id: 'behind-the-scenes',
-    label: `Team & Behind the Scenes (${PORTFOLIO_ITEMS.filter((i) => i.category === 'behind-the-scenes').length})`,
+    label: `Decor & Behind the Scenes (${PORTFOLIO_ITEMS.filter((i) => i.category === 'behind-the-scenes').length})`,
   },
   {
     id: 'celebrations',
@@ -319,115 +329,91 @@ export function Portfolio() {
 
   const filteredItems =
     activeFilter === 'all' ? PORTFOLIO_ITEMS : PORTFOLIO_ITEMS.filter((item) => item.category === activeFilter);
-
-  const visibleItems = activeFilter === 'all' && !showAll ? filteredItems.slice(0, 8) : filteredItems;
-
-  const currentItem = lightboxIndex !== null ? filteredItems[lightboxIndex] ?? null : null;
-  const currentAlbum = currentItem?.type === 'album' && currentItem.album?.length ? currentItem.album : null;
-  const currentAlbumPhoto = currentAlbum ? currentAlbum[albumIndex] ?? currentAlbum[0] : null;
-
-  const openLightbox = (idx: number) => {
-    setLightboxIndex(idx);
-    setAlbumIndex(0);
-  };
-
-  const stepAlbum = (dir: number) => {
-    if (!currentAlbum) return;
-    setAlbumIndex((prev) => (prev + dir + currentAlbum.length) % currentAlbum.length);
-  };
-
-  const stepItem = (dir: number) => {
-    setLightboxIndex((prev) => {
-      if (prev === null) return null;
-      return (prev + dir + filteredItems.length) % filteredItems.length;
-    });
-    setAlbumIndex(0);
-  };
-
-  const stepLightbox = (dir: number) => {
-    if (currentAlbum) {
-      stepAlbum(dir);
-      return;
-    }
-    stepItem(dir);
-  };
+  const visibleItems = showAll || activeFilter !== 'all' ? filteredItems : filteredItems.slice(0, 6);
+  const hiddenCount = filteredItems.length - visibleItems.length;
+  const activeItem = lightboxIndex !== null ? filteredItems[lightboxIndex] : null;
+  const activeAlbumPhoto = activeItem?.album ? activeItem.album[albumIndex] : null;
 
   useEffect(() => {
     if (lightboxIndex === null) return;
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
 
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setLightboxIndex(null);
       } else if (e.key === 'ArrowRight') {
-        if (currentAlbum) {
-          setAlbumIndex((prev) => (prev + 1) % currentAlbum.length);
+        const current = filteredItems[lightboxIndex];
+        if (current?.album) {
+          setAlbumIndex((prev) => (prev + 1) % current.album!.length);
         } else {
+          setAlbumIndex(0);
           setLightboxIndex((prev) => (prev === null ? null : (prev + 1) % filteredItems.length));
         }
       } else if (e.key === 'ArrowLeft') {
-        if (currentAlbum) {
-          setAlbumIndex((prev) => (prev - 1 + currentAlbum.length) % currentAlbum.length);
+        const current = filteredItems[lightboxIndex];
+        if (current?.album) {
+          setAlbumIndex((prev) => (prev === 0 ? current.album!.length - 1 : prev - 1));
         } else {
-          setLightboxIndex((prev) => (prev === null ? null : (prev - 1 + filteredItems.length) % filteredItems.length));
+          setAlbumIndex(0);
+          setLightboxIndex((prev) => (prev === null ? null : (prev === 0 ? filteredItems.length - 1 : prev - 1)));
         }
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prevBodyOverflow;
-      document.documentElement.style.overflow = prevHtmlOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
     };
-  }, [lightboxIndex, filteredItems.length, currentAlbum]);
+  }, [lightboxIndex, filteredItems]);
+
+  const openItem = (index: number) => {
+    setAlbumIndex(0);
+    setLightboxIndex(index);
+  };
 
   return (
-    <section
-      id="portfolio"
-      className="container mx-auto my-8 scroll-mt-24 rounded-3xl border border-white/20 liquid-glass px-5 py-14 shadow-lg sm:px-6 md:my-12 md:py-20 lg:px-14"
-    >
-      <div className="mb-10 flex flex-col items-center text-center">
-        <span className="mb-3 inline-block rounded-full border border-white/20 bg-white/5 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white/75">
-          Real Moments
-        </span>
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-100px' }}
-          className="mb-4 font-heading italic text-4xl text-white drop-shadow-md md:text-5xl"
-        >
-          Our Portfolio
-        </motion.h2>
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-100px' }}
-          transition={{ delay: 0.1 }}
-          className="max-w-2xl text-white/80 drop-shadow"
-        >
-          A look at the moments we&apos;ve brought to life — each one crafted with care, creativity, and intention.
-        </motion.p>
+    <section id="portfolio" className="scroll-mt-20 bg-ivory py-16 text-ink md:py-24">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
+        {/* Section Header */}
+        <div className="mb-10 flex flex-col justify-between gap-6 border-b border-ink/10 pb-8 md:mb-12 lg:flex-row lg:items-end">
+          <div>
+            <p className="mb-3 text-xs font-medium tracking-[0.18em] text-brass uppercase">
+              Curated Portfolio
+            </p>
+            <h2 className="font-heading text-4xl font-normal leading-tight text-ink sm:text-5xl lg:text-6xl">
+              Real Celebrations <span className="italic text-brass">&amp; Details.</span>
+            </h2>
+          </div>
+          <p className="max-w-md text-base leading-relaxed text-mutedInk">
+            Every photograph, ceremony aisle, and reception highlight below belongs to real Metro Vancouver couples and families celebrated with Nina and Char.
+          </p>
+        </div>
 
-        {/* Filter Pills */}
-        <div className="mt-7 flex flex-wrap justify-center gap-2">
+        {/* Category Filter Strip */}
+        <div
+          role="tablist"
+          aria-label="Filter gallery moments"
+          className="mb-10 flex flex-wrap gap-2.5"
+        >
           {FILTERS.map((f) => {
             const active = activeFilter === f.id;
             return (
               <button
                 key={f.id}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => {
                   setActiveFilter(f.id);
+                  setShowAll(false);
                   setLightboxIndex(null);
                 }}
-                className={`min-h-[44px] rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-all sm:px-5 ${
+                className={`min-h-[44px] border px-4 py-2 text-sm font-medium transition-colors ${
                   active
-                    ? 'border-primary bg-primary text-white'
-                    : 'border-white/20 bg-white/5 text-white/80 hover:bg-white/15 hover:text-white'
+                    ? 'border-obsidian bg-obsidian text-silk'
+                    : 'border-ink/15 bg-transparent text-mutedInk hover:border-ink/40 hover:text-ink'
                 }`}
               >
                 {f.label}
@@ -435,277 +421,243 @@ export function Portfolio() {
             );
           })}
         </div>
-      </div>
 
-      {/* Balanced Editorial Gallery Grid (2-up on mobile for half the scroll) */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-        {visibleItems.map((item, idx) => {
-          const isVideo = item.type === 'video';
-          const isAlbum = item.type === 'album' && Boolean(item.album?.length);
-          return (
-            <motion.button
-              key={item.id}
-              type="button"
-              initial={{ opacity: 0, scale: 0.96 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{ delay: Math.min(idx * 0.05, 0.3), duration: 0.45 }}
-              onClick={() => openLightbox(idx)}
-              className="group relative aspect-[4/5] overflow-hidden rounded-2xl border border-white/20 text-left shadow-lg"
-            >
-              <picture className="block h-full w-full">
-                <source srcSet={item.webp} type={item.webp.endsWith('.webp') ? 'image/webp' : 'image/jpeg'} />
-                <img
-                  src={item.fallback}
-                  alt={item.title}
-                  loading="lazy"
-                  decoding="async"
-                  className={`h-full w-full object-cover ${item.objectPosition === 'center' ? 'object-center' : 'object-top'} transition-transform duration-700 group-hover:scale-105`}
-                />
-              </picture>
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-95" />
+        {/* Asymmetric Coffee-Table Exhibition Grid */}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+          {visibleItems.map((item, idx) => {
+            // Alternating editorial scale rhythm on desktop 12-col grid
+            const colSpan =
+              idx % 5 === 0
+                ? 'lg:col-span-7'
+                : idx % 5 === 1
+                  ? 'lg:col-span-5'
+                  : 'lg:col-span-4';
 
-              {isVideo && (
-                <>
-                  <div className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-primary/90 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-white shadow-md sm:top-3.5 sm:left-3.5 sm:px-3">
-                    <Play className="h-3 w-3 fill-current" />
-                    Video Reel
-                  </div>
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white/40 bg-black/45 text-white shadow-2xl backdrop-blur-md transition-transform duration-300 group-hover:scale-110 group-hover:bg-primary/90">
-                      <Play className="ml-0.5 h-6 w-6 fill-current" />
-                    </span>
-                  </div>
-                </>
-              )}
+            const aspectClass =
+              idx % 5 === 0
+                ? 'aspect-[16/11]'
+                : idx % 5 === 1
+                  ? 'aspect-[4/3]'
+                  : 'aspect-[4/5]';
 
-              {isAlbum && item.album && (
-                <div className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-primary/90 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-white shadow-md backdrop-blur-md sm:top-3.5 sm:left-3.5 sm:px-3">
-                  <Images className="h-3 w-3" />
-                  {item.album.length} Photos
-                </div>
-              )}
-
-              <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4">
-                <span className="inline-block rounded-full border border-white/25 bg-black/55 px-2.5 py-0.5 text-xs font-medium uppercase tracking-wider text-white/95 backdrop-blur-md">
-                  {item.categoryLabel}
-                </span>
-                <div className="mt-1.5 flex items-end justify-between gap-2 sm:mt-2">
-                  <div className="min-w-0">
-                    <h3 className="truncate font-heading italic text-lg text-white sm:text-2xl">{item.title}</h3>
-                    <p className="mt-0.5 hidden line-clamp-1 text-xs text-white/80 sm:block">{item.caption}</p>
-                  </div>
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/15 text-white backdrop-blur-md transition-transform group-hover:scale-110">
-                    {isVideo ? (
-                      <Play className="h-3.5 w-3.5" />
-                    ) : isAlbum ? (
-                      <Images className="h-3.5 w-3.5" />
+            return (
+              <motion.article
+                key={item.id}
+                className={`group border border-ink/10 bg-linen/45 transition-colors hover:border-brass/60 ${colSpan}`}
+              >
+                <button
+                  type="button"
+                  onClick={() => openItem(idx)}
+                  className="block w-full text-left focus-visible:outline focus-visible:outline-1 focus-visible:outline-brass"
+                >
+                  <div className={`relative w-full overflow-hidden bg-linen ${aspectClass}`}>
+                    {item.type === 'video' && item.videoSrc ? (
+                      <video
+                        src={item.videoSrc}
+                        poster={item.fallback}
+                        muted
+                        loop
+                        autoPlay
+                        playsInline
+                        className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+                      />
                     ) : (
-                      <Maximize2 className="h-3.5 w-3.5" />
+                      <picture className="block h-full w-full">
+                        <source srcSet={item.webp} type="image/webp" />
+                        <img
+                          src={item.fallback}
+                          alt={`${item.title} — ${item.categoryLabel}`}
+                          loading={idx < 2 ? 'eager' : 'lazy'}
+                          decoding="async"
+                          className={`h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] ${
+                            item.objectPosition === 'center' ? 'object-center' : 'object-top'
+                          }`}
+                        />
+                      </picture>
                     )}
-                  </span>
-                </div>
-              </div>
-            </motion.button>
-          );
-        })}
 
-        {/* Instagram CTA Tile when showing full gallery or filtered tab */}
-        {(showAll || activeFilter !== 'all') && (
+                    <div className="absolute top-3.5 left-3.5 flex items-center gap-2">
+                      <span className="border border-silk/25 bg-obsidian/75 px-3 py-1 text-xs font-medium text-silk backdrop-blur-sm">
+                        {item.categoryLabel}
+                      </span>
+                    </div>
+
+                    <div className="absolute right-3.5 bottom-3.5 flex h-10 w-10 items-center justify-center border border-silk/30 bg-obsidian/80 text-silk transition-colors group-hover:border-champagne group-hover:bg-brass">
+                      {item.type === 'video' ? (
+                        <Play className="h-4 w-4 fill-current" />
+                      ) : item.type === 'album' ? (
+                        <Images className="h-4 w-4" />
+                      ) : (
+                        <Maximize2 className="h-4 w-4" />
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="p-5 sm:p-6">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <h3 className="font-heading text-2xl text-ink sm:text-3xl">{item.title}</h3>
+                      {item.album && (
+                        <span className="shrink-0 text-xs font-medium text-brass tabular-figures">
+                          {item.album.length} looks →
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1.5 text-[15px] leading-relaxed text-mutedInk">{item.caption}</p>
+                  </div>
+                </button>
+              </motion.article>
+            );
+          })}
+        </div>
+
+        {/* Expand / Collapse + Instagram Footer */}
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-ink/10 pt-8 sm:flex-row">
+          {hiddenCount > 0 ? (
+            <button
+              type="button"
+              onClick={() => setShowAll(true)}
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 border border-obsidian bg-obsidian px-7 py-3 text-sm font-medium text-silk transition-colors hover:bg-velvet sm:w-auto"
+            >
+              View Full Gallery ({filteredItems.length} Celebrations &amp; Setups)
+              <ArrowUpRight className="h-4 w-4" />
+            </button>
+          ) : activeFilter === 'all' && showAll ? (
+            <button
+              type="button"
+              onClick={() => setShowAll(false)}
+              className="inline-flex min-h-[44px] items-center gap-2 border border-ink/20 px-6 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink"
+            >
+              Show Featured Highlights
+              <ChevronUp className="h-4 w-4" />
+            </button>
+          ) : (
+            <span className="text-sm text-mutedInk">Showing {filteredItems.length} moments</span>
+          )}
+
           <a
             href="https://www.instagram.com/eventmanagement.cn?igsh=Z3d3djlocGthNTI5"
             target="_blank"
             rel="noopener noreferrer"
-            className="group relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-2xl border border-white/20 bg-gradient-to-br from-primary/25 via-[#1f3444]/60 to-black/45 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-white/40"
+            className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-ink underline-offset-4 transition-colors hover:text-brass hover:underline"
           >
-            <div className="flex items-center justify-between">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white">
-                <Instagram className="h-5 w-5" />
-              </span>
-              <ArrowUpRight className="h-5 w-5 text-white/70 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
-            </div>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-white/70">Follow Along</p>
-              <h3 className="mt-1 font-heading italic text-2xl text-white">More Real Events</h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-white/75">
-                Behind-the-scenes reels, wedding highlights, and recent celebrations on{' '}
-                <span className="font-semibold text-white">@eventmanagement.cn</span>
-              </p>
-            </div>
+            <Instagram className="h-4 w-4 text-brass" />
+            Follow @eventmanagement.cn on Instagram
           </a>
-        )}
+        </div>
       </div>
 
-      {/* Show All / Show Fewer Toggle */}
-      {activeFilter === 'all' && filteredItems.length > 8 && (
-        <div className="mt-10 flex justify-center">
-          <button
-            type="button"
-            onClick={() => setShowAll((prev) => !prev)}
-            className="liquid-glass inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/30 px-8 py-3 text-sm font-medium text-white shadow-lg transition-colors hover:bg-white/15"
-          >
-            {showAll ? (
-              <>
-                Show Highlights Only
-                <ChevronUp className="h-4 w-4 text-primary" />
-              </>
-            ) : (
-              <>
-                Explore All {filteredItems.length} Moments
-                <Images className="h-4 w-4 text-primary" />
-              </>
-            )}
-          </button>
-        </div>
-      )}
-
-      {/* Lightbox Modal portaled to document.body (fixes iOS Safari backdrop-filter fixed positioning) */}
+      {/* Museum Lightbox Modal */}
       {typeof document !== 'undefined' &&
         createPortal(
           <AnimatePresence>
-            {currentItem && lightboxIndex !== null && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                role="dialog"
-                aria-modal="true"
-                aria-label="Portfolio media viewer"
-                className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4"
-                onClick={() => setLightboxIndex(null)}
-              >
-                <button
+            {activeItem && (
+              <>
+                <motion.button
                   type="button"
-                  aria-label="Close media viewer"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setLightboxIndex(null);
-                  }}
-                  className="touch-manipulation absolute top-5 right-5 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors hover:bg-white/20"
-                >
-                  <X className="h-6 w-6" />
-                </button>
-
-                <button
-                  type="button"
-                  aria-label="Previous item"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    stepLightbox(-1);
-                  }}
-                  className="touch-manipulation absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors hover:bg-white/20 md:left-8"
-                >
-                  <ChevronLeft className="h-6 w-6" />
-                </button>
-
-                <button
-                  type="button"
-                  aria-label="Next item"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    stepLightbox(1);
-                  }}
-                  className="touch-manipulation absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors hover:bg-white/20 md:right-8"
-                >
-                  <ChevronRight className="h-6 w-6" />
-                </button>
-
-                <div
-                  className="flex max-h-[92vh] w-full max-w-5xl flex-col items-center px-10 sm:px-14"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {currentItem.type === 'video' && currentItem.videoSrc ? (
-                    <video
-                      key={currentItem.id}
-                      src={currentItem.videoSrc}
-                      poster={currentItem.fallback}
-                      controls
-                      autoPlay
-                      playsInline
-                      preload="metadata"
-                      className="max-h-[75vh] max-w-full rounded-xl bg-black shadow-2xl"
-                    />
-                  ) : currentAlbum && currentAlbumPhoto ? (
-                    <motion.picture
-                      key={`${currentItem.id}-${albumIndex}`}
-                      initial={{ scale: 0.96, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0.96, opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="flex items-center justify-center"
-                    >
-                      <source srcSet={currentAlbumPhoto.webp} type="image/webp" />
-                      <img
-                        src={currentAlbumPhoto.fallback}
-                        alt={`${currentItem.title} — ${albumIndex + 1} of ${currentAlbum.length}`}
-                        className="max-h-[66vh] max-w-full rounded-xl object-contain shadow-2xl"
-                      />
-                    </motion.picture>
-                  ) : (
-                    <motion.picture
-                      key={currentItem.id}
-                      initial={{ scale: 0.94, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0.94, opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="flex items-center justify-center"
-                    >
-                      <source
-                        srcSet={currentItem.webp}
-                        type={currentItem.webp.endsWith('.webp') ? 'image/webp' : 'image/jpeg'}
-                      />
-                      <img
-                        src={currentItem.fallback}
-                        alt={currentItem.title}
-                        className="max-h-[75vh] max-w-full rounded-xl object-contain shadow-2xl"
-                      />
-                    </motion.picture>
-                  )}
-
-                  <div className="mt-4 flex flex-col items-center gap-1 text-center">
-                    <p className="font-heading italic text-2xl text-white">{currentItem.title}</p>
-                    <p className="max-w-xl text-xs text-white/80">
-                      {currentAlbumPhoto ? currentAlbumPhoto.caption : currentItem.caption}
-                    </p>
-                    <p className="text-[11px] uppercase tracking-widest text-white/60">
-                      {currentAlbum
-                        ? `${currentItem.categoryLabel} · Photo ${albumIndex + 1} / ${currentAlbum.length}`
-                        : `${currentItem.categoryLabel} · ${lightboxIndex + 1} / ${filteredItems.length}`}
-                    </p>
-                  </div>
-
-                  {currentAlbum && (
-                    <div className="mt-3 flex max-w-full items-center gap-2 overflow-x-auto px-2 pb-1">
-                      {currentAlbum.map((photo, thumbIdx) => {
-                        const isActive = thumbIdx === albumIndex;
-                        return (
-                          <button
-                            key={photo.fallback}
-                            type="button"
-                            aria-label={`View decor photo ${thumbIdx + 1}`}
-                            onClick={() => setAlbumIndex(thumbIdx)}
-                            className={`touch-manipulation relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border-2 transition-all ${
-                              isActive
-                                ? 'scale-105 border-primary opacity-100 shadow-lg'
-                                : 'border-white/20 opacity-55 hover:opacity-90'
-                            }`}
-                          >
-                            <picture className="block h-full w-full">
-                              <source srcSet={photo.webp} type="image/webp" />
-                              <img
-                                src={photo.fallback}
-                                alt=""
-                                loading="lazy"
-                                className="h-full w-full object-cover"
-                              />
-                            </picture>
-                          </button>
-                        );
-                      })}
+                  aria-label="Close gallery viewer"
+                  onClick={() => setLightboxIndex(null)}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="fixed inset-0 z-[90] bg-obsidian/92 backdrop-blur-sm"
+                />
+                <div className="pointer-events-none fixed inset-3 z-[95] grid place-items-center sm:inset-6 md:inset-10">
+                  <motion.div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={activeItem.title}
+                    initial={{ opacity: 0, scale: 0.97 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.97 }}
+                    className="pointer-events-auto relative flex max-h-[92vh] w-full max-w-5xl flex-col border border-champagne/30 bg-obsidian text-silk shadow-2xl"
+                  >
+                    <div className="flex items-center justify-between border-b border-silk/15 px-5 py-4">
+                      <div>
+                        <p className="text-xs font-medium tracking-[0.14em] text-champagne uppercase">
+                          {activeItem.categoryLabel}
+                          {activeItem.album ? ` · Photo ${albumIndex + 1} of ${activeItem.album.length}` : ''}
+                        </p>
+                        <h3 className="font-heading text-2xl text-silk sm:text-3xl">{activeItem.title}</h3>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setLightboxIndex(null)}
+                        aria-label="Close viewer"
+                        className="flex h-11 w-11 items-center justify-center border border-silk/20 text-silk transition-colors hover:border-champagne hover:text-champagne"
+                      >
+                        <X className="h-5 w-5" />
+                      </button>
                     </div>
-                  )}
+
+                    <div className="relative flex min-h-0 flex-1 items-center justify-center bg-black p-2 sm:p-4">
+                      {activeItem.type === 'video' && activeItem.videoSrc ? (
+                        <video
+                          src={activeItem.videoSrc}
+                          poster={activeItem.fallback}
+                          controls
+                          autoPlay
+                          playsInline
+                          className="max-h-[66vh] w-full object-contain"
+                        />
+                      ) : activeAlbumPhoto ? (
+                        <picture className="flex max-h-[66vh] items-center justify-center">
+                          <source srcSet={activeAlbumPhoto.webp} type="image/webp" />
+                          <img
+                            src={activeAlbumPhoto.fallback}
+                            alt={activeAlbumPhoto.caption}
+                            className="max-h-[66vh] w-auto object-contain"
+                          />
+                        </picture>
+                      ) : (
+                        <picture className="flex max-h-[66vh] items-center justify-center">
+                          <source srcSet={activeItem.webp} type="image/webp" />
+                          <img
+                            src={activeItem.fallback}
+                            alt={activeItem.title}
+                            className="max-h-[66vh] w-auto object-contain"
+                          />
+                        </picture>
+                      )}
+
+                      <button
+                        type="button"
+                        aria-label="Previous image"
+                        onClick={() => {
+                          if (activeItem.album) {
+                            setAlbumIndex((prev) => (prev === 0 ? activeItem.album!.length - 1 : prev - 1));
+                          } else {
+                            setAlbumIndex(0);
+                            setLightboxIndex((prev) => (prev === null ? null : (prev === 0 ? filteredItems.length - 1 : prev - 1)));
+                          }
+                        }}
+                        className="absolute top-1/2 left-3 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-silk/25 bg-obsidian/80 text-silk transition-colors hover:border-champagne hover:text-champagne"
+                      >
+                        <ChevronLeft className="h-5 w-5" />
+                      </button>
+
+                      <button
+                        type="button"
+                        aria-label="Next image"
+                        onClick={() => {
+                          if (activeItem.album) {
+                            setAlbumIndex((prev) => (prev + 1) % activeItem.album!.length);
+                          } else {
+                            setAlbumIndex(0);
+                            setLightboxIndex((prev) => (prev === null ? null : (prev + 1) % filteredItems.length));
+                          }
+                        }}
+                        className="absolute top-1/2 right-3 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-silk/25 bg-obsidian/80 text-silk transition-colors hover:border-champagne hover:text-champagne"
+                      >
+                        <ChevronRight className="h-5 w-5" />
+                      </button>
+                    </div>
+
+                    <div className="border-t border-silk/15 px-5 py-4 text-sm text-silk/85">
+                      {activeAlbumPhoto ? activeAlbumPhoto.caption : activeItem.caption}
+                    </div>
+                  </motion.div>
                 </div>
-              </motion.div>
+              </>
             )}
           </AnimatePresence>,
           document.body

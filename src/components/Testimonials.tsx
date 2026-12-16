@@ -1,7 +1,17 @@
 import { FormEvent, TouchEvent, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AlertCircle, ArrowUpRight, CheckCircle, ChevronLeft, ChevronRight, Loader2, Send, Star, X } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowUpRight,
+  CheckCircle,
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+  Send,
+  Star,
+  X,
+} from 'lucide-react';
 import emailjs from '@emailjs/browser';
 
 const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
@@ -101,7 +111,6 @@ export function Testimonials() {
   const [selectedTestimonial, setSelectedTestimonial] = useState<Testimonial | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [visibleCount, setVisibleCount] = useState(1);
-  const [carouselDirection, setCarouselDirection] = useState<'left' | 'right'>('right');
   const [formState, setFormState] = useState<FormState>('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [honeypot, setHoneypot] = useState('');
@@ -118,15 +127,10 @@ export function Testimonials() {
 
   useEffect(() => {
     const updateVisibleCount = () => {
-      if (window.innerWidth >= 1280) {
-        setVisibleCount(3);
-      } else if (window.innerWidth >= 768) {
-        setVisibleCount(2);
-      } else {
-        setVisibleCount(1);
-      }
+      if (window.innerWidth >= 1024) setVisibleCount(3);
+      else if (window.innerWidth >= 768) setVisibleCount(2);
+      else setVisibleCount(1);
     };
-
     updateVisibleCount();
     window.addEventListener('resize', updateVisibleCount);
     return () => window.removeEventListener('resize', updateVisibleCount);
@@ -161,7 +165,6 @@ export function Testimonials() {
   };
 
   const rotateTestimonials = (direction: 'left' | 'right') => {
-    setCarouselDirection(direction);
     setActiveIndex((prev) => {
       const current = Math.min(prev, maxIndex);
       if (maxIndex === 0) return 0;
@@ -176,15 +179,12 @@ export function Testimonials() {
 
   const handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
     const diff = e.changedTouches[0].screenX - touchStartX.current;
-    if (Math.abs(diff) > 45) {
-      rotateTestimonials(diff < 0 ? 'right' : 'left');
-    }
+    if (Math.abs(diff) > 45) rotateTestimonials(diff < 0 ? 'right' : 'left');
   };
 
   const visibleTestimonials = testimonials.slice(clampedIndex, clampedIndex + visibleCount);
   const startNum = clampedIndex + 1;
   const endNum = Math.min(clampedIndex + visibleCount, testimonials.length);
-  const totalStops = maxIndex + 1;
 
   const closeForm = () => {
     setIsOpen(false);
@@ -195,7 +195,6 @@ export function Testimonials() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-    // Silent bot trap: honeypot filled or instantaneous automated post
     if (honeypot.trim() !== '' || (modalOpenedAtRef.current && Date.now() - modalOpenedAtRef.current < MIN_HUMAN_SUBMIT_MS)) {
       setFormState('success');
       return;
@@ -234,9 +233,7 @@ export function Testimonials() {
     ].join('\n');
 
     try {
-      if (!isEmailJsConfigured) {
-        throw new Error('UNCONFIGURED');
-      }
+      if (!isEmailJsConfigured) throw new Error('UNCONFIGURED');
 
       await emailjs.send(
         SERVICE_ID,
@@ -264,145 +261,105 @@ export function Testimonials() {
   };
 
   return (
-    <section id="testimonials" className="container relative mx-auto scroll-mt-24 overflow-hidden px-5 py-14 sm:px-6 md:py-24 lg:px-16">
-      <div className="relative z-10 mb-10 text-center md:mb-14">
-        <span className="mb-3 inline-block rounded-full border border-white/20 bg-white/5 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white/75">
-          Client Stories
-        </span>
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-100px' }}
-          className="mb-4 font-heading italic text-4xl text-white drop-shadow-md md:text-5xl"
-        >
-          Love Notes
-        </motion.h2>
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-100px' }}
-          transition={{ delay: 0.1 }}
-          className="mx-auto max-w-2xl text-white/80 drop-shadow"
-        >
-          Stories from the couples and families we&apos;ve had the honor to celebrate with.
-        </motion.p>
-      </div>
+    <section id="testimonials" className="scroll-mt-20 bg-linen py-16 text-ink md:py-24">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
+        <div className="mb-10 flex flex-col justify-between gap-6 border-b border-ink/10 pb-8 lg:flex-row lg:items-end">
+          <div>
+            <p className="mb-3 text-xs font-medium tracking-[0.18em] text-brass uppercase">
+              Client Love Notes
+            </p>
+            <h2 className="font-heading text-4xl font-normal leading-tight text-ink sm:text-5xl lg:text-6xl">
+              Words From <span className="italic text-brass">Our Couples.</span>
+            </h2>
+          </div>
 
-      {/* Controls + Counter */}
-      <div className="relative z-10 mb-6 flex items-center justify-between gap-4">
-        <p className="text-xs font-medium uppercase tracking-widest text-white/65">
-          Showing {startNum}–{endNum} of {testimonials.length} Love Notes
-        </p>
-        <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between gap-4 sm:justify-end">
+            <span className="text-sm font-medium text-mutedInk tabular-figures">
+              {startNum}–{endNum} of {testimonials.length}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => rotateTestimonials('left')}
+                aria-label="Previous love notes"
+                className="flex h-11 w-11 items-center justify-center border border-ink/20 bg-ivory text-ink transition-colors hover:border-ink"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => rotateTestimonials('right')}
+                aria-label="Next love notes"
+                className="flex h-11 w-11 items-center justify-center border border-ink/20 bg-ivory text-ink transition-colors hover:border-ink"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={clampedIndex}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.25, ease: 'easeOut' }}
+              className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+            >
+              {visibleTestimonials.map((item) => (
+                <article
+                  key={item.author}
+                  className="flex flex-col justify-between border border-ink/10 bg-ivory p-7 transition-colors hover:border-brass/60"
+                >
+                  <div>
+                    <div className="mb-4 flex items-center gap-1 text-brass">
+                      {Array.from({ length: 5 }).map((_, starIdx) => (
+                        <Star key={starIdx} className="h-3.5 w-3.5 fill-brass text-brass" />
+                      ))}
+                    </div>
+                    <p className="font-heading text-2xl leading-snug text-ink italic">
+                      &ldquo;{item.excerpt}&rdquo;
+                    </p>
+                  </div>
+
+                  <div className="mt-6 flex items-end justify-between border-t border-ink/10 pt-4">
+                    <div>
+                      <p className="text-sm font-semibold text-ink">{item.author}</p>
+                      <p className="text-xs text-mutedInk">{item.event}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedTestimonial(item)}
+                      className="inline-flex min-h-[44px] items-center gap-1 text-xs font-medium text-brass hover:underline"
+                    >
+                      Read full note
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        <div className="mt-10 flex justify-center">
           <button
             type="button"
-            onClick={() => rotateTestimonials('left')}
-            aria-label="Previous love notes"
-            title="Previous love notes"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-white/20"
+            onClick={() => {
+              modalOpenedAtRef.current = Date.now();
+              setIsOpen(true);
+            }}
+            className="inline-flex min-h-[48px] items-center gap-2 border border-obsidian bg-transparent px-7 py-3 text-sm font-medium text-ink transition-colors hover:bg-obsidian hover:text-silk"
           >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => rotateTestimonials('right')}
-            aria-label="Next love notes"
-            title="Next love notes"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-white/20"
-          >
-            <ChevronRight className="h-5 w-5" />
+            Celebrated With Us? Share Your Experience
+            <ArrowUpRight className="h-4 w-4" />
           </button>
         </div>
       </div>
 
-      <div onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={`${clampedIndex}-${visibleCount}`}
-            initial={{ opacity: 0, x: carouselDirection === 'right' ? 28 : -28 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: carouselDirection === 'right' ? -28 : 28 }}
-            transition={{ duration: 0.24, ease: 'easeOut' }}
-            className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3"
-          >
-            {visibleTestimonials.map((testimonial) => (
-              <article
-                key={testimonial.author}
-                className="relative flex min-h-[360px] flex-col rounded-2xl border border-white/20 bg-[#314b5f]/20 p-8 shadow-lg backdrop-blur-sm transition-all duration-300 hover:border-white/30 hover:bg-[#314b5f]/28 lg:p-9"
-              >
-                <div className="mb-4 flex items-center justify-between">
-                  <div className="flex items-center gap-0.5 text-primary" aria-label="5 out of 5 stars">
-                    {Array.from({ length: 5 }).map((_, starIdx) => (
-                      <Star key={starIdx} className="h-3.5 w-3.5 fill-current" />
-                    ))}
-                  </div>
-                  <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wider text-white/70">
-                    {testimonial.event}
-                  </span>
-                </div>
-
-                <p className="mb-8 flex-grow text-lg leading-relaxed italic text-white/90 drop-shadow-sm">
-                  &ldquo;{testimonial.excerpt}&rdquo;
-                </p>
-
-                <div className="mt-auto flex items-end justify-between border-t border-white/15 pt-4">
-                  <div>
-                    <p className="font-heading text-2xl text-white drop-shadow-sm">{testimonial.author}</p>
-                    <p className="text-xs text-white/60">Verified Client</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedTestimonial(testimonial)}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-white/80 transition-colors hover:text-white"
-                  >
-                    Read full note
-                    <ArrowUpRight className="h-4 w-4" />
-                  </button>
-                </div>
-              </article>
-            ))}
-          </motion.div>
-        </AnimatePresence>
-      </div>
-
-      {/* Pagination Dots */}
-      <div className="mt-8 flex justify-center gap-2">
-        {Array.from({ length: totalStops }).map((_, idx) => (
-          <button
-            key={idx}
-            type="button"
-            aria-label={`Go to slide ${idx + 1}`}
-            onClick={() => {
-              setCarouselDirection(idx >= clampedIndex ? 'right' : 'left');
-              setActiveIndex(idx);
-            }}
-            className={`h-2 rounded-full transition-all ${
-              idx === clampedIndex ? 'w-7 bg-primary' : 'w-2 bg-white/30 hover:bg-white/55'
-            }`}
-          />
-        ))}
-      </div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-50px' }}
-        transition={{ delay: 0.15 }}
-        className="relative z-10 mt-10 flex justify-center"
-      >
-        <button
-          type="button"
-          onClick={() => {
-            modalOpenedAtRef.current = Date.now();
-            setIsOpen(true);
-          }}
-          className="liquid-glass inline-flex items-center justify-center gap-2 rounded-full border border-white/30 px-8 py-3.5 text-sm font-medium text-white shadow-lg transition-colors hover:bg-white/15"
-        >
-          Leave a Love Note
-          <Send className="h-4 w-4" />
-        </button>
-      </motion.div>
-
+      {/* Full Note Modal */}
       {typeof document !== 'undefined' &&
         createPortal(
           <AnimatePresence>
@@ -415,81 +372,80 @@ export function Testimonials() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="fixed inset-0 z-[90] bg-black/65 backdrop-blur-sm"
+                  className="fixed inset-0 z-[90] bg-obsidian/75 backdrop-blur-sm"
                 />
-                <div className="fixed inset-x-4 top-6 z-[95] md:inset-0 md:grid md:place-items-center md:p-8 pointer-events-none">
+                <div className="pointer-events-none fixed inset-x-4 top-8 z-[95] md:inset-0 md:grid md:place-items-center md:p-8">
                   <motion.div
                     role="dialog"
                     aria-modal="true"
-                    aria-labelledby="full-love-note-title"
-                    initial={{ opacity: 0, y: 24, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 24, scale: 0.98 }}
-                    transition={{ duration: 0.2, ease: 'easeOut' }}
-                    className="pointer-events-auto liquid-glass-strong max-h-[calc(100vh-3rem)] overflow-y-auto rounded-2xl border border-white/30 p-6 md:w-full md:max-w-2xl md:max-h-[calc(100vh-4rem)] md:p-8"
+                    aria-label={selectedTestimonial.author}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 16 }}
+                    className="pointer-events-auto max-h-[85vh] w-full max-w-xl overflow-y-auto border border-brass/35 bg-ivory p-7 text-ink shadow-2xl"
                   >
-                    <div className="mb-6 flex items-start justify-between gap-4">
+                    <div className="mb-5 flex items-start justify-between border-b border-ink/10 pb-4">
                       <div>
-                        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+                        <p className="text-xs font-medium tracking-[0.14em] text-brass uppercase">
                           {selectedTestimonial.event}
                         </p>
-                        <h3 id="full-love-note-title" className="font-heading text-3xl italic text-white md:text-4xl">
-                          {selectedTestimonial.author}
-                        </h3>
+                        <h3 className="font-heading italic text-3xl text-ink">{selectedTestimonial.author}</h3>
                       </div>
                       <button
                         type="button"
                         onClick={() => setSelectedTestimonial(null)}
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:bg-white/10"
-                        aria-label="Close full love note"
+                        aria-label="Close"
+                        className="flex h-11 w-11 items-center justify-center border border-ink/15 text-ink hover:border-ink"
                       >
                         <X className="h-5 w-5" />
                       </button>
                     </div>
-                    <p className="whitespace-pre-line text-base leading-relaxed text-white/85 md:text-lg">
+                    <p className="whitespace-pre-line text-base leading-relaxed text-mutedInk">
                       {selectedTestimonial.fullNote}
                     </p>
                   </motion.div>
                 </div>
               </>
             )}
+          </AnimatePresence>,
+          document.body
+        )}
 
+      {/* Share Love Note Modal */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
             {isOpen && (
               <>
                 <motion.button
                   type="button"
-                  aria-label="Close love note form"
+                  aria-label="Close review form"
                   onClick={closeForm}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="fixed inset-0 z-[90] bg-black/65 backdrop-blur-sm"
+                  className="fixed inset-0 z-[90] bg-obsidian/75 backdrop-blur-sm"
                 />
-                <div className="fixed inset-x-4 top-6 z-[95] md:inset-0 md:grid md:place-items-center md:p-8 pointer-events-none">
+                <div className="pointer-events-none fixed inset-x-4 top-6 z-[95] md:inset-0 md:grid md:place-items-center md:p-8">
                   <motion.div
                     role="dialog"
                     aria-modal="true"
-                    aria-labelledby="testimonial-title"
-                    initial={{ opacity: 0, y: 24, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 24, scale: 0.98 }}
-                    transition={{ duration: 0.2, ease: 'easeOut' }}
-                    className="pointer-events-auto liquid-glass-strong max-h-[calc(100vh-3rem)] overflow-y-auto rounded-2xl border border-white/30 p-6 md:w-full md:max-w-xl md:max-h-[calc(100vh-4rem)] md:p-8"
+                    aria-label="Share your experience with C&N Event Management"
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 16 }}
+                    className="pointer-events-auto max-h-[90vh] w-full max-w-lg overflow-y-auto border border-brass/35 bg-ivory p-6 text-ink shadow-2xl sm:p-8"
                   >
-                    <div className="mb-6 flex items-start justify-between gap-4">
+                    <div className="mb-5 flex items-start justify-between border-b border-ink/10 pb-4">
                       <div>
-                        <h3 id="testimonial-title" className="font-heading text-3xl italic text-white">
-                          Leave a Love Note
-                        </h3>
-                        <p className="mt-2 text-sm leading-relaxed text-white/70">
-                          Share a note about your experience with C&amp;N Event Management.
-                        </p>
+                        <p className="text-xs font-medium tracking-[0.14em] text-brass uppercase">Love Note</p>
+                        <h3 className="font-heading italic text-3xl text-ink">Share Your Experience</h3>
                       </div>
                       <button
                         type="button"
                         onClick={closeForm}
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:bg-white/10"
-                        aria-label="Close love note form"
+                        aria-label="Close form"
+                        className="flex h-11 w-11 items-center justify-center border border-ink/15 text-ink hover:border-ink"
                       >
                         <X className="h-5 w-5" />
                       </button>
@@ -497,24 +453,23 @@ export function Testimonials() {
 
                     {formState === 'success' ? (
                       <div className="py-10 text-center">
-                        <CheckCircle className="mx-auto mb-4 h-14 w-14 text-green-400" />
-                        <h4 className="mb-2 font-heading text-2xl italic text-white">Thank you!</h4>
-                        <p className="mb-8 text-white/70">Your love note has been sent.</p>
+                        <CheckCircle className="mx-auto mb-3 h-12 w-12 text-brass" />
+                        <p className="font-heading text-2xl text-ink">Thank you for your kind words!</p>
+                        <p className="mt-2 text-sm text-mutedInk">Your note has been sent to Nina and Char.</p>
                         <button
                           type="button"
                           onClick={closeForm}
-                          className="rounded-full border border-white/30 px-8 py-3 text-sm font-medium text-white transition-colors hover:bg-white/10"
+                          className="mt-6 min-h-[44px] bg-obsidian px-6 py-2.5 text-sm font-medium text-silk"
                         >
                           Close
                         </button>
                       </div>
                     ) : (
-                      <form onSubmit={handleSubmit} className="space-y-5">
-                        {/* Anti-spam honeypot field */}
+                      <form onSubmit={handleSubmit} className="space-y-4">
                         <div className="sr-only" aria-hidden="true">
-                          <label htmlFor="testimonial-website">Website</label>
+                          <label htmlFor="note-website">Website</label>
                           <input
-                            id="testimonial-website"
+                            id="note-website"
                             name="website"
                             type="text"
                             tabIndex={-1}
@@ -523,99 +478,93 @@ export function Testimonials() {
                             onChange={(e) => setHoneypot(e.target.value)}
                           />
                         </div>
-                        <div className="grid gap-5 md:grid-cols-2">
-                          <div className="space-y-2">
-                            <label htmlFor="testimonial-name" className="text-sm font-medium text-white/90">
-                              Name *
-                            </label>
-                            <input
-                              id="testimonial-name"
-                              name="name"
-                              type="text"
-                              value={form.name}
-                              onChange={handleChange}
-                              required
-                              maxLength={120}
-                              autoComplete="name"
-                              className="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-white placeholder-white/40 focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/50"
-                              placeholder="Jane Doe"
-                            />
-                          </div>
-                          <div className="space-y-2">
-                            <label htmlFor="testimonial-email" className="text-sm font-medium text-white/90">
-                              Email *
-                            </label>
-                            <input
-                              id="testimonial-email"
-                              name="email"
-                              type="email"
-                              value={form.email}
-                              onChange={handleChange}
-                              required
-                              maxLength={180}
-                              autoComplete="email"
-                              className="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-white placeholder-white/40 focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/50"
-                              placeholder="jane@example.com"
-                            />
-                          </div>
-                        </div>
 
-                        <div className="space-y-2">
-                          <label htmlFor="testimonial-event" className="text-sm font-medium text-white/90">
-                            Event or Occasion
+                        <div>
+                          <label htmlFor="note-name" className="mb-1 block text-sm font-medium text-ink">
+                            Your Name(s) *
                           </label>
                           <input
-                            id="testimonial-event"
+                            id="note-name"
+                            name="name"
+                            type="text"
+                            required
+                            maxLength={120}
+                            value={form.name}
+                            onChange={handleChange}
+                            className="w-full border border-ink/20 bg-linen/40 px-3.5 py-2.5 text-ink focus:border-brass focus:outline-none"
+                          />
+                        </div>
+
+                        <div>
+                          <label htmlFor="note-email" className="mb-1 block text-sm font-medium text-ink">
+                            Email Address *
+                          </label>
+                          <input
+                            id="note-email"
+                            name="email"
+                            type="email"
+                            required
+                            maxLength={180}
+                            value={form.email}
+                            onChange={handleChange}
+                            className="w-full border border-ink/20 bg-linen/40 px-3.5 py-2.5 text-ink focus:border-brass focus:outline-none"
+                          />
+                        </div>
+
+                        <div>
+                          <label htmlFor="note-event" className="mb-1 block text-sm font-medium text-ink">
+                            Event &amp; Date (Optional)
+                          </label>
+                          <input
+                            id="note-event"
                             name="event"
                             type="text"
+                            maxLength={120}
                             value={form.event}
                             onChange={handleChange}
-                            maxLength={120}
-                            className="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-white placeholder-white/40 focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/50"
-                            placeholder="Wedding, birthday, shower..."
+                            placeholder="e.g. Wedding · Summer 2026"
+                            className="w-full border border-ink/20 bg-linen/40 px-3.5 py-2.5 text-ink focus:border-brass focus:outline-none"
                           />
                         </div>
 
-                        <div className="space-y-2">
-                          <label htmlFor="testimonial-message" className="text-sm font-medium text-white/90">
-                            Your Note *
+                        <div>
+                          <label htmlFor="note-message" className="mb-1 block text-sm font-medium text-ink">
+                            Your Love Note *
                           </label>
                           <textarea
-                            id="testimonial-message"
+                            id="note-message"
                             name="message"
+                            required
+                            rows={4}
+                            maxLength={3000}
                             value={form.message}
                             onChange={handleChange}
-                            required
-                            maxLength={3000}
-                            rows={5}
-                            className="w-full resize-none rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-white placeholder-white/40 focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/50"
-                            placeholder="Tell us what you loved about your event..."
+                            className="w-full border border-ink/20 bg-linen/40 px-3.5 py-2.5 text-ink focus:border-brass focus:outline-none"
                           />
                         </div>
 
-                        <label className="flex items-start gap-3 rounded-lg border border-white/10 bg-white/5 p-4 text-sm leading-relaxed text-white/80">
+                        <label className="flex items-start gap-2.5 text-sm text-mutedInk">
                           <input
-                            id="permission"
                             name="permission"
                             type="checkbox"
                             checked={form.permission}
                             onChange={handleChange}
-                            className="mt-1 h-4 w-4 rounded border-white/30 bg-transparent accent-primary"
+                            className="mt-1 h-4 w-4 accent-obsidian"
                           />
-                          C&amp;N Event Management may feature this note on the website or social media.
+                          <span>Yes, C&amp;N Event Management may feature my review publicly.</span>
                         </label>
 
                         {formState === 'error' && (
-                          <div className="flex items-start gap-2 rounded-lg border border-red-400/30 bg-red-950/40 px-4 py-3 text-sm leading-relaxed text-red-100">
-                            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-300" />
-                            <span>Something went wrong. {errorMessage}</span>
+                          <div className="flex items-start gap-2 border border-red-700/30 bg-red-50 px-3.5 py-2.5 text-sm text-red-900">
+                            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                            <span>{errorMessage}</span>
                           </div>
                         )}
 
                         <button
                           type="submit"
                           disabled={formState === 'loading'}
-                          className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-8 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
+                          className="flex min-h-[48px] w-full items-center justify-center gap-2 bg-obsidian px-6 py-3 text-sm font-medium text-silk transition-colors hover:bg-velvet disabled:opacity-50"
                         >
                           {formState === 'loading' ? (
                             <>
@@ -624,7 +573,7 @@ export function Testimonials() {
                             </>
                           ) : (
                             <>
-                              Send Note
+                              Send Love Note
                               <Send className="h-4 w-4" />
                             </>
                           )}

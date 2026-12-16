@@ -1,31 +1,35 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const navItems = [
-  { label: 'Home', id: 'home' },
-  { label: 'Services', id: 'services' },
-  { label: 'Process', id: 'process' },
-  { label: 'About', id: 'about' },
-  { label: 'Portfolio', id: 'portfolio' },
+  { label: 'The Tandem', id: 'tandem' },
+  { label: 'Celebrations', id: 'portfolio' },
+  { label: 'Offerings', id: 'services' },
+  { label: 'Founders', id: 'about' },
   { label: 'Love Notes', id: 'testimonials' },
   { label: 'FAQ', id: 'faq' },
 ];
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
 
   useEffect(() => {
-    const handleScroll = () => setIsOpen(false);
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 36);
+      setIsOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsOpen(false);
     };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('keydown', handleKeyDown);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
     return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('keydown', onKeyDown);
     };
   }, []);
 
@@ -38,10 +42,10 @@ export function Navbar() {
           }
         });
       },
-      { rootMargin: '-35% 0px -55% 0px' }
+      { rootMargin: '-32% 0px -58% 0px' }
     );
 
-    navItems.forEach(({ id }) => {
+    ['home', ...navItems.map((i) => i.id), 'quote'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     });
@@ -51,97 +55,120 @@ export function Navbar() {
 
   return (
     <>
-      <nav
-        aria-label="Main navigation"
-        className="fixed top-4 left-0 right-0 z-50 flex items-center justify-between px-6 lg:px-16 pointer-events-none"
+      <header
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+          scrolled
+            ? 'border-b border-ink/10 bg-ivory/95 py-3.5 shadow-[0_6px_28px_rgba(26,21,19,0.06)] backdrop-blur-md'
+            : 'border-b border-transparent bg-transparent py-5 md:py-6'
+        }`}
       >
-        {/* Logo */}
-        <a
-          href="#home"
-          className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-white/10 font-heading italic text-2xl text-white backdrop-blur-md transition-colors hover:bg-white/20"
+        <nav
+          aria-label="Primary navigation"
+          className="mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-14"
         >
-          C&amp;N
-        </a>
-
-        {/* Desktop Links */}
-        <div className="pointer-events-auto hidden md:flex items-center rounded-full liquid-glass px-2 py-1.5">
-          <ul className="flex items-center space-x-1 px-2 text-sm font-medium text-white/85 font-body">
-            {navItems.map((item) => (
-              <li key={item.id}>
-                <a
-                  href={`#${item.id}`}
-                  className={`rounded-full px-3.5 py-1.5 transition-colors hover:text-white ${
-                    activeSection === item.id ? 'bg-white/15 text-white' : ''
-                  }`}
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
           <a
-            href="#quote"
-            className="ml-2 flex items-center gap-1 rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-primary/90"
+            href="#home"
+            className="group inline-flex items-baseline gap-2.5 text-ink focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-brass"
           >
-            Get a Quote
-            <ArrowUpRight className="h-4 w-4" />
+            <span className="font-heading text-3xl font-normal italic tracking-tight text-ink sm:text-[2.1rem]">
+              C&amp;N
+            </span>
+            <span className="hidden text-xs font-medium tracking-[0.14em] text-mutedInk uppercase sm:inline">
+              Event Management
+            </span>
           </a>
-        </div>
 
-        {/* Mobile: Hamburger */}
-        <div className="pointer-events-auto md:hidden">
-          <button
-            type="button"
-            onClick={() => setIsOpen((prev) => !prev)}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-md transition-colors hover:bg-white/20"
-            aria-label="Toggle menu"
-            aria-expanded={isOpen}
-          >
-            {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
-      </nav>
+          <ul className="hidden items-center gap-7 lg:flex">
+            {navItems.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <li key={item.id}>
+                  <a
+                    href={`#${item.id}`}
+                    className={`relative py-1 text-sm font-medium transition-colors ${
+                      isActive ? 'text-ink' : 'text-mutedInk hover:text-ink'
+                    }`}
+                  >
+                    {item.label}
+                    {isActive && (
+                      <motion.span
+                        layoutId="maison-nav-underline"
+                        className="absolute inset-x-0 -bottom-0.5 h-px bg-brass"
+                        transition={{ duration: 0.22, ease: 'easeOut' }}
+                      />
+                    )}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
 
-      {/* Mobile Dropdown */}
+          <div className="flex items-center gap-3">
+            <a
+              href="#quote"
+              className="hidden min-h-[40px] items-center gap-1.5 border border-brass/50 bg-transparent px-5 py-2 text-sm font-medium text-ink transition-colors hover:border-obsidian hover:bg-obsidian hover:text-silk sm:inline-flex"
+            >
+              Reserve 2027
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+
+            <button
+              type="button"
+              onClick={() => setIsOpen((prev) => !prev)}
+              aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={isOpen}
+              className="inline-flex h-11 w-11 items-center justify-center border border-ink/15 bg-ivory/90 text-ink transition-colors hover:border-ink/40 lg:hidden"
+            >
+              {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
+        </nav>
+      </header>
+
       <AnimatePresence>
         {isOpen && (
           <>
             <motion.button
               type="button"
-              aria-label="Close menu"
+              aria-label="Close navigation drawer"
               onClick={() => setIsOpen(false)}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.16 }}
-              className="fixed inset-0 z-30 bg-black/40 md:hidden"
+              transition={{ duration: 0.18 }}
+              className="fixed inset-0 z-40 bg-obsidian/45 backdrop-blur-sm lg:hidden"
             />
             <motion.div
-              initial={{ opacity: 0, y: -8 }}
+              initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.16, ease: 'easeOut' }}
-              className="fixed top-20 left-4 right-4 z-40 rounded-2xl border border-white/30 bg-[#233848]/85 p-5 shadow-2xl shadow-black/30 backdrop-blur-2xl md:hidden"
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+              className="fixed inset-x-4 top-20 z-50 border border-ink/15 bg-ivory p-6 shadow-2xl lg:hidden"
             >
-              <ul className="mb-5 divide-y divide-white/10">
+              <div className="mb-3 border-b border-ink/10 pb-2 text-xs font-medium tracking-wide text-mutedInk">
+                Vancouver &amp; Lower Mainland · 2027 / 2028
+              </div>
+              <div className="flex flex-col divide-y divide-ink/10">
                 {navItems.map((item) => (
-                  <li key={item.id}>
-                    <a
-                      href={`#${item.id}`}
-                      onClick={() => setIsOpen(false)}
-                      className="block py-3 text-base font-semibold text-white transition-colors hover:text-white/80"
-                    >
-                      {item.label}
-                    </a>
-                  </li>
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    onClick={() => setIsOpen(false)}
+                    className={`flex min-h-[48px] items-center justify-between text-base font-medium ${
+                      activeSection === item.id ? 'text-brass' : 'text-ink'
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    <ArrowUpRight className="h-4 w-4 text-mutedInk" />
+                  </a>
                 ))}
-              </ul>
+              </div>
               <a
                 href="#quote"
                 onClick={() => setIsOpen(false)}
-                className="flex w-full items-center justify-center gap-1 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-black/20 transition-colors hover:bg-primary/90"
+                className="mt-5 flex min-h-[48px] w-full items-center justify-center gap-2 bg-obsidian px-6 py-3 text-sm font-medium text-silk transition-colors hover:bg-velvet"
               >
-                Get a Quote
+                Request Custom Quote
                 <ArrowUpRight className="h-4 w-4" />
               </a>
             </motion.div>

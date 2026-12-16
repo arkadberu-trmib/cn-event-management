@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { Services } from './components/Services';
-import { Process } from './components/Process';
-import { About } from './components/About';
+import { TandemTimeline } from './components/TandemTimeline';
 import { Portfolio } from './components/Portfolio';
+import { Services } from './components/Services';
+import { About } from './components/About';
 import { Testimonials } from './components/Testimonials';
 import { FAQ } from './components/FAQ';
 import { Contact } from './components/Contact';
@@ -40,26 +40,18 @@ function App() {
   };
 
   return (
-    <div className="relative isolate min-h-screen overflow-x-hidden font-body text-white">
-      {/* Global Fixed Video Background */}
-      <div className="site-background" aria-hidden="true">
-        <video autoPlay loop muted playsInline className="h-full w-full object-cover">
-          <source
-            src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260306_115329_5e00c9c5-4d69-49b7-94c3-9c31c60bb644.mp4"
-            type="video/mp4"
-          />
-        </video>
-        {/* Global Dark overlay to ensure text readability */}
-        <div className="absolute inset-0 bg-black/60" />
-      </div>
-
+    <div className="relative min-h-screen overflow-x-clip bg-ivory font-body text-ink">
       <Navbar />
+
       <main>
         <Hero />
-        <Services onSelectService={handleSelectSingleService} onApplyBundle={handleApplyBundle} />
-        <Process />
-        <About />
+        <TandemTimeline />
         <Portfolio />
+        <Services
+          onSelectService={handleSelectSingleService}
+          onApplyBundle={handleApplyBundle}
+        />
+        <About />
         <Testimonials />
         <FAQ />
         <Contact
@@ -70,37 +62,63 @@ function App() {
         />
       </main>
 
-      <footer className="mt-12 border-t border-white/10 bg-black/30 py-16 backdrop-blur-lg">
-        <div className="container mx-auto px-6 text-center">
-          <h2 className="mb-4 font-heading italic text-3xl text-white lg:text-4xl">C&amp;N Event Management</h2>
-          <p className="mb-3 text-white/80">Beautiful Events, Effortlessly Planned</p>
-          <a
-            href={`mailto:${contactEmail}`}
-            className="mb-8 inline-flex items-center gap-2 text-sm text-white/60 transition-colors hover:text-white"
-          >
-            {contactEmail}
-          </a>
-          <div className="mb-12 mt-6 flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm text-white/70">
-            <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white">
-              Instagram
-            </a>
-            <a href={facebookUrl} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white">
-              Facebook
-            </a>
-            <a href={youtubeUrl} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white">
-              YouTube
-            </a>
-            <a href="#services" className="transition-colors hover:text-white">
-              Packages
-            </a>
-            <a href="#faq" className="transition-colors hover:text-white">
-              FAQ
-            </a>
-            <a href="#quote" className="transition-colors hover:text-white">
-              Get a Quote
+      <footer className="maison-dark border-t border-silk/15 py-14">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
+          <div className="flex flex-col items-start justify-between gap-8 border-b border-silk/15 pb-10 md:flex-row md:items-end">
+            <div>
+              <h2 className="font-heading italic text-3xl text-silk sm:text-4xl">
+                C&amp;N Event Management
+              </h2>
+              <p className="mt-2 text-sm text-silkMuted">
+                Beautiful Events, Effortlessly Planned · Vancouver &amp; Lower Mainland, BC
+              </p>
+              <a
+                href={`mailto:${contactEmail}`}
+                className="mt-3 inline-flex min-h-[44px] items-center text-sm text-champagne hover:underline"
+              >
+                {contactEmail}
+              </a>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-6 text-sm text-silkMuted">
+              <a
+                href={instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center hover:text-champagne"
+              >
+                Instagram
+              </a>
+              <a
+                href={facebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center hover:text-champagne"
+              >
+                Facebook
+              </a>
+              <a
+                href={youtubeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center hover:text-champagne"
+              >
+                YouTube
+              </a>
+            </div>
+          </div>
+
+          <div className="mt-8 flex flex-col items-start justify-between gap-3 text-xs text-silkMuted sm:flex-row sm:items-center">
+            <p>&copy; {new Date().getFullYear()} C&amp;N Event Management. All rights reserved.</p>
+            <a
+              href="https://www.onin.studio/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-silkMuted transition-colors hover:text-champagne"
+            >
+              Crafted by <span className="font-medium text-silk">ONIN Studio</span>
             </a>
           </div>
-          <p className="text-xs text-white/40">© 2026 C&amp;N Event Management. All rights reserved.</p>
         </div>
       </footer>
     </div>

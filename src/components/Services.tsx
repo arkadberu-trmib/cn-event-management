@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowDownRight, ArrowUpRight, Check, ChevronDown } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronDown } from 'lucide-react';
 
 export const SERVICE_LIST = [
   {
@@ -55,7 +55,7 @@ export const SERVICE_LIST = [
     category: 'Add-On or Standalone',
     badge: 'Hosted by Char',
     description:
-      'A confident, engaging host to guide your event from start to finish — keeping your guests entertained and your program running seamlessly.',
+      'A confident, engaging host to guide your event from start to finish, keeping your guests entertained and your program running seamlessly.',
     price: 600,
     priceLabel: 'Starting at $600',
     includes: [
@@ -85,15 +85,9 @@ export const SERVICE_LIST = [
 
 const BASE_TIERS = [
   { id: 'none', title: 'Add-Ons Only', shortTitle: 'Add-Ons Only', price: 0, sub: 'Emcee or decor only' },
-  { id: 'day-of', title: 'Day-of Coordination', shortTitle: 'Day-of Coordination', price: 1000, sub: 'Starting at $1,000' },
-  {
-    id: 'partial-planning',
-    title: 'Partial Planning & Coordination',
-    shortTitle: 'Partial Planning',
-    price: 1800,
-    sub: 'Starting at $1,800',
-  },
-  { id: 'full-planning', title: 'Full Wedding Planning', shortTitle: 'Full Wedding Planning', price: 2500, sub: 'Starting at $2,500' },
+  { id: 'day-of', title: 'Day-of Coordination', shortTitle: 'Day-of', price: 1000, sub: 'From $1,000' },
+  { id: 'partial-planning', title: 'Partial Planning & Coordination', shortTitle: 'Partial', price: 1800, sub: 'From $1,800' },
+  { id: 'full-planning', title: 'Full Wedding Planning', shortTitle: 'Full Planning', price: 2500, sub: 'From $2,500' },
 ];
 
 const ADDONS = [
@@ -107,8 +101,8 @@ interface ServicesProps {
 }
 
 export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
-  const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
-  const [activeMobileId, setActiveMobileId] = useState<string>(SERVICE_LIST[0]?.id ?? '');
+  const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({ 'day-of': true });
+  const [activeMobileId, setActiveMobileId] = useState<string>(SERVICE_LIST[0].id);
   const [selectedBaseId, setSelectedBaseId] = useState<string>('day-of');
   const [selectedAddons, setSelectedAddons] = useState<string[]>(['emcee']);
 
@@ -138,7 +132,7 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
     if (pickedLabels.length > 0) {
       onApplyBundle(
         pickedLabels,
-        `Bundle applied: ${pickedLabels.join(' + ')} (Est. starting at $${estimatedTotal.toLocaleString()}+)`
+        `Suite attached: ${pickedLabels.join(' + ')} (Est. starting at $${estimatedTotal.toLocaleString()}+ CAD)`
       );
     }
     document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth' });
@@ -150,319 +144,280 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
   };
 
   return (
-    <section id="services" className="container mx-auto scroll-mt-24 px-5 py-14 sm:px-6 md:py-24 lg:px-16">
-      <div className="mb-10 text-center md:mb-16">
-        <span className="mb-3 inline-block rounded-full border border-white/20 bg-white/5 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white/75">
-          Packages &amp; Add-Ons
-        </span>
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-100px' }}
-          className="mb-4 font-heading italic text-4xl text-white drop-shadow-md md:text-5xl"
-        >
-          Our Offerings
-        </motion.h2>
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-100px' }}
-          transition={{ delay: 0.1 }}
-          className="mx-auto max-w-2xl text-white/80 drop-shadow"
-        >
-          Curated experiences crafted to bring your vision to life with uncompromising elegance. Expand any package to see what&apos;s included, or build your custom bundle below.
-        </motion.p>
-      </div>
-
-      {/* Dedicated Adaptive Mobile Package Switcher (< 768px): compact selector + single expanded card */}
-      <div className="mb-10 space-y-4 md:hidden">
-        <div
-          role="tablist"
-          aria-label="Event packages"
-          className="grid grid-cols-2 gap-2.5"
-        >
-          {SERVICE_LIST.map((service, idx) => {
-            const isActive = service.id === activeMobileService.id;
-            const spanLast = idx === SERVICE_LIST.length - 1 && SERVICE_LIST.length % 2 === 1;
-            return (
-              <button
-                key={service.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setActiveMobileId(service.id)}
-                className={`flex min-h-[48px] items-center justify-center rounded-xl border px-3 py-2.5 text-center text-sm font-semibold leading-tight transition-all ${
-                  spanLast ? 'col-span-2' : ''
-                } ${
-                  isActive
-                    ? 'border-primary bg-primary text-white shadow-md'
-                    : 'border-white/20 bg-white/5 text-white/85 hover:border-white/40'
-                }`}
-              >
-                {service.title}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="liquid-glass rounded-2xl border border-white/25 p-6 shadow-lg">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-white/80">
-              {activeMobileService.category}
-            </span>
-            {activeMobileService.badge && (
-              <span className="rounded-full bg-primary/90 px-3 py-1 text-xs font-semibold text-white">
-                {activeMobileService.badge}
-              </span>
-            )}
+    <section id="services" className="maison-dark scroll-mt-20 py-16 md:py-24">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
+        <div className="mb-10 flex flex-col justify-between gap-6 border-b border-silk/15 pb-8 md:mb-14 lg:flex-row lg:items-end">
+          <div>
+            <p className="mb-3 text-xs font-medium tracking-[0.18em] text-champagne uppercase">
+              Packages &amp; Investment
+            </p>
+            <h2 className="font-heading text-4xl font-normal leading-tight text-silk sm:text-5xl lg:text-6xl">
+              Atelier Offerings <span className="italic text-champagne">(CAD).</span>
+            </h2>
           </div>
-
-          <h3 className="font-heading text-2xl leading-tight text-white">
-            {activeMobileService.title}
-          </h3>
-          <p className="mt-2.5 text-[15px] leading-relaxed text-white/85">
-            {activeMobileService.description}
+          <p className="max-w-md text-base leading-relaxed text-silkMuted">
+            Transparent starting investment tailored around how far along your planning is. Inspect deliverables below or compose your custom celebration suite.
           </p>
+        </div>
 
-          <ul className="mt-4 space-y-2 border-t border-white/15 pt-4 text-sm leading-relaxed text-white/90">
-            {activeMobileService.includes.map((item) => (
-              <li key={item} className="flex items-start gap-2">
-                <Check className="mt-1 h-4 w-4 shrink-0 text-primary" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
+        {/* Mobile Adaptive Tier Switcher (< 768px) */}
+        <div className="mb-10 space-y-4 md:hidden">
+          <div role="tablist" aria-label="Event packages" className="grid grid-cols-2 gap-2">
+            {SERVICE_LIST.map((service, idx) => {
+              const isActive = service.id === activeMobileService.id;
+              const spanLast = idx === SERVICE_LIST.length - 1;
+              return (
+                <button
+                  key={service.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveMobileId(service.id)}
+                  className={`flex min-h-[48px] items-center justify-center border px-3 py-2 text-center text-sm font-medium transition-colors ${
+                    spanLast ? 'col-span-2' : ''
+                  } ${
+                    isActive
+                      ? 'border-champagne bg-champagne text-obsidian'
+                      : 'border-silk/20 bg-velvet text-silk/85'
+                  }`}
+                >
+                  {service.title}
+                </button>
+              );
+            })}
+          </div>
 
-          <div className="mt-5 flex flex-col gap-3 border-t border-white/15 pt-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-white/75">
-                Investment
+          <div className="border border-silk/20 bg-velvet p-6">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="text-xs font-medium tracking-[0.14em] text-champagne uppercase">
+                {activeMobileService.category}
               </span>
-              <span className="text-base font-semibold text-white">
-                {activeMobileService.priceLabel}
-              </span>
+              {activeMobileService.badge && (
+                <span className="border border-champagne/40 px-2.5 py-0.5 text-xs text-champagne">
+                  {activeMobileService.badge}
+                </span>
+              )}
             </div>
-            <button
-              type="button"
-              onClick={() => handleInquireSingle(activeMobileService.title)}
-              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-md transition-colors hover:bg-primary/90"
-            >
-              Inquire About {activeMobileService.title}
-              <ArrowUpRight className="h-4 w-4" />
-            </button>
+            <h3 className="font-heading text-3xl text-silk">{activeMobileService.title}</h3>
+            <p className="mt-2 text-[15px] leading-relaxed text-silkMuted">{activeMobileService.description}</p>
+            <ul className="mt-4 space-y-2 border-t border-silk/15 pt-4 text-sm text-silk/90">
+              {activeMobileService.includes.map((item) => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <Check className="mt-1 h-4 w-4 shrink-0 text-champagne" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-5 flex flex-col gap-3 border-t border-silk/15 pt-4">
+              <div className="flex items-baseline justify-between">
+                <span className="text-xs text-silkMuted uppercase">Starting Investment</span>
+                <span className="font-heading text-2xl text-champagne tabular-figures">
+                  {activeMobileService.priceLabel}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleInquireSingle(activeMobileService.title)}
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 bg-champagne px-5 py-3 text-sm font-medium text-obsidian"
+              >
+                Inquire About {activeMobileService.title}
+                <ArrowUpRight className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Desktop 5 Service Cards (>= 768px — untouched) */}
-      <div className="mx-auto hidden max-w-6xl grid-cols-1 gap-7 md:grid md:grid-cols-2 xl:grid-cols-6">
-        {SERVICE_LIST.map((service, i) => {
-          const isOpen = !!expandedCards[service.id];
-          return (
-            <motion.div
-              key={service.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-50px' }}
-              transition={{ delay: i * 0.08, duration: 0.55 }}
-              className={`liquid-glass flex h-full flex-col rounded-2xl border border-white/20 p-7 shadow-lg transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl xl:col-span-2 ${
-                i === 3 ? 'xl:col-start-2' : ''
-              }`}
-            >
-              <div className="mb-4 flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/60">
-                  {service.category}
-                </span>
-                {service.badge && (
-                  <span className="rounded-full bg-primary/85 px-2.5 py-0.5 text-[11px] font-semibold text-white">
-                    {service.badge}
-                  </span>
-                )}
-              </div>
+        {/* Desktop Atelier Ledger (>= 768px) */}
+        <div className="mb-14 hidden divide-y divide-silk/15 border-y border-silk/15 md:block">
+          {SERVICE_LIST.map((service, idx) => {
+            const open = !!expandedCards[service.id];
+            return (
+              <div key={service.id} className="transition-colors hover:bg-velvet/55">
+                <div className="grid grid-cols-12 items-center gap-6 px-4 py-6 lg:px-6">
+                  <div className="col-span-5">
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs font-medium text-champagne tabular-figures">
+                        0{idx + 1}
+                      </span>
+                      <span className="text-xs tracking-[0.14em] text-silkMuted uppercase">
+                        {service.category}
+                      </span>
+                      {service.badge && (
+                        <span className="border border-champagne/40 px-2 py-0.5 text-xs text-champagne">
+                          {service.badge}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="mt-1.5 font-heading text-3xl text-silk">{service.title}</h3>
+                  </div>
 
-              <h3 className="mb-3 font-heading text-2xl leading-tight text-white md:text-[1.7rem]">{service.title}</h3>
-              <p className="mb-5 text-sm leading-relaxed text-white/75">{service.description}</p>
+                  <p className="col-span-4 text-sm leading-relaxed text-silkMuted">
+                    {service.description}
+                  </p>
 
-              {/* Expandable What's Included */}
-              <div className="mb-5">
-                <button
-                  type="button"
-                  onClick={() => toggleCard(service.id)}
-                  aria-expanded={isOpen}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-white/80 transition-colors hover:text-white"
-                >
-                  <span>What&apos;s included</span>
-                  <ChevronDown
-                    className={`h-3.5 w-3.5 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-                  />
-                </button>
+                  <div className="col-span-3 flex items-center justify-end gap-4">
+                    <span className="font-heading text-2xl text-champagne tabular-figures">
+                      {service.priceLabel}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => toggleCard(service.id)}
+                      aria-expanded={open}
+                      aria-label={`Toggle details for ${service.title}`}
+                      className="flex h-10 w-10 items-center justify-center border border-silk/20 text-silk transition-colors hover:border-champagne hover:text-champagne"
+                    >
+                      <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+                    </button>
+                  </div>
+                </div>
+
                 <AnimatePresence initial={false}>
-                  {isOpen && (
+                  {open && (
                     <motion.div
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: 'auto', opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.22 }}
-                      className="overflow-hidden"
+                      transition={{ duration: 0.24, ease: 'easeOut' }}
+                      className="overflow-hidden border-t border-silk/10 bg-velvet/70"
                     >
-                      <ul className="mt-3 space-y-2 border-t border-white/10 pt-3 text-xs leading-relaxed text-white/80">
-                        {service.includes.map((item) => (
-                          <li key={item} className="flex items-start gap-2">
-                            <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
+                      <div className="grid grid-cols-12 items-center gap-6 px-6 py-6">
+                        <ul className="col-span-8 grid grid-cols-2 gap-x-8 gap-y-2.5 text-sm text-silk/90">
+                          {service.includes.map((line) => (
+                            <li key={line} className="flex items-start gap-2.5">
+                              <Check className="mt-0.5 h-4 w-4 shrink-0 text-champagne" />
+                              <span>{line}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="col-span-4 flex justify-end">
+                          <button
+                            type="button"
+                            onClick={() => handleInquireSingle(service.title)}
+                            className="inline-flex min-h-[44px] items-center gap-2 border border-champagne px-5 py-2.5 text-sm font-medium text-champagne transition-colors hover:bg-champagne hover:text-obsidian"
+                          >
+                            Select {service.title}
+                            <ArrowUpRight className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
                     </motion.div>
                   )}
                 </AnimatePresence>
               </div>
-
-              <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/15 pt-4">
-                <span className="text-sm font-semibold text-white">{service.priceLabel}</span>
-                <button
-                  type="button"
-                  onClick={() => handleInquireSingle(service.title)}
-                  className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:border-primary hover:bg-primary"
-                >
-                  Inquire
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </motion.div>
-          );
-        })}
-      </div>
-
-      {/* Interactive Package & Add-On Estimator */}
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-80px' }}
-        transition={{ duration: 0.6 }}
-        className="liquid-glass mx-auto mt-10 max-w-5xl rounded-3xl border border-white/25 p-5 shadow-2xl sm:p-7 md:mt-14 md:p-10"
-      >
-        <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div>
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Interactive Estimator</span>
-            <h3 className="mt-1 font-heading italic text-3xl text-white md:text-4xl">Build Your Event Bundle</h3>
-            <p className="mt-2 max-w-xl text-sm text-white/75">
-              Combine a planning tier with our emcee or decor add-ons to see an instant starting estimate and carry your selection straight into your inquiry.
-            </p>
-          </div>
-          <div className="rounded-2xl border border-white/20 bg-black/30 px-6 py-4 text-left md:text-right">
-            <p className="text-xs uppercase tracking-widest text-white/60">Starting Estimate</p>
-            <p className="font-heading italic text-4xl text-white">
-              {estimatedTotal > 0 ? `$${estimatedTotal.toLocaleString()}+` : 'Custom Quote'}
-            </p>
-            <p className="mt-0.5 text-xs text-white/70">
-              {pickedLabels.length > 0
-                ? `${pickedLabels.length} service${pickedLabels.length > 1 ? 's' : ''} selected`
-                : 'Select at least one service'}
-            </p>
-          </div>
+            );
+          })}
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-2">
-          <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-white/70">
-              1. Choose Planning Level
-            </p>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {BASE_TIERS.map((tier) => {
-                const active = selectedBaseId === tier.id;
-                return (
-                  <button
-                    key={tier.id}
-                    type="button"
-                    onClick={() => setSelectedBaseId(tier.id)}
-                    className={`min-h-[48px] rounded-xl border p-3.5 text-left transition-all ${
-                      active
-                        ? 'border-primary bg-primary/25 text-white shadow-md'
-                        : 'border-white/15 bg-black/20 text-white/80 hover:border-white/35 hover:bg-white/5'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold">{tier.shortTitle}</span>
-                      <span
-                        className={`flex h-4 w-4 items-center justify-center rounded-full border ${
-                          active ? 'border-primary bg-primary' : 'border-white/35'
+        {/* Interactive Celebration Suite Composer */}
+        <div className="border border-champagne/35 bg-velvet p-6 sm:p-8 lg:p-10">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+            <div className="space-y-6 lg:col-span-8">
+              <div>
+                <p className="text-xs font-medium tracking-[0.16em] text-champagne uppercase">
+                  Celebration Suite Composer
+                </p>
+                <h3 className="mt-1 font-heading text-3xl text-silk sm:text-4xl">
+                  Build Your Custom C&amp;N Package
+                </h3>
+              </div>
+
+              <div>
+                <p className="mb-2.5 text-sm font-medium text-silk/90">
+                  1. Choose Core Planning Level
+                </p>
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  {BASE_TIERS.map((tier) => {
+                    const active = selectedBaseId === tier.id;
+                    return (
+                      <button
+                        key={tier.id}
+                        type="button"
+                        onClick={() => setSelectedBaseId(tier.id)}
+                        className={`min-h-[56px] border p-3 text-left transition-colors ${
+                          active
+                            ? 'border-champagne bg-champagne text-obsidian'
+                            : 'border-silk/15 bg-obsidian/60 text-silk hover:border-silk/40'
                         }`}
                       >
-                        {active && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-xs text-white/65">{tier.sub}</p>
-                  </button>
-                );
-              })}
+                        <p className="text-sm font-medium">{tier.shortTitle}</p>
+                        <p
+                          className={`mt-0.5 text-xs tabular-figures ${
+                            active ? 'text-obsidian/80' : 'text-silkMuted'
+                          }`}
+                        >
+                          {tier.sub}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <p className="mb-2.5 text-sm font-medium text-silk/90">
+                  2. Bundle Add-On Specialties
+                </p>
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {ADDONS.map((addon) => {
+                    const checked = selectedAddons.includes(addon.id);
+                    return (
+                      <button
+                        key={addon.id}
+                        type="button"
+                        onClick={() => toggleAddon(addon.id)}
+                        className={`flex min-h-[54px] items-center justify-between border px-4 py-3 text-left transition-colors ${
+                          checked
+                            ? 'border-champagne bg-obsidian text-silk'
+                            : 'border-silk/15 bg-obsidian/40 text-silkMuted hover:border-silk/35 hover:text-silk'
+                        }`}
+                      >
+                        <div>
+                          <p className="text-sm font-medium text-silk">{addon.title}</p>
+                          <p className="text-xs text-silkMuted">{addon.sub}</p>
+                        </div>
+                        <span
+                          className={`flex h-6 w-6 items-center justify-center border ${
+                            checked ? 'border-champagne bg-champagne text-obsidian' : 'border-silk/30'
+                          }`}
+                        >
+                          {checked && <Check className="h-3.5 w-3.5" />}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between border border-silk/15 bg-obsidian p-6 lg:col-span-4 lg:p-7">
+              <div>
+                <p className="text-xs font-medium tracking-[0.14em] text-champagne uppercase">
+                  Estimated Starting Investment
+                </p>
+                <p className="mt-3 font-heading text-5xl text-silk tabular-figures">
+                  ${estimatedTotal.toLocaleString()}
+                  <span className="ml-1.5 text-lg text-champagne">CAD</span>
+                </p>
+                <p className="mt-2 text-xs leading-relaxed text-silkMuted">
+                  {pickedLabels.length > 0
+                    ? `Selected: ${pickedLabels.join(' + ')}. Final custom pricing tailored on your free discovery call.`
+                    : 'Select a planning tier or add-on to preview your custom suite.'}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                disabled={pickedLabels.length === 0}
+                onClick={handleInquireBundle}
+                className="mt-6 flex min-h-[48px] w-full items-center justify-center gap-2 bg-champagne px-5 py-3 text-sm font-medium text-obsidian transition-colors hover:bg-ivory disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                Attach Suite to Quote
+                <ArrowUpRight className="h-4 w-4" />
+              </button>
             </div>
           </div>
-
-          <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-white/70">
-              2. Add Optional Services
-            </p>
-            <div className="space-y-2.5">
-              {ADDONS.map((addon) => {
-                const active = selectedAddons.includes(addon.id);
-                return (
-                  <button
-                    key={addon.id}
-                    type="button"
-                    onClick={() => toggleAddon(addon.id)}
-                    className={`flex min-h-[48px] w-full items-center justify-between rounded-xl border p-3.5 text-left transition-all ${
-                      active
-                        ? 'border-primary bg-primary/25 text-white shadow-md'
-                        : 'border-white/15 bg-black/20 text-white/80 hover:border-white/35 hover:bg-white/5'
-                    }`}
-                  >
-                    <div>
-                      <p className="text-sm font-semibold">{addon.title}</p>
-                      <p className="text-xs text-white/65">{addon.sub}</p>
-                    </div>
-                    <span
-                      className={`flex h-5 w-5 items-center justify-center rounded border ${
-                        active ? 'border-primary bg-primary text-white' : 'border-white/35 text-transparent'
-                      }`}
-                    >
-                      <Check className="h-3.5 w-3.5" />
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            <p className="mt-3 text-xs text-white/55">
-              * Final pricing is tailored to guest count, venue logistics, and timeline needs during your complimentary consultation.
-            </p>
-          </div>
         </div>
-
-        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-white/15 pt-6 sm:flex-row">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-white/75">
-            {pickedLabels.length > 0 ? (
-              pickedLabels.map((lbl) => (
-                <span
-                  key={lbl}
-                  className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs text-white/90"
-                >
-                  {lbl}
-                </span>
-              ))
-            ) : (
-              <span className="text-white/55">Pick a package or add-on above to estimate your starting investment.</span>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={handleInquireBundle}
-            className="inline-flex min-h-[48px] w-full shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-semibold text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-primary/90 sm:w-auto"
-          >
-            Inquire With This Bundle
-            <ArrowDownRight className="h-4 w-4" />
-          </button>
-        </div>
-      </motion.div>
+      </div>
     </section>
   );
 }
