@@ -7,6 +7,7 @@ export default {
   theme: {
     extend: {
       colors: {
+        paper: "#FAF7F2",
         alabaster: "#F6F2EC",
         ivory: "#F6F2EC",
         linen: "#ECE6DC",

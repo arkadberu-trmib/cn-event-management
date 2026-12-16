@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { About } from './components/About';
@@ -6,7 +6,7 @@ import { Portfolio } from './components/Portfolio';
 import { Services } from './components/Services';
 import { Testimonials } from './components/Testimonials';
 import { FAQ } from './components/FAQ';
-import { Contact } from './components/Contact';
+import { Contact, StationeryInquiryModal } from './components/Contact';
 
 function App() {
   const contactEmail = 'eventmanagement.cn@gmail.com';
@@ -16,10 +16,36 @@ function App() {
 
   const [selectedServices, setSelectedServices] = useState(['Day-of Coordination']);
   const [bundleNotice, setBundleNotice] = useState('');
+  const [inquiryOpen, setInquiryOpen] = useState(() =>
+    typeof window !== 'undefined' && window.location.pathname === '/inquire'
+  );
+
+  const openInquiry = useCallback(() => {
+    setInquiryOpen(true);
+    if (typeof window !== 'undefined' && window.location.pathname !== '/inquire') {
+      window.history.pushState({ inquiry: true }, '', '/inquire');
+    }
+  }, []);
+
+  const closeInquiry = useCallback(() => {
+    setInquiryOpen(false);
+    if (typeof window !== 'undefined' && window.location.pathname === '/inquire') {
+      window.history.pushState({}, '', '/');
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onPopState = () => {
+      setInquiryOpen(window.location.pathname === '/inquire');
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   const handleSelectSingleService = (title) => {
     setSelectedServices((prev) => (prev.includes(title) ? prev : [...prev, title]));
-    setBundleNotice(`Added "${title}" to your quote inquiry below.`);
+    setBundleNotice(`Added "${title}" to your inquiry.`);
   };
 
   const handleApplyBundle = (services, notice) => {
@@ -40,15 +66,16 @@ function App() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-alabaster font-body text-ink">
-      <Navbar />
+      <Navbar onOpenInquiry={openInquiry} />
 
       <main>
-        <Hero />
+        <Hero onOpenInquiry={openInquiry} />
         <About />
         <Portfolio />
         <Services
           onSelectService={handleSelectSingleService}
           onApplyBundle={handleApplyBundle}
+          onOpenInquiry={openInquiry}
         />
         <Testimonials />
         <FAQ />
@@ -59,6 +86,15 @@ function App() {
           onClearBundle={handleClearBundle}
         />
       </main>
+
+      <StationeryInquiryModal
+        isOpen={inquiryOpen}
+        onClose={closeInquiry}
+        selectedServices={selectedServices}
+        onToggleService={handleToggleService}
+        bundleNotice={bundleNotice}
+        onClearBundle={handleClearBundle}
+      />
 
       <footer className="atelier-twilight border-t border-silk/12 py-14">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">

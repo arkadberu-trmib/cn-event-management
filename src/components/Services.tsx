@@ -99,9 +99,10 @@ const ADDONS = [
 interface ServicesProps {
   onSelectService: (serviceTitle: string) => void;
   onApplyBundle: (services: string[], notice: string) => void;
+  onOpenInquiry: () => void;
 }
 
-export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
+export function Services({ onSelectService, onApplyBundle, onOpenInquiry }: ServicesProps) {
   const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({ 'day-of': true });
   const [activeMobileId, setActiveMobileId] = useState<string>(SERVICE_LIST[0].id);
   const [selectedBaseId, setSelectedBaseId] = useState<string>('day-of');
@@ -217,12 +218,12 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
         `Suite attached: ${pickedLabels.join(' + ')} (Est. starting at $${estimatedTotal.toLocaleString()}+ CAD)`
       );
     }
-    document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth' });
+    onOpenInquiry();
   };
 
   const handleInquireSingle = (title: string) => {
     onSelectService(title);
-    document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth' });
+    onOpenInquiry();
   };
 
   return (

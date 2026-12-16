@@ -10,7 +10,11 @@ const navItems = [
   { label: 'FAQ', id: 'faq' },
 ];
 
-export function Navbar() {
+interface NavbarProps {
+  onOpenInquiry: () => void;
+}
+
+export function Navbar({ onOpenInquiry }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
@@ -96,13 +100,14 @@ export function Navbar() {
           </ul>
 
           <div className="flex items-center gap-3">
-            <a
-              href="#quote"
+            <button
+              type="button"
+              onClick={onOpenInquiry}
               className="hidden min-h-[40px] items-center gap-1.5 rounded-full border border-ink/20 bg-transparent px-5 py-1.5 text-sm font-medium text-ink transition-colors hover:border-espresso hover:bg-espresso hover:text-silk sm:inline-flex"
             >
               Inquire
               <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
+            </button>
 
             <button
               type="button"
@@ -155,14 +160,17 @@ export function Navbar() {
                   </a>
                 ))}
               </div>
-              <a
-                href="#quote"
-                onClick={() => setIsOpen(false)}
+              <button
+                type="button"
+                onClick={() => {
+                  setIsOpen(false);
+                  onOpenInquiry();
+                }}
                 className="mt-5 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-espresso px-6 py-3 text-sm font-medium text-silk transition-colors hover:bg-espressoSoft"
               >
                 Reserve Your Date
                 <ArrowUpRight className="h-4 w-4" />
-              </a>
+              </button>
             </motion.div>
           </>
         )}
