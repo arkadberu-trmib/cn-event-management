@@ -1,14 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <circle cx="32" cy="32" r="32" fill="#0a0a0a"/>
+  <circle cx="32" cy="32" r="32" fill="#1D1815"/>
+  <circle cx="32" cy="32" r="28.5" fill="none" stroke="#C9A773" stroke-width="1.35" stroke-opacity="0.72"/>
   <text
     x="32"
-    y="38"
+    y="39"
     text-anchor="middle"
-    font-family="Georgia, serif"
+    font-family="Georgia, 'Times New Roman', serif"
     font-style="italic"
-    font-size="20"
-    font-weight="bold"
-    fill="white"
-    letter-spacing="-0.5"
+    font-size="22"
+    font-weight="400"
+    fill="#F6F2EC"
+    letter-spacing="-0.6"
   >C&amp;N</text>
 </svg>
