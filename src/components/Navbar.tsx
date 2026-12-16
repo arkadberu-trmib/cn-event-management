@@ -168,7 +168,7 @@ export function Navbar({ onOpenInquiry }: NavbarProps) {
                 }}
                 className="mt-5 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-espresso px-6 py-3 text-sm font-medium text-silk transition-colors hover:bg-espressoSoft"
               >
-                Reserve Your Date
+                Check Your Date
                 <ArrowUpRight className="h-4 w-4" />
               </button>
             </motion.div>

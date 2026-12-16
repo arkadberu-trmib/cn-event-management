@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, Compass, Mic, X } from 'lucide-react';
 import { MaskedHeadline } from './MaskedHeadline';
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
 
 type FounderKey = 'nina' | 'char';
 
@@ -68,6 +69,9 @@ interface AboutProps {
 
 export function About({ onOpenInquiry }: AboutProps) {
   const [activeBio, setActiveBio] = useState<FounderKey | null>(null);
+  const bioDialogRef = useRef<HTMLDivElement>(null);
+
+  useModalFocusTrap(Boolean(activeBio), bioDialogRef);
 
   useEffect(() => {
     if (!activeBio) return;
@@ -116,7 +120,7 @@ export function About({ onOpenInquiry }: AboutProps) {
             />
 
             <p className="mt-5 max-w-xl text-base leading-relaxed text-mutedInk">
-              Most weddings stumble when planner and emcee work off separate playbooks. As Vancouver sisters, Nina guides logistics and decor while Host Char holds the room with broadcast poise.
+              When your planner and emcee are sisters, every cue flows from one shared playbook. Based in Vancouver, Nina guides logistics and decor while Host Char holds the room with broadcast poise.
             </p>
 
             <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2">
@@ -203,13 +207,15 @@ export function About({ onOpenInquiry }: AboutProps) {
                 />
                 <div className="pointer-events-none fixed inset-x-4 top-6 z-[95] md:inset-0 md:grid md:place-items-center md:p-8">
                   <motion.div
+                    ref={bioDialogRef}
+                    tabIndex={-1}
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="bio-modal-name"
                     initial={{ opacity: 0, y: 18 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 18 }}
-                    className="pointer-events-auto max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-ink/10 bg-alabaster p-6 text-ink shadow-2xl sm:p-9"
+                    className="pointer-events-auto max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-ink/10 bg-alabaster p-6 text-ink shadow-2xl focus:outline-none sm:p-9"
                   >
                     <div className="mb-6 flex items-start justify-between gap-4 border-b border-ink/10 pb-5">
                       <div>

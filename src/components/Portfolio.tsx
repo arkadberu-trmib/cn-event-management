@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { MaskedHeadline } from './MaskedHeadline';
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
 
 type PortfolioCategory = 'all' | 'weddings' | 'behind-the-scenes' | 'celebrations';
 
@@ -312,23 +313,81 @@ const PORTFOLIO_ITEMS: PortfolioItem[] = [
 const FILTERS: { id: PortfolioCategory; label: string }[] = [
   { id: 'all', label: `All (${PORTFOLIO_ITEMS.length})` },
   { id: 'weddings', label: 'Weddings' },
-  { id: 'behind-the-scenes', label: 'Decor & Setup' },
+  { id: 'behind-the-scenes', label: 'Decor & Behind the Scenes' },
   { id: 'celebrations', label: 'Hosting' },
 ];
+
+function LazyPortfolioVideo({ src, poster, title }: { src: string; poster: string; title: string }) {
+  const prefersReducedMotion = useReducedMotion();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
+
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+    const el = videoRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setShouldLoad(true);
+            el.play().catch(() => {});
+          } else {
+            el.pause();
+          }
+        });
+      },
+      { rootMargin: '150px 0px' }
+    );
+
+    io.observe(el);
+    return () => io.disconnect();
+  }, [prefersReducedMotion]);
+
+  if (prefersReducedMotion) {
+    return (
+      <img
+        src={poster}
+        alt={`${title} highlight film preview`}
+        loading="lazy"
+        decoding="async"
+        className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+      />
+    );
+  }
+
+  return (
+    <video
+      ref={videoRef}
+      src={shouldLoad ? src : undefined}
+      poster={poster}
+      preload="none"
+      muted
+      loop
+      playsInline
+      aria-label={`${title} highlight film preview`}
+      className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+    />
+  );
+}
 
 export function Portfolio() {
   const [activeFilter, setActiveFilter] = useState<PortfolioCategory>('all');
   const [showAll, setShowAll] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [albumIndex, setAlbumIndex] = useState(0);
+  const lightboxRef = useRef<HTMLDivElement>(null);
 
   const filteredItems =
     activeFilter === 'all' ? PORTFOLIO_ITEMS : PORTFOLIO_ITEMS.filter((item) => item.category === activeFilter);
-  const visibleItems = showAll || activeFilter !== 'all' ? filteredItems : filteredItems.slice(0, 6);
+  const visibleItems = showAll || activeFilter !== 'all' ? filteredItems : filteredItems.slice(0, 5);
   const hiddenCount = filteredItems.length - visibleItems.length;
 
   const activeItem = lightboxIndex !== null ? filteredItems[lightboxIndex] : null;
   const activeAlbumPhoto = activeItem?.album ? activeItem.album[albumIndex] : null;
+
+  useModalFocusTrap(Boolean(activeItem), lightboxRef);
 
   useEffect(() => {
     if (lightboxIndex === null) return;
@@ -411,22 +470,32 @@ export function Portfolio() {
           </div>
         </div>
 
-        {/* Unified Asymmetric Editorial Lookbook Grid */}
-        <div className="grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-12">
+        {/* Unified Editorial Lookbook Grid (5-card flush spreads for All, uniform 3-col for filtered tabs) */}
+        <div
+          className={
+            activeFilter === 'all'
+              ? 'grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-12'
+              : 'grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3'
+          }
+        >
           {visibleItems.map((item, idx) => {
             const colSpan =
-              idx % 5 === 0
-                ? 'lg:col-span-7'
-                : idx % 5 === 1
-                  ? 'lg:col-span-5'
-                  : 'lg:col-span-4';
+              activeFilter !== 'all'
+                ? ''
+                : idx % 5 === 0
+                  ? 'lg:col-span-7'
+                  : idx % 5 === 1
+                    ? 'lg:col-span-5'
+                    : 'lg:col-span-4';
 
             const aspectClass =
-              idx % 5 === 0
-                ? 'aspect-[16/11]'
-                : idx % 5 === 1
-                  ? 'aspect-[4/3]'
-                  : 'aspect-[4/5]';
+              activeFilter !== 'all'
+                ? 'aspect-[4/5]'
+                : idx % 5 === 0
+                  ? 'aspect-[16/11]'
+                  : idx % 5 === 1
+                    ? 'aspect-[4/3]'
+                    : 'aspect-[4/5]';
 
             return (
               <article key={item.id} className={`group ${colSpan}`}>
@@ -437,14 +506,10 @@ export function Portfolio() {
                 >
                   <div className={`relative w-full overflow-hidden rounded-sm bg-linen ${aspectClass}`}>
                     {item.type === 'video' && item.videoSrc ? (
-                      <video
+                      <LazyPortfolioVideo
                         src={item.videoSrc}
                         poster={item.fallback}
-                        muted
-                        loop
-                        autoPlay
-                        playsInline
-                        className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+                        title={item.title}
                       />
                     ) : (
                       <picture className="block h-full w-full">
@@ -492,7 +557,7 @@ export function Portfolio() {
               onClick={() => setShowAll(true)}
               className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-espresso px-7 py-3 text-sm font-medium text-silk transition-colors hover:bg-espressoSoft sm:w-auto"
             >
-              View All {filteredItems.length} Celebrations
+              View All {filteredItems.length} Moments
               <ArrowUpRight className="h-4 w-4" />
             </button>
           ) : activeFilter === 'all' && showAll ? (
@@ -537,13 +602,15 @@ export function Portfolio() {
                 />
                 <div className="pointer-events-none fixed inset-3 z-[95] grid place-items-center sm:inset-6 md:inset-10">
                   <motion.div
+                    ref={lightboxRef}
+                    tabIndex={-1}
                     role="dialog"
                     aria-modal="true"
                     aria-label={activeItem.title}
                     initial={{ opacity: 0, scale: 0.97 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.97 }}
-                    className="pointer-events-auto relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-lg border border-champagne/25 bg-obsidian text-silk shadow-2xl"
+                    className="pointer-events-auto relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-lg border border-champagne/25 bg-obsidian text-silk shadow-2xl focus:outline-none"
                   >
                     <div className="flex items-center justify-between border-b border-silk/15 px-5 py-4">
                       <div>

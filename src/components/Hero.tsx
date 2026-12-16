@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 
-const TOTAL_FRAMES = 48;
+const TOTAL_FRAMES = 36;
 const frameUrl = (index: number) =>
   `/images/hero-frames/frame-${String(index + 1).padStart(3, '0')}.webp`;
 
@@ -53,6 +53,7 @@ function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
   const runwayRef = useRef<HTMLDivElement>(null);
   const apertureRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const posterImgRef = useRef<HTMLImageElement>(null);
   const coverScrimRef = useRef<HTMLDivElement>(null);
   const coverCopyRef = useRef<HTMLDivElement>(null);
   const scrollHintRef = useRef<HTMLParagraphElement>(null);
@@ -62,6 +63,7 @@ function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
   const framesRef = useRef<(HTMLImageElement | null)[]>(
     Array.from({ length: TOTAL_FRAMES }, () => null)
   );
+  const preloadStartedRef = useRef(false);
   const targetProgressRef = useRef(0);
   const displayProgressRef = useRef(0);
   const lastDrawnFrameRef = useRef(-1);
@@ -112,7 +114,7 @@ function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
         apertureRef.current.style.borderRadius = `${radius.toFixed(1)}px`;
       }
 
-      // 2. Scrub Google Flow 3D Camera Flight (Frames 0 -> 70 across p = 0.0 -> 0.80)
+      // 2. Scrub Google Flow 3D Camera Flight (Frames 0 -> 35 across p = 0.0 -> 0.80)
       const videoProgress = smoothstep(0.0, 0.80, p);
       const frameIdx = Math.min(
         TOTAL_FRAMES - 1,
@@ -158,53 +160,81 @@ function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
     [paintFrame, prefersReducedMotion]
   );
 
-  // Strided concurrent preloader: Frame 1 & End first, then every 4th frame, then fill gaps
+  // Lazy-on-interaction strided preloader: initial open downloads ONLY Frame 1 (~447 KB).
+  // Remaining 35 frames stream progressively the instant the visitor scrolls, moves pointer, or touches.
   useEffect(() => {
     let cancelled = false;
-    const queued = new Set<number>();
-    const order: number[] = [];
 
-    const push = (idx: number) => {
-      if (idx >= 0 && idx < TOTAL_FRAMES && !queued.has(idx)) {
-        queued.add(idx);
-        order.push(idx);
-      }
-    };
+    const startPreload = () => {
+      if (preloadStartedRef.current || cancelled) return;
+      preloadStartedRef.current = true;
 
-    push(0);
-    push(TOTAL_FRAMES - 1);
-    for (let i = 0; i < TOTAL_FRAMES; i += 4) push(i);
-    for (let i = 2; i < TOTAL_FRAMES; i += 4) push(i);
-    for (let i = 1; i < TOTAL_FRAMES; i += 2) push(i);
+      const queued = new Set<number>([0]);
+      const order: number[] = [];
 
-    let cursor = 0;
-    const workers = 6;
-
-    const loadNext = () => {
-      if (cancelled || cursor >= order.length) return;
-      const idx = order[cursor++];
-      const img = new Image();
-      img.decoding = 'async';
-      img.onload = () => {
-        if (cancelled) return;
-        framesRef.current[idx] = img;
-        const activeVideoP = smoothstep(0.0, 0.80, displayProgressRef.current);
-        const activeIdx = Math.round(activeVideoP * (TOTAL_FRAMES - 1));
-        if (idx === 0 || Math.abs(idx - activeIdx) <= 4) {
-          paintFrame(activeIdx, true);
+      const push = (idx: number) => {
+        if (idx >= 0 && idx < TOTAL_FRAMES && !queued.has(idx)) {
+          queued.add(idx);
+          order.push(idx);
         }
-        loadNext();
       };
-      img.onerror = () => {
-        if (!cancelled) loadNext();
+
+      push(TOTAL_FRAMES - 1);
+      for (let i = 4; i < TOTAL_FRAMES; i += 4) push(i);
+      for (let i = 2; i < TOTAL_FRAMES; i += 4) push(i);
+      for (let i = 1; i < TOTAL_FRAMES; i += 2) push(i);
+
+      let cursor = 0;
+      const workers = 6;
+
+      const loadNext = () => {
+        if (cancelled || cursor >= order.length) return;
+        const idx = order[cursor++];
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => {
+          if (cancelled) return;
+          framesRef.current[idx] = img;
+          const activeVideoP = smoothstep(0.0, 0.80, displayProgressRef.current);
+          const activeIdx = Math.round(activeVideoP * (TOTAL_FRAMES - 1));
+          if (Math.abs(idx - activeIdx) <= 4) {
+            paintFrame(activeIdx, true);
+          }
+          loadNext();
+        };
+        img.onerror = () => {
+          if (!cancelled) loadNext();
+        };
+        img.src = frameUrl(idx);
       };
-      img.src = frameUrl(idx);
+
+      for (let w = 0; w < workers; w++) loadNext();
     };
 
-    for (let w = 0; w < workers; w++) loadNext();
+    // Seed Frame 0 immediately from the poster <img> if already decoded
+    if (posterImgRef.current?.complete && posterImgRef.current.naturalWidth > 0) {
+      framesRef.current[0] = posterImgRef.current;
+      paintFrame(0, true);
+    }
+
+    if (window.scrollY > 4) {
+      startPreload();
+    }
+
+    const onTrigger = () => startPreload();
+    window.addEventListener('scroll', onTrigger, { passive: true, once: true });
+    window.addEventListener('wheel', onTrigger, { passive: true, once: true });
+    window.addEventListener('touchstart', onTrigger, { passive: true, once: true });
+    window.addEventListener('pointermove', onTrigger, { passive: true, once: true });
+    window.addEventListener('keydown', onTrigger, { passive: true, once: true });
 
     return () => {
       cancelled = true;
+      window.removeEventListener('scroll', onTrigger);
+      window.removeEventListener('wheel', onTrigger);
+      window.removeEventListener('touchstart', onTrigger);
+      window.removeEventListener('pointermove', onTrigger);
+      window.removeEventListener('keydown', onTrigger);
     };
   }, [paintFrame]);
 
@@ -291,10 +321,15 @@ function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
           <div className="pointer-events-none absolute top-1/2 left-1/2 h-[100svh] w-[100vw] -translate-x-1/2 -translate-y-1/2">
             {/* Instant LCP First-Frame Poster Behind Canvas */}
             <img
+              ref={posterImgRef}
               src="/images/hero-frames/frame-001.webp"
               alt="Rustic floral ceremony arbor opening onto a sunlit wooden wedding banquet table in a Pacific Northwest orchard"
               width={1920}
               height={1080}
+              onLoad={(e) => {
+                framesRef.current[0] = e.currentTarget;
+                paintFrame(0, true);
+              }}
               className="absolute inset-0 h-full w-full object-cover object-center"
             />
             {/* 60FPS Scroll-Scrubbed Google Flow Cinema Canvas */}
@@ -333,7 +368,7 @@ function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
                 onClick={onOpenInquiry}
                 className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-alabaster px-8 py-3 text-sm font-medium text-espresso shadow-lg transition-colors hover:bg-champagne hover:text-obsidian"
               >
-                Reserve Your Date
+                Check Your Date
                 <ArrowUpRight className="h-4 w-4" />
               </button>
 
@@ -434,7 +469,7 @@ function HeroMobile({ onOpenInquiry }: HeroProps) {
           onClick={onOpenInquiry}
           className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-espresso px-6 py-3 text-sm font-medium text-silk transition-colors hover:bg-espressoSoft"
         >
-          Reserve Your Date
+          Check Your Date
           <ArrowUpRight className="h-4 w-4" />
         </button>
       </div>

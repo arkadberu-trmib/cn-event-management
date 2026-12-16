@@ -11,13 +11,14 @@ import {
   X,
 } from 'lucide-react';
 import emailjs from '@emailjs/browser';
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
 
 const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
 const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
 const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 const TO_EMAIL = 'eventmanagement.cn@gmail.com';
 const SUBMIT_COOLDOWN_MS = 30000;
-const MIN_HUMAN_SUBMIT_MS = 1500;
+const MIN_HUMAN_SUBMIT_MS = 500;
 const sanitizeHeaderLine = (value: string, maxLen: number) =>
   value.replace(/[\r\n]+/g, ' ').trim().slice(0, maxLen);
 
@@ -71,7 +72,7 @@ export function Contact({ onOpenInquiry }: ContactFinaleProps) {
                 onClick={onOpenInquiry}
                 className="inline-flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-full bg-espresso px-9 py-3 text-sm font-medium text-alabaster transition-colors hover:bg-brass hover:text-obsidian sm:w-auto"
               >
-                <span>Reserve Your Consultation</span>
+                <span>Check Your Date</span>
                 <ArrowUpRight className="h-4 w-4" />
               </button>
 
@@ -115,8 +116,11 @@ export function StationeryInquiryModal({
   const [formState, setFormState] = useState<FormState>('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [honeypot, setHoneypot] = useState('');
+  const dialogRef = useRef<HTMLDivElement>(null);
   const mountedAtRef = useRef<number>(Date.now());
   const lastSubmittedAtRef = useRef<number>(0);
+
+  useModalFocusTrap(isOpen, dialogRef);
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -240,14 +244,16 @@ export function StationeryInquiryModal({
     <AnimatePresence>
       {isOpen && (
         <motion.div
+          ref={dialogRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
-          aria-label="Reserve your consultation with C&N Event Management"
+          aria-label="Check your event date with C&N Event Management"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.26, ease: 'easeOut' }}
-          className="fixed inset-0 z-[95] grid bg-alabaster text-espresso max-lg:overflow-y-auto lg:h-[100svh] lg:grid-cols-12 lg:overflow-hidden"
+          className="fixed inset-0 z-[95] grid bg-alabaster text-espresso focus:outline-none max-lg:overflow-y-auto lg:h-[100svh] lg:grid-cols-12 lg:overflow-hidden"
         >
           {/* Left Folio Panel: Deep Espresso Chiaroscuro Candlelight Still Life (Desktop) */}
           <aside className="relative hidden overflow-hidden bg-obsidian text-silk lg:col-span-5 lg:flex lg:h-full lg:flex-col lg:justify-between lg:p-10 xl:p-12">
@@ -325,7 +331,7 @@ export function StationeryInquiryModal({
             <div className="mx-auto my-auto w-full max-w-[580px] py-6 lg:py-0">
               <div className="mb-6 xl:mb-7">
                 <h2 className="font-heading text-3xl font-normal leading-[1.06] text-espresso sm:text-4xl xl:text-[2.85rem]">
-                  Reserve Your <span className="italic text-brass">Consultation.</span>
+                  Check Your <span className="italic text-brass">Date.</span>
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-mutedInk">
                   Tell Nina &amp; Char your target date and celebration vision for a complimentary chat.
@@ -362,15 +368,15 @@ export function StationeryInquiryModal({
                 </motion.div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5 xl:space-y-6">
-                  {/* Honeypot */}
+                  {/* Non-autofill decoy honeypot */}
                   <div className="sr-only" aria-hidden="true">
-                    <label htmlFor="inquire-website">Website</label>
+                    <label htmlFor="inquire-fax-ext">Fax Extension</label>
                     <input
-                      id="inquire-website"
-                      name="website"
+                      id="inquire-fax-ext"
+                      name="cn_fax_ext"
                       type="text"
                       tabIndex={-1}
-                      autoComplete="off"
+                      autoComplete="new-password"
                       value={honeypot}
                       onChange={(e) => setHoneypot(e.target.value)}
                     />

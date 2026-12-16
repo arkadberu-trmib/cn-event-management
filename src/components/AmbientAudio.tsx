@@ -8,6 +8,7 @@ export function AmbientAudio() {
   const fadeRafRef = useRef<number>(0);
   const enabledRef = useRef<boolean>(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [openModalCount, setOpenModalCount] = useState(0);
 
   const rampVolume = useCallback(
     (to: number, durationMs: number, onComplete?: () => void) => {
@@ -67,6 +68,16 @@ export function AmbientAudio() {
     }
   }, [rampVolume]);
 
+  // Listen for any open modal/dialog so the floating button tucks out of the way cleanly
+  useEffect(() => {
+    const onModalState = (e: Event) => {
+      const delta = (e as CustomEvent<{ delta?: number }>).detail?.delta ?? 0;
+      setOpenModalCount((prev) => Math.max(0, prev + delta));
+    };
+    window.addEventListener('cn-modal-state', onModalState);
+    return () => window.removeEventListener('cn-modal-state', onModalState);
+  }, []);
+
   // Auto-duck ambient piano whenever any unmuted video (e.g., highlight film) plays,
   // and pause cleanly if the user switches away to another browser tab.
   useEffect(() => {
@@ -116,6 +127,8 @@ export function AmbientAudio() {
     };
   }, [rampVolume]);
 
+  const isHidden = openModalCount > 0;
+
   return (
     <>
       <audio
@@ -129,37 +142,35 @@ export function AmbientAudio() {
       <button
         type="button"
         onClick={toggleSound}
+        tabIndex={isHidden ? -1 : 0}
+        aria-hidden={isHidden}
         aria-pressed={isPlaying}
         aria-label={isPlaying ? 'Mute ambient music' : 'Play ambient music'}
         title={isPlaying ? 'Mute ambient music' : 'Play ambient music'}
-        className="fixed right-4 bottom-4 z-[90] inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-espresso/15 bg-alabaster/95 px-4 py-2 text-espresso shadow-[0_8px_28px_rgba(19,16,14,0.16)] backdrop-blur-md transition-colors hover:border-brass hover:bg-alabaster sm:right-6 sm:bottom-6 lg:z-[110]"
+        className={`fixed right-4 bottom-4 z-[80] flex h-11 w-11 items-center justify-center rounded-full border border-espresso/15 bg-alabaster/95 text-espresso shadow-[0_8px_24px_rgba(19,16,14,0.16)] backdrop-blur-md transition-all duration-200 hover:border-brass hover:bg-alabaster sm:right-6 sm:bottom-6 ${
+          isHidden ? 'pointer-events-none scale-90 opacity-0' : 'opacity-100'
+        }`}
       >
         <span className="flex h-3.5 items-end gap-[2.5px]" aria-hidden="true">
           <span
             className={`w-[1.5px] rounded-full transition-colors ${
-              isPlaying
-                ? 'atelier-eq-bar h-3.5 bg-brass'
-                : 'h-1.5 bg-espresso/45'
+              isPlaying ? 'atelier-eq-bar h-3.5 bg-brass' : 'h-1.5 bg-espresso/55'
             }`}
           />
           <span
             className={`w-[1.5px] rounded-full transition-colors ${
               isPlaying
                 ? 'atelier-eq-bar atelier-eq-bar-delay-1 h-3.5 bg-brass'
-                : 'h-2.5 bg-espresso/45'
+                : 'h-3 bg-espresso/55'
             }`}
           />
           <span
             className={`w-[1.5px] rounded-full transition-colors ${
               isPlaying
                 ? 'atelier-eq-bar atelier-eq-bar-delay-2 h-3.5 bg-brass'
-                : 'h-1.5 bg-espresso/45'
+                : 'h-2 bg-espresso/55'
             }`}
           />
-        </span>
-
-        <span className="text-[11px] font-medium tracking-[0.16em] uppercase">
-          {isPlaying ? 'Sound On' : 'Sound'}
         </span>
       </button>
     </>

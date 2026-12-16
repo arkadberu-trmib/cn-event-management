@@ -14,13 +14,14 @@ import {
 } from 'lucide-react';
 import emailjs from '@emailjs/browser';
 import { MaskedHeadline } from './MaskedHeadline';
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
 
 const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
 const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
 const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 const TO_EMAIL = 'eventmanagement.cn@gmail.com';
 const SUBMIT_COOLDOWN_MS = 30000;
-const MIN_HUMAN_SUBMIT_MS = 1200;
+const MIN_HUMAN_SUBMIT_MS = 500;
 const sanitizeHeaderLine = (value: string, maxLen: number) =>
   value.replace(/[\r\n]+/g, ' ').trim().slice(0, maxLen);
 
@@ -78,7 +79,7 @@ const testimonials: Testimonial[] = [
       'From keeping things organized to bringing warmth, energy and laughter to our day, you both made the day feel joyful and truly unforgettable.',
     fullNote:
       "Thank you for being such an incredible part of our day!\n\nFrom keeping things organized to bringing warmth, energy and laughter to our day, you both made the day feel joyful & truly unforgettable. Thank you for being there during my momentary freak outs! Thank you for caring about our day like its your own. Your support, kindness and dedication meant more to us than words can express. We love you!!",
-    author: 'Arianne & Kevin',
+    author: 'Arrianne & Kevin',
     event: 'Wedding',
   },
   {
@@ -115,9 +116,14 @@ export function Testimonials() {
   const [formState, setFormState] = useState<FormState>('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [honeypot, setHoneypot] = useState('');
+  const fullNoteRef = useRef<HTMLDivElement>(null);
+  const shareModalRef = useRef<HTMLDivElement>(null);
   const modalOpenedAtRef = useRef<number>(0);
   const lastSubmittedAtRef = useRef<number>(0);
   const touchStartX = useRef(0);
+
+  useModalFocusTrap(Boolean(selectedTestimonial), fullNoteRef);
+  useModalFocusTrap(isOpen, shareModalRef);
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -276,7 +282,7 @@ export function Testimonials() {
 
           <div className="flex items-center justify-between gap-4 sm:justify-end">
             <span className="text-sm font-medium text-mutedInk tabular-figures">
-              {startNum}-{endNum} of {testimonials.length}
+              {startNum === endNum ? startNum : `${startNum}-${endNum}`} of {testimonials.length}
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -385,13 +391,15 @@ export function Testimonials() {
                 />
                 <div className="pointer-events-none fixed inset-x-4 top-8 z-[95] md:inset-0 md:grid md:place-items-center md:p-8">
                   <motion.div
+                    ref={fullNoteRef}
+                    tabIndex={-1}
                     role="dialog"
                     aria-modal="true"
                     aria-label={selectedTestimonial.author}
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 16 }}
-                    className="pointer-events-auto max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-ink/15 bg-alabaster p-7 text-ink shadow-2xl"
+                    className="pointer-events-auto max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-ink/15 bg-alabaster p-7 text-ink shadow-2xl focus:outline-none"
                   >
                     <div className="mb-5 flex items-start justify-between border-b border-ink/10 pb-4">
                       <div>
@@ -437,13 +445,15 @@ export function Testimonials() {
                 />
                 <div className="pointer-events-none fixed inset-x-4 top-6 z-[95] md:inset-0 md:grid md:place-items-center md:p-8">
                   <motion.div
+                    ref={shareModalRef}
+                    tabIndex={-1}
                     role="dialog"
                     aria-modal="true"
                     aria-label="Share your experience with C&N Event Management"
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 16 }}
-                    className="pointer-events-auto max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-ink/15 bg-alabaster p-6 text-ink shadow-2xl sm:p-8"
+                    className="pointer-events-auto max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-ink/15 bg-alabaster p-6 text-ink shadow-2xl focus:outline-none sm:p-8"
                   >
                     <div className="mb-5 flex items-start justify-between border-b border-ink/10 pb-4">
                       <div>
@@ -476,13 +486,13 @@ export function Testimonials() {
                     ) : (
                       <form onSubmit={handleSubmit} className="space-y-5">
                         <div className="sr-only" aria-hidden="true">
-                          <label htmlFor="note-website">Website</label>
+                          <label htmlFor="note-fax-ext">Fax Extension</label>
                           <input
-                            id="note-website"
-                            name="website"
+                            id="note-fax-ext"
+                            name="cn_fax_ext"
                             type="text"
                             tabIndex={-1}
-                            autoComplete="off"
+                            autoComplete="new-password"
                             value={honeypot}
                             onChange={(e) => setHoneypot(e.target.value)}
                           />

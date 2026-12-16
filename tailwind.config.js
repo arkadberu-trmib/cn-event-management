@@ -17,7 +17,7 @@ export default {
         velvet: "#1B1714",
         ink: "#1B1714",
         mutedInk: "#645C55",
-        brass: "#967443",
+        brass: "#7A5B2F",
         champagne: "#C9A773",
         silk: "#F6F2EC",
         silkMuted: "#C2B9B0",
