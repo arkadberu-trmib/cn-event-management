@@ -161,8 +161,8 @@ export function Contact({
             <h2 className="font-heading text-4xl font-normal leading-tight text-silk sm:text-5xl lg:text-6xl">
               Reserve Your <span className="italic text-champagne">Consultation.</span>
             </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-silkMuted">
-              Share your celebration vision and target dates below. Nina and Char reply personally within 24 to 48 hours to confirm availability and prepare a transparent custom proposal.
+            <p className="mx-auto mt-3 max-w-lg text-[15px] leading-relaxed text-silkMuted">
+              Share your target date and vision. Nina and Char reply within 24 to 48 hours.
             </p>
             <a
               href={`mailto:${TO_EMAIL}`}

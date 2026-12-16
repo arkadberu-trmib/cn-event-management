@@ -4,16 +4,16 @@
 
 @layer base {
   :root {
-    --atelier-alabaster: #f7f4ef;
-    --atelier-linen: #efeae1;
-    --atelier-sage: #4e6347;
-    --atelier-obsidian: #151311;
-    --atelier-velvet: #1e1b18;
-    --atelier-ink: #1c1917;
-    --atelier-muted: #5c554f;
-    --atelier-brass: #946f3b;
-    --atelier-champagne: #c8a46e;
-    --atelier-silk: #f7f4ef;
+    --atelier-alabaster: #f6f2ec;
+    --atelier-linen: #ece6dc;
+    --atelier-espresso: #1d1815;
+    --atelier-obsidian: #13100e;
+    --atelier-velvet: #1b1714;
+    --atelier-ink: #1b1714;
+    --atelier-muted: #645c55;
+    --atelier-brass: #967443;
+    --atelier-champagne: #c9a773;
+    --atelier-silk: #f6f2ec;
   }
 
   html {
@@ -41,7 +41,7 @@
     min-height: 100%;
   }
 
-  /* Optical Grade uplift on the single evening Packages / Inquiry chapter */
+  /* Optical Grade uplift on warm espresso twilight sections */
   .atelier-twilight {
     background-color: var(--atelier-obsidian);
     color: var(--atelier-silk);
@@ -80,12 +80,7 @@
 }
 
 @layer utilities {
-  .atelier-arch {
-    border-top-left-radius: 9999px;
-    border-top-right-radius: 9999px;
-  }
-
-  /* Restraint brushed-champagne pointer illumination strictly on dark Atelier offerings */
+  /* Restraint brushed-champagne pointer illumination strictly on espresso Atelier offerings */
   .flashlight-surface {
     position: relative;
   }
@@ -100,7 +95,7 @@
     transition: opacity 0.24s ease-out;
     background: radial-gradient(
       260px circle at var(--fl-x, -300px) var(--fl-y, -300px),
-      rgba(200, 164, 110, 0.08),
+      rgba(201, 167, 115, 0.08),
       transparent 72%
     );
   }
@@ -113,8 +108,8 @@
     padding: 1px;
     background: radial-gradient(
       260px circle at var(--fl-x, -300px) var(--fl-y, -300px),
-      rgba(200, 164, 110, 0.48),
-      rgba(200, 164, 110, 0.14) 45%,
+      rgba(201, 167, 115, 0.45),
+      rgba(201, 167, 115, 0.14) 45%,
       transparent 74%
     );
     -webkit-mask:

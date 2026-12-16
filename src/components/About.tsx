@@ -49,19 +49,16 @@ const FOUNDER_BIOS: Record<
 
 const TANDEM_ACTS = [
   {
-    title: 'Ceremony & Cultural Traditions',
-    nina: 'Oversees floral arrivals, seating, aisle timing, and Filipino veil, cord, coin, and candle sponsorships without rushing a single cue.',
-    char: 'Welcomes both families into their seats, introduces cultural symbolism clearly for blended guests, and sets a warm, poised atmosphere.',
+    title: 'Ceremony & Traditions',
+    summary: 'Nina guides florals, seating, and Filipino veil, cord, and coin cues while Char welcomes both families warmly.',
   },
   {
-    title: 'Room Flip & Private Reveal',
-    nina: 'Repurposes ceremony florals, styles welcome signage and taper candles, and opens the reception room privately for the newlyweds first.',
-    char: 'Keeps cocktail hour relaxed and social while organizing the wedding party behind closed doors for a clean grand entrance.',
+    title: 'The Private Room Reveal',
+    summary: 'Nina styles candles, signage, and centerpieces behind closed doors while Char keeps cocktail hour flowing outside.',
   },
   {
-    title: 'Reception Pacing & Send-Off',
-    nina: 'Holds visual sync with catering, photo, and video before every plate drop and toast, then packs keepsakes safely at night end.',
-    char: 'Brings Shaw TV broadcast confidence to the mic, balancing heartfelt speeches, multi-generational games, and a timed sparkler send-off.',
+    title: 'Reception & Send-Off',
+    summary: 'Nina syncs kitchen, photo, and video cues from the wings while Char brings Shaw TV broadcast polish to the mic.',
   },
 ];
 
@@ -109,47 +106,42 @@ export function About() {
           <div className="lg:col-span-6">
             <MaskedHeadline
               text="Two Sisters."
-              accentText="One Synchronized Day."
-              accentClassName="italic text-sage"
+              accentText="One Seamless Day."
+              accentClassName="italic text-brass"
               className="font-heading text-4xl font-normal leading-[1.06] text-ink sm:text-5xl lg:text-[3.5rem]"
             />
 
-            <div className="mt-6 space-y-4 text-base leading-relaxed text-mutedInk">
-              <p>
-                Most celebrations hit friction when the coordinator and the emcee work off separate playbooks. We founded C&amp;N Event Management around a simpler idea: your wedding day belongs to you and the people you love, not to vendor logistics or awkward timeline gaps.
-              </p>
-              <p>
-                From intimate milestones to richly layered Filipino and multicultural wedding celebrations across Vancouver and the Lower Mainland, we combine trained planning precision with broadcast-poised hosting.
-              </p>
-            </div>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-mutedInk">
+              Most weddings stumble when planner and emcee work off separate playbooks. As Vancouver sisters, Nina guides logistics and decor while Host Char holds the room with broadcast poise.
+            </p>
 
             <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2">
               <div className="flex flex-col justify-between border-t border-ink/12 pt-5">
                 <div>
-                  <div className="mb-2 flex items-center gap-2 text-sage">
+                  <div className="mb-2 flex items-center gap-2 text-brass">
                     <Compass className="h-4 w-4" />
                     <span className="text-xs font-medium tracking-[0.12em] uppercase">
                       Planner &amp; Coordinator
                     </span>
                   </div>
                   <h3 className="font-heading text-3xl text-ink">Nina</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-mutedInk">
-                    VCC Wedding &amp; Event Management trained with print-design, floristry, and GA&amp;A Events styling roots.
+                  <p className="mt-1.5 text-[15px] leading-relaxed text-mutedInk">
+                    VCC Wedding &amp; Event Management trained · Styling &amp; logistics.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveBio('nina')}
-                  className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-ink transition-colors hover:text-sage"
+                  className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-ink transition-colors hover:text-brass"
                 >
-                  Read Nina&apos;s Story
+                  Read Bio
                   <ArrowUpRight className="h-4 w-4" />
                 </button>
               </div>
 
               <div className="flex flex-col justify-between border-t border-ink/12 pt-5">
                 <div>
-                  <div className="mb-2 flex items-center gap-2 text-sage">
+                  <div className="mb-2 flex items-center gap-2 text-brass">
                     <Mic className="h-4 w-4" />
                     <span className="text-xs font-medium tracking-[0.12em] uppercase">
                       Emcee &amp; Coordinator
@@ -158,16 +150,16 @@ export function About() {
                   <h3 className="font-heading text-3xl text-ink">
                     Char <span className="font-body text-sm text-mutedInk">(Host Char)</span>
                   </h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-mutedInk">
-                    Former Balitang Vancouver TV reporter on Shaw and GA&amp;A host bringing poised, joyful presence to the mic.
+                  <p className="mt-1.5 text-[15px] leading-relaxed text-mutedInk">
+                    Former Balitang Vancouver TV reporter on Shaw · Hosting &amp; flow.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveBio('char')}
-                  className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-ink transition-colors hover:text-sage"
+                  className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-ink transition-colors hover:text-brass"
                 >
-                  Read Char&apos;s Story
+                  Read Bio
                   <ArrowUpRight className="h-4 w-4" />
                 </button>
               </div>
@@ -175,31 +167,15 @@ export function About() {
           </div>
         </div>
 
-        {/* Restrained 3-Act Tandem Rhythm */}
-        <div className="mt-20 border-t border-ink/10 pt-14 md:mt-24">
-          <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <h3 className="font-heading text-3xl font-normal text-ink sm:text-4xl">
-              How Backstage &amp; Stage Move <span className="italic text-sage">As One</span>
-            </h3>
-            <p className="max-w-md text-sm leading-relaxed text-mutedInk">
-              Every transition is timed between Nina in the wings and Char on the microphone so guests only feel natural warmth and momentum.
-            </p>
-          </div>
-
+        {/* Minimal 3-Act Tandem Strip */}
+        <div className="mt-16 border-t border-ink/10 pt-12 md:mt-20">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3 lg:gap-12">
             {TANDEM_ACTS.map((act) => (
-              <div key={act.title} className="border-t border-ink/12 pt-6">
-                <h4 className="font-heading text-2xl text-ink">{act.title}</h4>
-                <div className="mt-4 space-y-3 text-[15px] leading-relaxed text-mutedInk">
-                  <p>
-                    <span className="font-medium text-ink">Nina: </span>
-                    {act.nina}
-                  </p>
-                  <p>
-                    <span className="font-medium text-sage">Host Char: </span>
-                    {act.char}
-                  </p>
-                </div>
+              <div key={act.title}>
+                <h3 className="font-heading text-2xl text-ink">{act.title}</h3>
+                <p className="mt-2.5 text-[15px] leading-relaxed text-mutedInk">
+                  {act.summary}
+                </p>
               </div>
             ))}
           </div>
@@ -233,7 +209,7 @@ export function About() {
                   >
                     <div className="mb-6 flex items-start justify-between gap-4 border-b border-ink/10 pb-5">
                       <div>
-                        <p className="mb-1 text-xs font-medium tracking-[0.14em] text-sage uppercase">
+                        <p className="mb-1 text-xs font-medium tracking-[0.14em] text-brass uppercase">
                           {bioData.role}
                         </p>
                         <h3 id="bio-modal-name" className="font-heading italic text-3xl text-ink sm:text-4xl">
@@ -260,14 +236,14 @@ export function About() {
                       <button
                         type="button"
                         onClick={() => setActiveBio(bioData.switchTo)}
-                        className="min-h-[44px] text-sm font-medium text-ink transition-colors hover:text-sage"
+                        className="min-h-[44px] text-sm font-medium text-ink transition-colors hover:text-brass"
                       >
                         {bioData.switchLabel} →
                       </button>
                       <a
                         href="#quote"
                         onClick={() => setActiveBio(null)}
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-sage px-5 py-2.5 text-sm font-medium text-silk transition-colors hover:bg-sageDark"
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-espresso px-5 py-2.5 text-sm font-medium text-silk transition-colors hover:bg-espressoSoft"
                       >
                         Inquire With Nina &amp; Char
                         <ArrowUpRight className="h-4 w-4" />

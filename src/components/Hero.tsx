@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, useReducedMotion, AnimatePresence } from 'framer-motion';
-import { ArrowUpRight, Flame, Play, Sun, X } from 'lucide-react';
+import { ArrowUpRight, Play, X } from 'lucide-react';
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -10,19 +10,10 @@ const smoothstep = (edge0: number, edge1: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-function HeroPortalDesktop({
-  manualMood,
-  setManualMood,
-  onOpenFilm,
-}: {
-  manualMood: number;
-  setManualMood: (val: number) => void;
-  onOpenFilm: () => void;
-}) {
+function HeroPortalDesktop({ onOpenFilm }: { onOpenFilm: () => void }) {
   const prefersReducedMotion = useReducedMotion();
   const runwayRef = useRef<HTMLDivElement>(null);
-  const headerCopyRef = useRef<HTMLDivElement>(null);
-  const archPortalRef = useRef<HTMLDivElement>(null);
+  const apertureRef = useRef<HTMLDivElement>(null);
   const layerStageRef = useRef<HTMLDivElement>(null);
   const sceneZoomRef = useRef<HTMLDivElement>(null);
   const candleRef = useRef<HTMLDivElement>(null);
@@ -30,19 +21,12 @@ function HeroPortalDesktop({
   const midRightRef = useRef<HTMLImageElement>(null);
   const nearLeftRef = useRef<HTMLImageElement>(null);
   const nearRightRef = useRef<HTMLImageElement>(null);
+  const coverScrimRef = useRef<HTMLDivElement>(null);
+  const coverCopyRef = useRef<HTMLDivElement>(null);
   const duskVeilRef = useRef<HTMLDivElement>(null);
   const statementRef = useRef<HTMLDivElement>(null);
 
-  const manualMoodRef = useRef<number>(manualMood);
   const pointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const baseCopyBottomRef = useRef<number>(360);
-
-  const measureHeader = useCallback(() => {
-    const el = headerCopyRef.current;
-    if (!el) return;
-    // Measure natural bottom independent of scroll translate
-    baseCopyBottomRef.current = el.offsetTop + el.offsetHeight;
-  }, []);
 
   const syncPortal = useCallback(() => {
     const outer = runwayRef.current;
@@ -54,98 +38,94 @@ function HeroPortalDesktop({
     const travel = Math.max(1, rect.height - vh);
     const p = clamp01(-rect.top / travel);
 
-    // 1. Header copy glides cleanly up and out before archway expands
-    const copyFade = 1 - smoothstep(0.01, 0.22, p);
-    const copyShift = prefersReducedMotion ? 0 : lerp(0, -48, smoothstep(0.01, 0.22, p));
-    if (headerCopyRef.current) {
-      headerCopyRef.current.style.opacity = copyFade.toFixed(3);
-      headerCopyRef.current.style.visibility = copyFade <= 0.01 ? 'hidden' : 'visible';
-      headerCopyRef.current.style.transform = copyShift ? `translate3d(0, ${copyShift.toFixed(1)}px, 0)` : 'none';
+    // 1. Panoramic Gallery Passe-Partout Aperture opens seamlessly edge-to-edge
+    const tAperture = smoothstep(0.02, 0.56, p);
+    const padTop = lerp(78, 0, tAperture);
+    const padX = lerp(Math.min(44, vw * 0.03), 0, tAperture);
+    const padBottom = lerp(28, 0, tAperture);
+    const radius = lerp(20, 0, tAperture);
+
+    const curW = vw - padX * 2;
+    const curH = vh - padTop - padBottom;
+
+    if (apertureRef.current) {
+      apertureRef.current.style.top = `${padTop.toFixed(1)}px`;
+      apertureRef.current.style.left = `${padX.toFixed(1)}px`;
+      apertureRef.current.style.width = `${curW.toFixed(1)}px`;
+      apertureRef.current.style.height = `${curH.toFixed(1)}px`;
+      apertureRef.current.style.borderRadius = `${radius.toFixed(1)}px`;
     }
 
-    // 2. Single-element Cathedral Archway geometry (guaranteed 0 overlap at 1280px..4K)
-    const startTop = Math.min(Math.max(baseCopyBottomRef.current + 18, vh * 0.36), vh * 0.50);
-    const startWidth = Math.min(Math.max(vw * 0.72, 680), 1040);
-    const startLeft = (vw - startWidth) / 2;
-    const startHeight = Math.max(280, vh - startTop);
-    const startRadius = Math.round(startWidth / 2);
-
-    const tPortal = smoothstep(0.02, 0.66, p);
-    const curTop = lerp(startTop, 0, tPortal);
-    const curLeft = lerp(startLeft, 0, tPortal);
-    const curWidth = lerp(startWidth, vw, tPortal);
-    const curHeight = lerp(startHeight, vh, tPortal);
-    const curRadius = lerp(startRadius, 0, tPortal);
-
-    if (archPortalRef.current) {
-      archPortalRef.current.style.top = `${curTop.toFixed(1)}px`;
-      archPortalRef.current.style.left = `${curLeft.toFixed(1)}px`;
-      archPortalRef.current.style.width = `${curWidth.toFixed(1)}px`;
-      archPortalRef.current.style.height = `${curHeight.toFixed(1)}px`;
-      archPortalRef.current.style.borderTopLeftRadius = `${curRadius.toFixed(1)}px`;
-      archPortalRef.current.style.borderTopRightRadius = `${curRadius.toFixed(1)}px`;
-    }
-
-    // 3. Shared 16:9 stage scales smoothly from arch-framed (so roses & canopy frame Frame 1 at 1920px+) to full-bleed cover
+    // 2. Shared 16:9 cover stage inside aperture keeping all 3 planes pixel-locked
     if (layerStageRef.current) {
-      const startStageW = Math.max(startWidth * 1.04, (startHeight * 16) / 9);
-      const endStageW = Math.max(vw, (vh * 16) / 9) * 1.04;
-      const stageW = lerp(startStageW, endStageW, tPortal);
+      const stageW = Math.max(curW, (curH * 16) / 9) * 1.03;
       const stageH = (stageW * 9) / 16;
       layerStageRef.current.style.width = `${stageW.toFixed(1)}px`;
       layerStageRef.current.style.height = `${stageH.toFixed(1)}px`;
     }
 
-    // Subtle pointer depth at rest (fades gently as scroll flight begins)
-    const pointerStrength = prefersReducedMotion ? 0 : 1 - smoothstep(0.0, 0.35, p);
+    // Subtle opposing pointer parallax at rest
+    const pointerStrength = prefersReducedMotion ? 0 : 1 - smoothstep(0.0, 0.32, p);
     const mx = pointerRef.current.x * pointerStrength;
     const my = pointerRef.current.y * pointerStrength;
 
-    // 4. Candlelight twilight crossfade completes by p=0.50 before the inside-the-garden sentiment appears
-    const candle = Math.max(manualMoodRef.current / 100, smoothstep(0.10, 0.50, p));
+    // 3. Cover title & bottom action pair lift out smoothly as flight begins
+    const coverFade = 1 - smoothstep(0.01, 0.24, p);
+    const coverShift = prefersReducedMotion ? 0 : lerp(0, -34, smoothstep(0.01, 0.24, p));
+    if (coverCopyRef.current) {
+      coverCopyRef.current.style.opacity = coverFade.toFixed(3);
+      coverCopyRef.current.style.visibility = coverFade <= 0.01 ? 'hidden' : 'visible';
+      coverCopyRef.current.style.transform = coverShift ? `translate3d(0, ${coverShift.toFixed(1)}px, 0)` : 'none';
+    }
+    if (coverScrimRef.current) {
+      coverScrimRef.current.style.opacity = coverFade.toFixed(3);
+    }
+
+    // 4. Automatic Daylight -> Candlelight Twilight warming during flight
+    const candle = smoothstep(0.12, 0.54, p);
     if (candleRef.current) {
       candleRef.current.style.opacity = candle.toFixed(3);
     }
 
     // 5. z-scene (Orchard Banquet Table): smooth aerial dolly-in
     if (sceneZoomRef.current) {
-      const sceneScale = prefersReducedMotion ? 1.02 : lerp(1.02, 1.15, p);
+      const sceneScale = prefersReducedMotion ? 1.02 : lerp(1.02, 1.16, p);
       const tx = mx * 6;
       const ty = my * 4;
       sceneZoomRef.current.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${sceneScale.toFixed(4)})`;
     }
 
-    // 6. z-mid (White-Rose Floral Arch Pillars): part smoothly left & right as you glide through
-    const tMid = smoothstep(0.04, 0.68, p);
-    const midOpacity = 1 - smoothstep(0.46, 0.72, p);
+    // 6. z-mid (Twin White-Rose Ceremony Pillars): glide wide past both shoulders
+    const tMid = smoothstep(0.04, 0.66, p);
+    const midOpacity = 1 - smoothstep(0.46, 0.70, p);
     const midBright = lerp(1, 0.72, candle);
-    const midScale = 1 + tMid * 0.5;
-    const midX = tMid * 22;
+    const midScale = 1 + tMid * 0.56;
+    const midX = tMid * 24;
     const midY = tMid * 4;
-    const midFilter = midBright < 0.995 ? `brightness(${midBright.toFixed(2)})` : 'none';
+    const midFilter = midOpacity <= 0.01 ? 'none' : midBright < 0.995 ? `brightness(${midBright.toFixed(2)})` : 'none';
 
     if (midLeftRef.current) {
       midLeftRef.current.style.opacity = midOpacity.toFixed(3);
       midLeftRef.current.style.visibility = midOpacity <= 0.01 ? 'hidden' : 'visible';
       midLeftRef.current.style.transform = `translate3d(${(-midX - mx * 1.4).toFixed(2)}%, ${(midY - my * 0.8).toFixed(2)}%, 0) scale(${midScale.toFixed(4)})`;
-      midLeftRef.current.style.filter = midOpacity <= 0.01 ? 'none' : midFilter;
+      midLeftRef.current.style.filter = midFilter;
     }
 
     if (midRightRef.current) {
       midRightRef.current.style.opacity = midOpacity.toFixed(3);
       midRightRef.current.style.visibility = midOpacity <= 0.01 ? 'hidden' : 'visible';
       midRightRef.current.style.transform = `translate3d(${(midX - mx * 1.4).toFixed(2)}%, ${(midY - my * 0.8).toFixed(2)}%, 0) scale(${midScale.toFixed(4)})`;
-      midRightRef.current.style.filter = midOpacity <= 0.01 ? 'none' : midFilter;
+      midRightRef.current.style.filter = midFilter;
     }
 
-    // 7. z-near (Close Overhanging Orchard Boughs): sweep rapidly past the camera lens (bird-flight POV)
-    const tNear = smoothstep(0.02, 0.56, p);
-    const nearOpacity = 1 - smoothstep(0.32, 0.58, p);
+    // 7. z-near (Overhanging Orchard Boughs): sweep rapidly past the camera lens
+    const tNear = smoothstep(0.02, 0.54, p);
+    const nearOpacity = 1 - smoothstep(0.32, 0.56, p);
     const nearBright = lerp(1, 0.68, candle);
     const nearBlur = prefersReducedMotion ? 0 : tNear * 2.8;
-    const nearScale = 1 + tNear * 0.82;
-    const nearX = tNear * 26;
-    const nearY = tNear * 20;
+    const nearScale = 1 + tNear * 0.88;
+    const nearX = tNear * 28;
+    const nearY = tNear * 22;
     const nearFilter =
       nearOpacity <= 0.01
         ? 'none'
@@ -169,9 +149,9 @@ function HeroPortalDesktop({
       nearRightRef.current.style.filter = nearFilter;
     }
 
-    // 8. Soft natural dusk vignette + inside-the-garden sentiment
+    // 8. Evening dusk scrim & calm inside-the-orchard statement
     if (duskVeilRef.current) {
-      const veilOpacity = lerp(0.04, 0.62, smoothstep(0.32, 0.64, p));
+      const veilOpacity = lerp(0.0, 0.58, smoothstep(0.34, 0.64, p));
       duskVeilRef.current.style.opacity = veilOpacity.toFixed(3);
     }
 
@@ -188,12 +168,6 @@ function HeroPortalDesktop({
   }, [prefersReducedMotion]);
 
   useEffect(() => {
-    manualMoodRef.current = manualMood;
-    syncPortal();
-  }, [manualMood, syncPortal]);
-
-  useEffect(() => {
-    measureHeader();
     syncPortal();
 
     let rafId = 0;
@@ -206,10 +180,7 @@ function HeroPortalDesktop({
       }
     };
 
-    const onResize = () => {
-      measureHeader();
-      syncPortal();
-    };
+    const onResize = () => syncPortal();
 
     const finePointer = window.matchMedia('(pointer: fine) and (hover: hover)').matches;
     const onPointerMove = (e: PointerEvent) => {
@@ -225,107 +196,29 @@ function HeroPortalDesktop({
     window.addEventListener('resize', onResize, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
-    // Re-measure cleanly once web fonts finish loading
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(() => {
-        measureHeader();
-        syncPortal();
-      });
-    }
-
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onPointerMove);
     };
-  }, [measureHeader, syncPortal, prefersReducedMotion]);
+  }, [syncPortal, prefersReducedMotion]);
 
   return (
-    <div ref={runwayRef} className="relative h-[230vh] w-full bg-alabaster">
+    <div ref={runwayRef} className="relative h-[235vh] w-full bg-alabaster">
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-alabaster">
-        {/* Upper Single-Axis Centered Editorial Monument (Strictly Above Archway) */}
+        {/* Panoramic Architectural Passe-Partout Aperture */}
         <div
-          ref={headerCopyRef}
-          className="relative z-20 mx-auto max-w-4xl px-8 pt-20 pb-2 text-center xl:pt-24"
+          ref={apertureRef}
+          style={{ top: '78px', left: '40px', width: 'calc(100% - 80px)', height: 'calc(100% - 106px)', borderRadius: '20px' }}
+          className="absolute z-10 overflow-hidden bg-obsidian shadow-[0_24px_70px_rgba(27,23,20,0.12)]"
         >
-          <p className="text-xs font-medium tracking-[0.18em] text-sage uppercase">
-            Vancouver &amp; Lower Mainland · Now Booking 2027 &amp; 2028
-          </p>
-
-          <h1 className="mt-3 font-heading text-[clamp(2.55rem,min(4.2vw,5.8vh),4.45rem)] font-normal leading-[1.02] tracking-[-0.02em] text-ink">
-            Beautiful Events,{' '}
-            <span className="italic text-sage whitespace-nowrap">Effortlessly Planned.</span>
-          </h1>
-
-          <p className="mx-auto mt-3.5 max-w-2xl text-[15px] leading-relaxed text-mutedInk xl:text-base">
-            Bespoke wedding planning, day-of coordination, broadcast-poised hosting, and decor styling by Vancouver sister tandem Nina and Char.
-          </p>
-
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-            <a
-              href="#quote"
-              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-sage px-7 py-2.5 text-sm font-medium text-silk transition-colors hover:bg-sageDark"
-            >
-              Reserve Your Date
-              <ArrowUpRight className="h-4 w-4" />
-            </a>
-
-            <button
-              type="button"
-              onClick={onOpenFilm}
-              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-ink/18 bg-alabaster px-6 py-2.5 text-sm font-medium text-ink transition-colors hover:border-sage hover:text-sage"
-            >
-              <Play className="h-3.5 w-3.5 fill-sage text-sage" />
-              Watch Real Wedding Film
-            </button>
-
-            <div
-              role="group"
-              aria-label="Orchard lighting atmosphere"
-              className="inline-flex min-h-[46px] items-center rounded-full border border-ink/12 bg-linen/75 p-1"
-            >
-              <button
-                type="button"
-                onClick={() => setManualMood(0)}
-                aria-pressed={manualMood < 50}
-                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition-colors ${
-                  manualMood < 50
-                    ? 'bg-alabaster text-ink shadow-sm'
-                    : 'text-mutedInk hover:text-ink'
-                }`}
-              >
-                <Sun className="h-3.5 w-3.5 text-brass" />
-                Daylight
-              </button>
-              <button
-                type="button"
-                onClick={() => setManualMood(100)}
-                aria-pressed={manualMood >= 50}
-                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition-colors ${
-                  manualMood >= 50
-                    ? 'bg-obsidian text-champagne shadow-sm'
-                    : 'text-mutedInk hover:text-ink'
-                }`}
-              >
-                <Flame className="h-3.5 w-3.5 text-champagne" />
-                Candlelight
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Single-Element Cathedral Arch Portal (Exact Locked Semicircle Dome + 3 Optical Depth Planes) */}
-        <div
-          ref={archPortalRef}
-          className="absolute z-10 overflow-hidden bg-linen shadow-[0_24px_70px_rgba(28,25,23,0.12)] ring-1 ring-inset ring-champagne/35"
-        >
-          {/* Shared 16:9 Stage keeping all 3 parallax planes pixel-aligned at every aspect ratio */}
+          {/* Shared 16:9 Multi-Plane Optical Stage */}
           <div
             ref={layerStageRef}
             className="absolute top-1/2 left-1/2 h-full w-full -translate-x-1/2 -translate-y-1/2"
           >
-            {/* Plane 3 (z-scene): Orchard Banquet Table Daylight + Candlelight */}
+            {/* Plane 3 (z-scene): Orchard Banquet Table Daylight -> Candlelight */}
             <div ref={sceneZoomRef} className="relative h-full w-full will-change-transform">
               <picture className="block h-full w-full">
                 <source srcSet="/images/maison-hero-orchard.webp" type="image/webp" />
@@ -340,8 +233,8 @@ function HeroPortalDesktop({
 
               <div
                 ref={candleRef}
-                style={{ opacity: manualMood / 100 }}
-                className="pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-300"
+                style={{ opacity: 0 }}
+                className="pointer-events-none absolute inset-0 h-full w-full"
               >
                 <picture className="block h-full w-full">
                   <source srcSet="/images/maison-hero-orchard-candlelight.webp" type="image/webp" />
@@ -356,7 +249,7 @@ function HeroPortalDesktop({
               </div>
             </div>
 
-            {/* Plane 2 (z-mid): Twin White-Rose Garden Entrance Pillars */}
+            {/* Plane 2 (z-mid): Twin White-Rose Garden Ceremony Pillars */}
             <img
               ref={midLeftRef}
               src="/images/atelier-mid-left.webp"
@@ -389,11 +282,53 @@ function HeroPortalDesktop({
             />
           </div>
 
-          {/* Subtle Dusk Scrim for Inside-the-Garden Reading Clarity */}
+          {/* Feathered Optical Cover Gradient for Crisp White Display Contrast at p=0 */}
+          <div
+            ref={coverScrimRef}
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/55 via-obsidian/22 to-obsidian/65"
+          />
+
+          {/* Ultra-Minimal Cover Title & Bottom Action Pair (13 Words Total) */}
+          <div
+            ref={coverCopyRef}
+            className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-between px-8 py-12 text-center xl:py-16"
+          >
+            <div className="mt-4 flex flex-col items-center xl:mt-8">
+              <h1 className="font-heading text-[clamp(3rem,min(5.4vw,7.4vh),5.4rem)] font-normal leading-[0.98] tracking-[-0.02em] text-silk drop-shadow-[0_4px_24px_rgba(19,16,14,0.45)]">
+                <span className="block">Beautiful Events,</span>
+                <span className="block italic text-silk">Effortlessly Planned.</span>
+              </h1>
+
+              <p className="mt-4 text-xs font-medium tracking-[0.2em] text-silk/90 uppercase drop-shadow-sm">
+                Vancouver · Planning, Coordination &amp; Emcee
+              </p>
+            </div>
+
+            <div className="pointer-events-auto flex items-center gap-3">
+              <a
+                href="#quote"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-alabaster px-7 py-3 text-sm font-medium text-espresso shadow-lg transition-colors hover:bg-champagne hover:text-obsidian"
+              >
+                Reserve Your Date
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+
+              <button
+                type="button"
+                onClick={onOpenFilm}
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-silk/45 bg-obsidian/35 px-6 py-3 text-sm font-medium text-silk backdrop-blur-sm transition-colors hover:border-silk hover:bg-obsidian/55"
+              >
+                <Play className="h-3.5 w-3.5 fill-current" />
+                Watch Film
+              </button>
+            </div>
+          </div>
+
+          {/* Evening Dusk Scrim for Inside-the-Orchard Sentiment */}
           <div
             ref={duskVeilRef}
-            style={{ opacity: 0.04 }}
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/45 via-obsidian/35 to-obsidian/65"
+            style={{ opacity: 0 }}
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/40 via-obsidian/35 to-obsidian/65"
           />
 
           {/* Centered Sentiment Revealed Once Inside the Candlelit Orchard */}
@@ -406,7 +341,7 @@ function HeroPortalDesktop({
             <div
               className="rounded-full px-10 py-8"
               style={{
-                background: 'radial-gradient(closest-side, rgba(21,19,17,0.68), rgba(21,19,17,0.28) 65%, transparent)',
+                background: 'radial-gradient(closest-side, rgba(19,16,14,0.68), rgba(19,16,14,0.28) 65%, transparent)',
               }}
             >
               <p className="max-w-2xl font-heading text-4xl font-normal italic leading-[1.12] text-silk drop-shadow-md xl:text-6xl">
@@ -421,34 +356,48 @@ function HeroPortalDesktop({
   );
 }
 
-function HeroMobile({
-  manualMood,
-  setManualMood,
-  onOpenFilm,
-}: {
-  manualMood: number;
-  setManualMood: (val: number) => void;
-  onOpenFilm: () => void;
-}) {
+function HeroMobile({ onOpenFilm }: { onOpenFilm: () => void }) {
   return (
-    <div className="mx-auto max-w-2xl px-5 pt-24 pb-12 sm:px-8 sm:pt-28">
-      <p className="text-xs font-medium tracking-[0.16em] text-sage uppercase">
-        Vancouver &amp; Lower Mainland · 2027 &amp; 2028
-      </p>
+    <div className="mx-auto max-w-2xl px-4 pt-20 pb-10 sm:px-6 sm:pt-24">
+      {/* Tall Architectural Cinema Window */}
+      <div className="relative overflow-hidden rounded-2xl bg-obsidian shadow-[0_20px_50px_rgba(27,23,20,0.14)]">
+        <div className="relative aspect-[4/5] w-full overflow-hidden">
+          <picture className="block h-full w-full">
+            <source srcSet="/images/maison-hero-orchard.webp" type="image/webp" />
+            <img
+              src="/images/maison-hero-orchard.jpg"
+              alt="Long wooden wedding reception table under sunlit Pacific Northwest orchard trees"
+              width={1600}
+              height={900}
+              className="h-full w-full object-cover object-center"
+            />
+          </picture>
 
-      <h1 className="mt-3 font-heading text-[2.75rem] font-normal leading-[0.98] tracking-[-0.02em] text-ink sm:text-[3.6rem]">
-        <span className="block">Beautiful Events,</span>
-        <span className="block italic text-sage">Effortlessly Planned.</span>
-      </h1>
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/65 via-obsidian/20 to-obsidian/65" />
 
-      <p className="mt-4 text-base leading-relaxed text-mutedInk">
-        Bespoke wedding planning, day-of coordination, broadcast-poised emcee hosting, and decor styling by sister tandem Nina and Char.
-      </p>
+          <div className="absolute inset-0 flex flex-col items-center justify-between px-5 py-8 text-center">
+            <div className="mt-2">
+              <h1 className="font-heading text-[2.65rem] font-normal leading-[0.98] tracking-[-0.02em] text-silk drop-shadow-md sm:text-5xl">
+                <span className="block">Beautiful Events,</span>
+                <span className="block italic">Effortlessly Planned.</span>
+              </h1>
+              <p className="mt-3 text-xs font-medium tracking-[0.16em] text-silk/90 uppercase">
+                Vancouver · 2027 &amp; 2028
+              </p>
+            </div>
 
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <p className="text-xs font-medium tracking-[0.14em] text-silk/85 uppercase">
+              Planning · Coordination · Emcee
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Clean Minimal Action Pair Below Frame */}
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row">
         <a
           href="#quote"
-          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-sage px-6 py-3 text-sm font-medium text-silk transition-colors hover:bg-sageDark"
+          className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full bg-espresso px-6 py-3 text-sm font-medium text-silk transition-colors hover:bg-espressoSoft"
         >
           Reserve Your Date
           <ArrowUpRight className="h-4 w-4" />
@@ -457,89 +406,11 @@ function HeroMobile({
         <button
           type="button"
           onClick={onOpenFilm}
-          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-ink/18 bg-alabaster px-6 py-3 text-sm font-medium text-ink transition-colors hover:border-sage hover:text-sage"
+          className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full border border-ink/20 bg-alabaster px-6 py-3 text-sm font-medium text-ink transition-colors hover:border-espresso"
         >
-          <Play className="h-3.5 w-3.5 fill-sage text-sage" />
-          Watch Real Wedding Film
+          <Play className="h-3.5 w-3.5 fill-espresso text-espresso" />
+          Watch Real Film
         </button>
-      </div>
-
-      {/* Single-Element Cathedral Arch with Daylight / Candlelight Switch */}
-      <div className="mt-8">
-        <div className="relative mx-auto aspect-[4/5] max-w-md overflow-hidden atelier-arch bg-linen shadow-[0_18px_48px_rgba(28,25,23,0.12)] ring-1 ring-inset ring-champagne/35">
-          <picture className="block h-full w-full">
-            <source srcSet="/images/maison-hero-orchard.webp" type="image/webp" />
-            <img
-              src="/images/maison-hero-orchard.jpg"
-              alt="Sunlit Pacific Northwest orchard long-table wedding reception"
-              width={1600}
-              height={900}
-              className="h-full w-full object-cover object-center"
-            />
-          </picture>
-
-          <div
-            style={{ opacity: manualMood / 100 }}
-            className="pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-300"
-          >
-            <picture className="block h-full w-full">
-              <source srcSet="/images/maison-hero-orchard-candlelight.webp" type="image/webp" />
-              <img
-                src="/images/maison-hero-orchard-candlelight.jpg"
-                alt=""
-                width={1600}
-                height={900}
-                className="h-full w-full object-cover object-center"
-              />
-            </picture>
-          </div>
-        </div>
-
-        <div className="mx-auto mt-4 flex max-w-md items-center justify-center">
-          <div
-            role="group"
-            aria-label="Orchard lighting atmosphere"
-            className="inline-flex w-full items-center justify-between rounded-full border border-ink/12 bg-linen/80 p-1"
-          >
-            <button
-              type="button"
-              onClick={() => setManualMood(0)}
-              aria-pressed={manualMood < 50}
-              className={`flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full text-sm font-medium transition-colors ${
-                manualMood < 50 ? 'bg-alabaster text-ink shadow-sm' : 'text-mutedInk'
-              }`}
-            >
-              <Sun className="h-4 w-4 text-brass" />
-              Daylight
-            </button>
-            <button
-              type="button"
-              onClick={() => setManualMood(100)}
-              aria-pressed={manualMood >= 50}
-              className={`flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full text-sm font-medium transition-colors ${
-                manualMood >= 50 ? 'bg-obsidian text-champagne shadow-sm' : 'text-mutedInk'
-              }`}
-            >
-              <Flame className="h-4 w-4 text-champagne" />
-              Candlelight
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-8 grid grid-cols-3 gap-4 border-t border-ink/10 pt-6">
-        <div>
-          <p className="font-heading text-2xl text-ink tabular-figures">2-in-1</p>
-          <p className="mt-0.5 text-xs text-mutedInk">Planner &amp; Host duo</p>
-        </div>
-        <div>
-          <p className="font-heading text-2xl text-ink tabular-figures">5.0 ★</p>
-          <p className="mt-0.5 text-xs text-mutedInk">Couple reviews</p>
-        </div>
-        <div>
-          <p className="font-heading text-2xl text-ink tabular-figures">24-48h</p>
-          <p className="mt-0.5 text-xs text-mutedInk">Proposal reply</p>
-        </div>
       </div>
     </div>
   );
@@ -547,7 +418,6 @@ function HeroMobile({
 
 export function Hero() {
   const [filmOpen, setFilmOpen] = useState(false);
-  const [manualMood, setManualMood] = useState(0);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   );
@@ -578,17 +448,9 @@ export function Hero() {
   return (
     <section id="home" className="relative bg-alabaster text-ink">
       {isDesktop ? (
-        <HeroPortalDesktop
-          manualMood={manualMood}
-          setManualMood={setManualMood}
-          onOpenFilm={() => setFilmOpen(true)}
-        />
+        <HeroPortalDesktop onOpenFilm={() => setFilmOpen(true)} />
       ) : (
-        <HeroMobile
-          manualMood={manualMood}
-          setManualMood={setManualMood}
-          onOpenFilm={() => setFilmOpen(true)}
-        />
+        <HeroMobile onOpenFilm={() => setFilmOpen(true)} />
       )}
 
       {/* Portaled Cinema Reel Lightbox */}

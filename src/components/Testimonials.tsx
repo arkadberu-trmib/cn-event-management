@@ -269,7 +269,7 @@ export function Testimonials() {
             <MaskedHeadline
               text="Words From"
               accentText="Our Couples."
-              accentClassName="italic text-sage"
+              accentClassName="italic text-brass"
               className="font-heading text-4xl font-normal leading-tight text-ink sm:text-5xl lg:text-[3.75rem]"
             />
           </div>
@@ -283,7 +283,7 @@ export function Testimonials() {
                 type="button"
                 onClick={() => rotateTestimonials('left')}
                 aria-label="Previous love notes"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-ink/15 bg-alabaster text-ink transition-colors hover:border-sage hover:text-sage"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-ink/15 bg-alabaster text-ink transition-colors hover:border-espresso hover:text-espresso"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
@@ -291,7 +291,7 @@ export function Testimonials() {
                 type="button"
                 onClick={() => rotateTestimonials('right')}
                 aria-label="Next love notes"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-ink/15 bg-alabaster text-ink transition-colors hover:border-sage hover:text-sage"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-ink/15 bg-alabaster text-ink transition-colors hover:border-espresso hover:text-espresso"
               >
                 <ChevronRight className="h-5 w-5" />
               </button>
@@ -312,13 +312,13 @@ export function Testimonials() {
               {visibleTestimonials.map((item) => (
                 <article
                   key={item.author}
-                  className="flex flex-col justify-between border-t border-ink/12 pt-7 transition-colors hover:border-sage"
+                  className="flex flex-col justify-between border-t border-ink/12 pt-7 transition-colors hover:border-brass"
                 >
                   <div>
                     <div className="mb-4 flex items-center justify-between">
                       <span
                         aria-hidden="true"
-                        className="font-heading text-4xl leading-none text-sage/60 select-none"
+                        className="font-heading text-4xl leading-none text-brass/55 select-none"
                       >
                         &ldquo;
                       </span>
@@ -341,7 +341,7 @@ export function Testimonials() {
                     <button
                       type="button"
                       onClick={() => setSelectedTestimonial(item)}
-                      className="inline-flex min-h-[44px] items-center gap-1 text-xs font-medium text-sage transition-colors hover:text-sageDark"
+                      className="inline-flex min-h-[44px] items-center gap-1 text-xs font-medium text-brass transition-colors hover:text-ink"
                     >
                       Read full note
                       <ArrowUpRight className="h-3.5 w-3.5" />
@@ -360,7 +360,7 @@ export function Testimonials() {
               modalOpenedAtRef.current = Date.now();
               setIsOpen(true);
             }}
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-ink/20 bg-alabaster px-7 py-3 text-sm font-medium text-ink transition-colors hover:border-sage hover:bg-sage hover:text-silk"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-ink/20 bg-alabaster px-7 py-3 text-sm font-medium text-ink transition-colors hover:border-espresso hover:bg-espresso hover:text-silk"
           >
             Celebrated With Us? Share Your Experience
             <ArrowUpRight className="h-4 w-4" />

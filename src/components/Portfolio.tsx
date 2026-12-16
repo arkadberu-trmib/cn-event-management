@@ -310,16 +310,10 @@ const PORTFOLIO_ITEMS: PortfolioItem[] = [
 ];
 
 const FILTERS: { id: PortfolioCategory; label: string }[] = [
-  { id: 'all', label: `All Celebrations (${PORTFOLIO_ITEMS.length})` },
-  { id: 'weddings', label: `Weddings (${PORTFOLIO_ITEMS.filter((i) => i.category === 'weddings').length})` },
-  {
-    id: 'behind-the-scenes',
-    label: `Decor & Setup (${PORTFOLIO_ITEMS.filter((i) => i.category === 'behind-the-scenes').length})`,
-  },
-  {
-    id: 'celebrations',
-    label: `Hosting & Parties (${PORTFOLIO_ITEMS.filter((i) => i.category === 'celebrations').length})`,
-  },
+  { id: 'all', label: `All (${PORTFOLIO_ITEMS.length})` },
+  { id: 'weddings', label: 'Weddings' },
+  { id: 'behind-the-scenes', label: 'Decor & Setup' },
+  { id: 'celebrations', label: 'Hosting' },
 ];
 
 export function Portfolio() {
@@ -379,17 +373,12 @@ export function Portfolio() {
     <section id="portfolio" className="scroll-mt-20 border-t border-ink/8 bg-alabaster py-20 text-ink md:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
         <div className="mb-10 flex flex-col justify-between gap-6 md:mb-12 lg:flex-row lg:items-end">
-          <div>
-            <MaskedHeadline
-              text="Real Celebrations"
-              accentText="& Details."
-              accentClassName="italic text-sage"
-              className="font-heading text-4xl font-normal leading-tight text-ink sm:text-5xl lg:text-[3.75rem]"
-            />
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-mutedInk">
-              Every photograph, aisle, and reception highlight below belongs to real Metro Vancouver couples and families celebrated with Nina and Char.
-            </p>
-          </div>
+          <MaskedHeadline
+            text="Selected"
+            accentText="Celebrations."
+            accentClassName="italic text-brass"
+            className="font-heading text-4xl font-normal leading-tight text-ink sm:text-5xl lg:text-[3.75rem]"
+          />
 
           <div
             role="tablist"
@@ -411,7 +400,7 @@ export function Portfolio() {
                   }}
                   className={`min-h-[44px] rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
                     active
-                      ? 'border-sage bg-sage text-silk'
+                      ? 'border-espresso bg-espresso text-silk'
                       : 'border-ink/15 bg-transparent text-mutedInk hover:border-ink/35 hover:text-ink'
                   }`}
                 >
@@ -444,7 +433,7 @@ export function Portfolio() {
                 <button
                   type="button"
                   onClick={() => openItem(idx)}
-                  className="block w-full text-left focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-sage"
+                  className="block w-full text-left focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-brass"
                 >
                   <div className={`relative w-full overflow-hidden rounded-sm bg-linen ${aspectClass}`}>
                     {item.type === 'video' && item.videoSrc ? (
@@ -472,7 +461,7 @@ export function Portfolio() {
                       </picture>
                     )}
 
-                    <span className="absolute right-3.5 bottom-3.5 flex h-10 w-10 items-center justify-center rounded-full border border-silk/35 bg-obsidian/70 text-silk backdrop-blur-sm transition-colors group-hover:border-sage group-hover:bg-sage">
+                    <span className="absolute right-3.5 bottom-3.5 flex h-10 w-10 items-center justify-center rounded-full border border-silk/35 bg-obsidian/70 text-silk backdrop-blur-sm transition-colors group-hover:border-champagne group-hover:bg-espresso">
                       {item.type === 'video' ? (
                         <Play className="ml-0.5 h-4 w-4 fill-current" />
                       ) : item.album ? (
@@ -483,12 +472,9 @@ export function Portfolio() {
                     </span>
                   </div>
 
-                  <div className="mt-4 flex items-baseline justify-between gap-4 border-b border-ink/10 pb-3.5">
-                    <div>
-                      <h3 className="font-heading text-2xl text-ink sm:text-[1.75rem]">{item.title}</h3>
-                      <p className="mt-1 text-[15px] leading-relaxed text-mutedInk">{item.caption}</p>
-                    </div>
-                    <span className="shrink-0 text-xs font-medium text-sage">
+                  <div className="mt-3.5 flex items-baseline justify-between gap-4 border-b border-ink/10 pb-3">
+                    <h3 className="font-heading text-2xl text-ink">{item.title}</h3>
+                    <span className="shrink-0 text-xs font-medium text-mutedInk">
                       {item.categoryLabel}
                     </span>
                   </div>
@@ -504,9 +490,9 @@ export function Portfolio() {
             <button
               type="button"
               onClick={() => setShowAll(true)}
-              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-sage px-7 py-3 text-sm font-medium text-silk transition-colors hover:bg-sageDark sm:w-auto"
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-espresso px-7 py-3 text-sm font-medium text-silk transition-colors hover:bg-espressoSoft sm:w-auto"
             >
-              View All {filteredItems.length} Celebrations &amp; Setups
+              View All {filteredItems.length} Celebrations
               <ArrowUpRight className="h-4 w-4" />
             </button>
           ) : activeFilter === 'all' && showAll ? (
@@ -515,7 +501,7 @@ export function Portfolio() {
               onClick={() => setShowAll(false)}
               className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-ink/20 px-6 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink"
             >
-              Show Featured Highlights
+              Show Highlights
               <ChevronUp className="h-4 w-4" />
             </button>
           ) : (
@@ -526,10 +512,10 @@ export function Portfolio() {
             href="https://www.instagram.com/eventmanagement.cn?igsh=Z3d3djlocGthNTI5"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-ink transition-colors hover:text-sage"
+            className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-ink transition-colors hover:text-brass"
           >
-            <Instagram className="h-4 w-4 text-sage" />
-            Follow @eventmanagement.cn on Instagram
+            <Instagram className="h-4 w-4 text-brass" />
+            @eventmanagement.cn
           </a>
         </div>
       </div>

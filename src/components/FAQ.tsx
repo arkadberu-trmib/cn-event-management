@@ -38,13 +38,13 @@ export function FAQ() {
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-14">
         <div className="lg:col-span-5">
           <MaskedHeadline
-            text="Everything Couples"
-            accentText="Ask Us."
-            accentClassName="italic text-sage"
+            text="Common"
+            accentText="Questions."
+            accentClassName="italic text-brass"
             className="font-heading text-4xl font-normal leading-tight text-ink sm:text-5xl"
           />
-          <p className="mt-4 max-w-sm text-base leading-relaxed text-mutedInk">
-            Straight answers on planning timelines, bundling coordination with emcee hosting, cultural ceremonies, and booking 2027 or 2028 dates.
+          <p className="mt-4 max-w-xs text-[15px] leading-relaxed text-mutedInk">
+            Planning timelines, bundling hosting, cultural traditions, and 2027/2028 dates.
           </p>
         </div>
 
@@ -57,7 +57,7 @@ export function FAQ() {
                   type="button"
                   onClick={() => setOpenIndex(isOpen ? null : i)}
                   aria-expanded={isOpen}
-                  className="flex min-h-[60px] w-full items-center justify-between gap-4 py-5 text-left transition-colors hover:text-sage"
+                  className="flex min-h-[60px] w-full items-center justify-between gap-4 py-5 text-left transition-colors hover:text-brass"
                 >
                   <span className="font-heading text-2xl leading-snug text-ink sm:text-[1.6rem]">
                     {item.q}

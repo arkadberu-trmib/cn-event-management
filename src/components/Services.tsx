@@ -228,15 +228,15 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
   return (
     <section id="services" className="atelier-twilight scroll-mt-20 py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
-        <div className="mb-12 flex flex-col justify-between gap-6 border-b border-silk/12 pb-8 lg:flex-row lg:items-end">
+        <div className="mb-12 flex flex-col justify-between gap-4 border-b border-silk/12 pb-8 lg:flex-row lg:items-end">
           <MaskedHeadline
-            text="Packages & Investment"
-            accentText="(CAD)."
+            text="Packages"
+            accentText="& Investment."
             accentClassName="italic text-champagne"
             className="font-heading text-4xl font-normal leading-tight text-silk sm:text-5xl lg:text-[3.75rem]"
           />
-          <p className="max-w-md text-base leading-relaxed text-silkMuted">
-            Transparent starting investment tailored around where you are in planning. Inspect deliverables below or compose your custom celebration suite.
+          <p className="text-sm text-silkMuted">
+            Transparent starting rates in CAD · Custom tailored on your discovery call.
           </p>
         </div>
 
@@ -396,11 +396,8 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
             <div className="space-y-6 lg:col-span-8">
               <div>
                 <h3 className="font-heading text-3xl text-silk sm:text-4xl">
-                  Compose Your Custom Celebration Suite
+                  Build Your Custom Suite
                 </h3>
-                <p className="mt-1.5 text-sm text-silkMuted">
-                  Combine your planning tier with Char&apos;s emcee hosting or venue decor setup to estimate your starting rate.
-                </p>
               </div>
 
               <div>

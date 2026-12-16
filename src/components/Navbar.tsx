@@ -3,10 +3,10 @@ import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const navItems = [
-  { label: 'Our Story', id: 'about' },
-  { label: 'Celebrations', id: 'portfolio' },
+  { label: 'Story', id: 'about' },
+  { label: 'Portfolio', id: 'portfolio' },
   { label: 'Packages', id: 'services' },
-  { label: 'Love Notes', id: 'testimonials' },
+  { label: 'Notes', id: 'testimonials' },
   { label: 'FAQ', id: 'faq' },
 ];
 
@@ -57,35 +57,35 @@ export function Navbar() {
       <header
         className={`fixed inset-x-0 top-0 z-50 bg-alabaster/95 backdrop-blur-md transition-all duration-300 ${
           scrolled
-            ? 'border-b border-ink/8 py-2.5 shadow-[0_4px_24px_rgba(28,25,23,0.05)]'
-            : 'border-b border-transparent py-4 md:py-5'
+            ? 'border-b border-ink/8 py-2.5 shadow-[0_4px_24px_rgba(27,23,20,0.05)]'
+            : 'border-b border-transparent py-3.5 md:py-4'
         }`}
       >
         <nav
           aria-label="Primary navigation"
-          className="mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-14"
+          className="mx-auto flex max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12"
         >
           <a
             href="#home"
-            className="inline-flex min-h-[44px] items-center gap-2.5 text-ink focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-sage"
+            className="inline-flex min-h-[44px] items-center gap-2.5 text-ink focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-brass"
           >
-            <span className="font-heading text-3xl font-normal italic tracking-tight text-ink sm:text-[2.05rem]">
+            <span className="font-heading text-3xl font-normal italic tracking-tight text-ink sm:text-[2rem]">
               C&amp;N
             </span>
-            <span className="hidden text-xs font-medium tracking-[0.14em] text-mutedInk uppercase sm:inline">
+            <span className="hidden text-[11px] font-medium tracking-[0.18em] text-mutedInk uppercase md:inline">
               Event Management
             </span>
           </a>
 
-          <ul className="hidden items-center gap-8 lg:flex">
+          <ul className="hidden items-center gap-9 lg:flex">
             {navItems.map((item) => {
               const isActive = activeSection === item.id;
               return (
                 <li key={item.id}>
                   <a
                     href={`#${item.id}`}
-                    className={`relative inline-flex min-h-[40px] items-center text-sm font-medium transition-colors ${
-                      isActive ? 'text-sage' : 'text-mutedInk hover:text-ink'
+                    className={`inline-flex min-h-[40px] items-center text-sm font-medium transition-colors ${
+                      isActive ? 'text-ink' : 'text-mutedInk hover:text-ink'
                     }`}
                   >
                     {item.label}
@@ -98,10 +98,10 @@ export function Navbar() {
           <div className="flex items-center gap-3">
             <a
               href="#quote"
-              className="hidden min-h-[42px] items-center gap-1.5 rounded-full bg-sage px-5 py-2 text-sm font-medium text-silk transition-colors hover:bg-sageDark sm:inline-flex"
+              className="hidden min-h-[40px] items-center gap-1.5 rounded-full border border-ink/20 bg-transparent px-5 py-1.5 text-sm font-medium text-ink transition-colors hover:border-espresso hover:bg-espresso hover:text-silk sm:inline-flex"
             >
-              Reserve Your Date
-              <ArrowUpRight className="h-4 w-4" />
+              Inquire
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
 
             <button
@@ -109,7 +109,7 @@ export function Navbar() {
               onClick={() => setIsOpen((prev) => !prev)}
               aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={isOpen}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink/15 bg-alabaster/90 text-ink transition-colors hover:border-ink/40 lg:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink/15 bg-alabaster text-ink transition-colors hover:border-ink/40 lg:hidden"
             >
               {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -138,7 +138,7 @@ export function Navbar() {
               className="fixed inset-x-4 top-20 z-50 rounded-2xl border border-ink/10 bg-alabaster p-6 shadow-2xl lg:hidden"
             >
               <div className="mb-3 border-b border-ink/10 pb-2 text-xs font-medium tracking-wide text-mutedInk">
-                Vancouver &amp; Lower Mainland · 2027 &amp; 2028
+                Vancouver · 2027 &amp; 2028
               </div>
               <div className="flex flex-col divide-y divide-ink/8">
                 {navItems.map((item) => (
@@ -147,7 +147,7 @@ export function Navbar() {
                     href={`#${item.id}`}
                     onClick={() => setIsOpen(false)}
                     className={`flex min-h-[48px] items-center justify-between text-base font-medium ${
-                      activeSection === item.id ? 'text-sage' : 'text-ink'
+                      activeSection === item.id ? 'text-brass' : 'text-ink'
                     }`}
                   >
                     <span>{item.label}</span>
@@ -158,9 +158,9 @@ export function Navbar() {
               <a
                 href="#quote"
                 onClick={() => setIsOpen(false)}
-                className="mt-5 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-sage px-6 py-3 text-sm font-medium text-silk transition-colors hover:bg-sageDark"
+                className="mt-5 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-espresso px-6 py-3 text-sm font-medium text-silk transition-colors hover:bg-espressoSoft"
               >
-                Request Custom Quote
+                Reserve Your Date
                 <ArrowUpRight className="h-4 w-4" />
               </a>
             </motion.div>
