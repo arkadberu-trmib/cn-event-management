@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, Compass, Mic, X } from 'lucide-react';
+import { MaskedHeadline } from './MaskedHeadline';
 
 type FounderKey = 'nina' | 'char';
 
@@ -70,24 +71,22 @@ export function About() {
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:px-14">
         {/* Left Editorial Double-Portrait Spread */}
         <div className="relative lg:col-span-6">
-          <div className="border border-brass/35 p-2.5 sm:p-3.5">
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-linen">
-              <picture className="block h-full w-full">
-                <source srcSet="/images/optimized/about-nina-char.webp" type="image/webp" />
-                <img
-                  src="/images/optimized/about-nina-char.jpg"
-                  alt="Nina and Char — Sisters and founders of C&N Event Management"
-                  width={1536}
-                  height={1024}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover object-center"
-                />
-              </picture>
-            </div>
+          <div className="relative aspect-[4/3] w-full overflow-hidden bg-linen">
+            <picture className="block h-full w-full">
+              <source srcSet="/images/optimized/about-nina-char.webp" type="image/webp" />
+              <img
+                src="/images/optimized/about-nina-char.jpg"
+                alt="Nina and Char — Sisters and founders of C&N Event Management"
+                width={1536}
+                height={1024}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover object-center"
+              />
+            </picture>
           </div>
 
-          <div className="mt-4 flex items-center gap-4 border border-ink/10 bg-linen/70 p-4 sm:ml-8 sm:-mt-8 sm:relative sm:z-10 sm:shadow-lg">
+          <div className="mt-4 flex items-center gap-4 bg-linen/90 p-4 sm:ml-8 sm:-mt-8 sm:relative sm:z-10 sm:max-w-md sm:shadow-[0_18px_40px_rgba(26,21,19,0.1)]">
             <img
               src="/images/gallery/sister_duo.jpg"
               alt="Nina and Char coordinating backstage together"
@@ -103,14 +102,16 @@ export function About() {
           </div>
         </div>
 
-        {/* Right Editorial Story + Role Dossiers */}
+        {/* Right Editorial Story + De-Boxified Hairline Columns */}
         <div className="lg:col-span-6">
           <p className="mb-3 text-xs font-medium tracking-[0.18em] text-brass uppercase">
             Our Story &amp; Pedigree
           </p>
-          <h2 className="font-heading text-4xl font-normal leading-tight text-ink sm:text-5xl lg:text-6xl">
-            Meet <span className="italic text-brass">Nina &amp; Char.</span>
-          </h2>
+          <MaskedHeadline
+            text="Meet"
+            accentText="Nina & Char."
+            className="font-heading text-4xl font-normal leading-tight text-ink sm:text-5xl lg:text-6xl"
+          />
 
           <div className="mt-5 space-y-4 text-base leading-relaxed text-mutedInk">
             <p>
@@ -121,8 +122,8 @@ export function About() {
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="flex flex-col justify-between border border-ink/15 bg-linen/45 p-5">
+          <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2">
+            <div className="flex flex-col justify-between border-t border-ink/15 pt-5">
               <div>
                 <div className="mb-2 flex items-center gap-2 text-brass">
                   <Compass className="h-4 w-4" />
@@ -145,7 +146,7 @@ export function About() {
               </button>
             </div>
 
-            <div className="flex flex-col justify-between border border-ink/15 bg-linen/45 p-5">
+            <div className="flex flex-col justify-between border-t border-ink/15 pt-5">
               <div>
                 <div className="mb-2 flex items-center gap-2 text-brass">
                   <Mic className="h-4 w-4" />

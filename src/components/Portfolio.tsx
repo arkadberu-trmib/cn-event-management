@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -12,6 +12,7 @@ import {
   Play,
   X,
 } from 'lucide-react';
+import { MaskedHeadline } from './MaskedHeadline';
 
 type PortfolioCategory = 'all' | 'weddings' | 'behind-the-scenes' | 'celebrations';
 
@@ -308,6 +309,20 @@ const PORTFOLIO_ITEMS: PortfolioItem[] = [
   },
 ];
 
+const CURATED_EXHIBITION_IDS = [
+  'janina-and-james',
+  'jonathan-and-mae',
+  'kristin-and-julia',
+  'decor-setup-collection',
+  'venice-and-kris',
+  'c-and-r',
+  'arrianne-and-kevin',
+] as const;
+
+const CURATED_EXHIBITION: PortfolioItem[] = CURATED_EXHIBITION_IDS.map((id) =>
+  PORTFOLIO_ITEMS.find((item) => item.id === id)
+).filter((item): item is PortfolioItem => Boolean(item));
+
 const FILTERS: { id: PortfolioCategory; label: string }[] = [
   { id: 'all', label: `All Moments (${PORTFOLIO_ITEMS.length})` },
   { id: 'weddings', label: `Weddings (${PORTFOLIO_ITEMS.filter((i) => i.category === 'weddings').length})` },
@@ -321,17 +336,39 @@ const FILTERS: { id: PortfolioCategory; label: string }[] = [
   },
 ];
 
+const PRINT_SHAPES = [
+  { widthClass: 'w-[34vw] max-w-[500px]', heightClass: 'h-[52vh] max-h-[520px]' },
+  { widthClass: 'w-[27vw] max-w-[400px]', heightClass: 'h-[58vh] max-h-[580px]' },
+  { widthClass: 'w-[38vw] max-w-[540px]', heightClass: 'h-[47vh] max-h-[470px]' },
+  { widthClass: 'w-[31vw] max-w-[460px]', heightClass: 'h-[55vh] max-h-[550px]' },
+  { widthClass: 'w-[34vw] max-w-[490px]', heightClass: 'h-[49vh] max-h-[490px]' },
+  { widthClass: 'w-[28vw] max-w-[410px]', heightClass: 'h-[56vh] max-h-[560px]' },
+  { widthClass: 'w-[36vw] max-w-[520px]', heightClass: 'h-[50vh] max-h-[500px]' },
+];
+
 export function Portfolio() {
+  const galleryRunwayRef = useRef<HTMLDivElement>(null);
+
   const [activeFilter, setActiveFilter] = useState<PortfolioCategory>('all');
-  const [showAll, setShowAll] = useState(false);
+  const [showArchive, setShowArchive] = useState(false);
+  const [lightboxList, setLightboxList] = useState<PortfolioItem[]>(PORTFOLIO_ITEMS);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [albumIndex, setAlbumIndex] = useState(0);
 
+  const { scrollYProgress } = useScroll({
+    target: galleryRunwayRef,
+    offset: ['start start', 'end end'],
+  });
+
+  const galleryX = useTransform(scrollYProgress, [0.04, 0.96], ['0%', '-58%']);
+  const progressScaleX = useTransform(scrollYProgress, [0.04, 0.96], [0.08, 1]);
+
   const filteredItems =
     activeFilter === 'all' ? PORTFOLIO_ITEMS : PORTFOLIO_ITEMS.filter((item) => item.category === activeFilter);
-  const visibleItems = showAll || activeFilter !== 'all' ? filteredItems : filteredItems.slice(0, 6);
-  const hiddenCount = filteredItems.length - visibleItems.length;
-  const activeItem = lightboxIndex !== null ? filteredItems[lightboxIndex] : null;
+  const archiveItems = showArchive || activeFilter !== 'all' ? filteredItems : filteredItems.slice(0, 6);
+  const hiddenCount = filteredItems.length - archiveItems.length;
+
+  const activeItem = lightboxIndex !== null ? lightboxList[lightboxIndex] : null;
   const activeAlbumPhoto = activeItem?.album ? activeItem.album[albumIndex] : null;
 
   useEffect(() => {
@@ -343,20 +380,20 @@ export function Portfolio() {
       if (e.key === 'Escape') {
         setLightboxIndex(null);
       } else if (e.key === 'ArrowRight') {
-        const current = filteredItems[lightboxIndex];
+        const current = lightboxList[lightboxIndex];
         if (current?.album) {
           setAlbumIndex((prev) => (prev + 1) % current.album!.length);
         } else {
           setAlbumIndex(0);
-          setLightboxIndex((prev) => (prev === null ? null : (prev + 1) % filteredItems.length));
+          setLightboxIndex((prev) => (prev === null ? null : (prev + 1) % lightboxList.length));
         }
       } else if (e.key === 'ArrowLeft') {
-        const current = filteredItems[lightboxIndex];
+        const current = lightboxList[lightboxIndex];
         if (current?.album) {
           setAlbumIndex((prev) => (prev === 0 ? current.album!.length - 1 : prev - 1));
         } else {
           setAlbumIndex(0);
-          setLightboxIndex((prev) => (prev === null ? null : (prev === 0 ? filteredItems.length - 1 : prev - 1)));
+          setLightboxIndex((prev) => (prev === null ? null : prev === 0 ? lightboxList.length - 1 : prev - 1));
         }
       }
     };
@@ -366,168 +403,318 @@ export function Portfolio() {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [lightboxIndex, filteredItems]);
+  }, [lightboxIndex, lightboxList]);
 
-  const openItem = (index: number) => {
+  const openFromList = (list: PortfolioItem[], index: number) => {
+    setLightboxList(list);
     setAlbumIndex(0);
     setLightboxIndex(index);
   };
 
+  const getCursorLabel = (item: PortfolioItem) => {
+    if (item.type === 'video') return 'Play Film';
+    if (item.album) return `${item.album.length} Looks`;
+    return 'View';
+  };
+
   return (
-    <section id="portfolio" className="scroll-mt-20 bg-ivory py-16 text-ink md:py-24">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
-        {/* Section Header */}
-        <div className="mb-10 flex flex-col justify-between gap-6 border-b border-ink/10 pb-8 md:mb-12 lg:flex-row lg:items-end">
-          <div>
-            <p className="mb-3 text-xs font-medium tracking-[0.18em] text-brass uppercase">
-              Curated Portfolio
-            </p>
-            <h2 className="font-heading text-4xl font-normal leading-tight text-ink sm:text-5xl lg:text-6xl">
-              Real Celebrations <span className="italic text-brass">&amp; Details.</span>
-            </h2>
+    <section id="portfolio" className="scroll-mt-20 border-t border-ink/10 bg-ivory text-ink">
+      {/* Desktop Pinned Horizontal "Paris Gallery" Walk (>= 1024px) */}
+      <div
+        ref={galleryRunwayRef}
+        className="relative hidden h-[270vh] lg:block"
+      >
+        <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
+          {/* Exhibition Top Placard */}
+          <div className="mx-auto mb-8 flex w-full max-w-7xl items-end justify-between gap-8 px-14">
+            <div>
+              <p className="mb-2 text-xs font-medium tracking-[0.18em] text-brass uppercase">
+                Curated Exhibition
+              </p>
+              <MaskedHeadline
+                text="Real Celebrations"
+                accentText="& Details."
+                className="font-heading text-5xl font-normal leading-tight text-ink xl:text-6xl"
+              />
+            </div>
+
+            <div className="flex max-w-sm flex-col items-end gap-3 text-right">
+              <p className="text-sm leading-relaxed text-mutedInk">
+                Every frame belongs to real Metro Vancouver couples and families celebrated with Nina &amp; Char.
+              </p>
+              <div className="flex items-center gap-3 text-xs tracking-[0.14em] text-mutedInk uppercase tabular-figures">
+                <span>Gallery Walk · 07 Highlights</span>
+                <span className="relative h-px w-24 overflow-hidden bg-ink/15">
+                  <motion.span
+                    style={{ scaleX: progressScaleX }}
+                    className="absolute inset-0 origin-left bg-brass"
+                  />
+                </span>
+              </div>
+            </div>
           </div>
-          <p className="max-w-md text-base leading-relaxed text-mutedInk">
-            Every photograph, ceremony aisle, and reception highlight below belongs to real Metro Vancouver couples and families celebrated with Nina and Char.
+
+          {/* Horizontal Translation Strip */}
+          <div className="w-full overflow-visible pl-14">
+            <motion.div style={{ x: galleryX }} className="flex w-max items-end gap-10 pr-24">
+              {CURATED_EXHIBITION.map((item, idx) => {
+                const shape = PRINT_SHAPES[idx % PRINT_SHAPES.length];
+                return (
+                  <article key={item.id} className={`group shrink-0 ${shape.widthClass}`}>
+                    <button
+                      type="button"
+                      data-cursor={getCursorLabel(item)}
+                      onClick={() => openFromList(CURATED_EXHIBITION, idx)}
+                      className="block w-full text-left focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-brass"
+                    >
+                      <div className={`relative w-full overflow-hidden bg-linen ${shape.heightClass}`}>
+                        {item.type === 'video' && item.videoSrc ? (
+                          <video
+                            src={item.videoSrc}
+                            poster={item.fallback}
+                            muted
+                            loop
+                            autoPlay
+                            playsInline
+                            className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+                          />
+                        ) : (
+                          <picture className="block h-full w-full">
+                            <source srcSet={item.webp} type="image/webp" />
+                            <img
+                              src={item.fallback}
+                              alt={`${item.title} — ${item.categoryLabel}`}
+                              loading="eager"
+                              decoding="async"
+                              className={`h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] ${
+                                item.objectPosition === 'center' ? 'object-center' : 'object-top'
+                              }`}
+                            />
+                          </picture>
+                        )}
+
+                        <span className="absolute right-3.5 bottom-3.5 flex h-10 w-10 items-center justify-center border border-silk/30 bg-obsidian/75 text-silk opacity-90 transition-colors group-hover:border-champagne group-hover:bg-brass">
+                          {item.type === 'video' ? (
+                            <Play className="h-4 w-4 fill-current" />
+                          ) : item.album ? (
+                            <Images className="h-4 w-4" />
+                          ) : (
+                            <Maximize2 className="h-4 w-4" />
+                          )}
+                        </span>
+                      </div>
+
+                      <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-ink/12 pt-3">
+                        <div className="flex items-baseline gap-3">
+                          <span className="text-xs font-medium text-brass tabular-figures">
+                            0{idx + 1}
+                          </span>
+                          <h3 className="font-heading text-2xl text-ink xl:text-[1.75rem]">
+                            {item.title}
+                          </h3>
+                        </div>
+                        <span className="shrink-0 text-xs text-mutedInk">
+                          {item.categoryLabel}
+                        </span>
+                      </div>
+                    </button>
+                  </article>
+                );
+              })}
+            </motion.div>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile & Tablet Horizontal Touch-Snap Reel (< 1024px — Zero Sticky Traps) */}
+      <div className="pt-16 pb-6 lg:hidden">
+        <div className="mb-8 px-5 sm:px-8">
+          <p className="mb-2 text-xs font-medium tracking-[0.18em] text-brass uppercase">
+            Curated Exhibition
+          </p>
+          <MaskedHeadline
+            text="Real Celebrations"
+            accentText="& Details."
+            className="font-heading text-4xl font-normal leading-tight text-ink sm:text-5xl"
+          />
+          <p className="mt-3 text-base leading-relaxed text-mutedInk">
+            Swipe sideways to walk through featured weddings and our 13-look decor collection.
           </p>
         </div>
 
-        {/* Category Filter Strip */}
-        <div
-          role="tablist"
-          aria-label="Filter gallery moments"
-          className="mb-10 flex flex-wrap gap-2.5"
-        >
-          {FILTERS.map((f) => {
-            const active = activeFilter === f.id;
-            return (
+        <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 sm:px-8">
+          {CURATED_EXHIBITION.map((item, idx) => (
+            <article key={item.id} className="w-[82vw] max-w-[360px] shrink-0 snap-center">
               <button
-                key={f.id}
                 type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => {
-                  setActiveFilter(f.id);
-                  setShowAll(false);
-                  setLightboxIndex(null);
-                }}
-                className={`min-h-[44px] border px-4 py-2 text-sm font-medium transition-colors ${
-                  active
-                    ? 'border-obsidian bg-obsidian text-silk'
-                    : 'border-ink/15 bg-transparent text-mutedInk hover:border-ink/40 hover:text-ink'
-                }`}
+                onClick={() => openFromList(CURATED_EXHIBITION, idx)}
+                className="block w-full text-left"
               >
-                {f.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Asymmetric Coffee-Table Exhibition Grid */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
-          {visibleItems.map((item, idx) => {
-            // Alternating editorial scale rhythm on desktop 12-col grid
-            const colSpan =
-              idx % 5 === 0
-                ? 'lg:col-span-7'
-                : idx % 5 === 1
-                  ? 'lg:col-span-5'
-                  : 'lg:col-span-4';
-
-            const aspectClass =
-              idx % 5 === 0
-                ? 'aspect-[16/11]'
-                : idx % 5 === 1
-                  ? 'aspect-[4/3]'
-                  : 'aspect-[4/5]';
-
-            return (
-              <motion.article
-                key={item.id}
-                className={`group border border-ink/10 bg-linen/45 transition-colors hover:border-brass/60 ${colSpan}`}
-              >
-                <button
-                  type="button"
-                  onClick={() => openItem(idx)}
-                  className="block w-full text-left focus-visible:outline focus-visible:outline-1 focus-visible:outline-brass"
-                >
-                  <div className={`relative w-full overflow-hidden bg-linen ${aspectClass}`}>
-                    {item.type === 'video' && item.videoSrc ? (
-                      <video
-                        src={item.videoSrc}
-                        poster={item.fallback}
-                        muted
-                        loop
-                        autoPlay
-                        playsInline
-                        className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+                <div className="relative aspect-[4/5] w-full overflow-hidden bg-linen">
+                  {item.type === 'video' && item.videoSrc ? (
+                    <video
+                      src={item.videoSrc}
+                      poster={item.fallback}
+                      muted
+                      loop
+                      autoPlay
+                      playsInline
+                      className="h-full w-full object-cover object-center"
+                    />
+                  ) : (
+                    <picture className="block h-full w-full">
+                      <source srcSet={item.webp} type="image/webp" />
+                      <img
+                        src={item.fallback}
+                        alt={`${item.title} — ${item.categoryLabel}`}
+                        loading={idx < 2 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        className={`h-full w-full object-cover ${
+                          item.objectPosition === 'center' ? 'object-center' : 'object-top'
+                        }`}
                       />
+                    </picture>
+                  )}
+
+                  <span className="absolute right-3 bottom-3 flex h-11 w-11 items-center justify-center border border-silk/30 bg-obsidian/80 text-silk">
+                    {item.type === 'video' ? (
+                      <Play className="h-4 w-4 fill-current" />
+                    ) : item.album ? (
+                      <Images className="h-4 w-4" />
                     ) : (
-                      <picture className="block h-full w-full">
-                        <source srcSet={item.webp} type="image/webp" />
-                        <img
-                          src={item.fallback}
-                          alt={`${item.title} — ${item.categoryLabel}`}
-                          loading={idx < 2 ? 'eager' : 'lazy'}
-                          decoding="async"
-                          className={`h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] ${
-                            item.objectPosition === 'center' ? 'object-center' : 'object-top'
-                          }`}
-                        />
-                      </picture>
+                      <Maximize2 className="h-4 w-4" />
                     )}
+                  </span>
+                </div>
 
-                    <div className="absolute top-3.5 left-3.5 flex items-center gap-2">
-                      <span className="border border-silk/25 bg-obsidian/75 px-3 py-1 text-xs font-medium text-silk backdrop-blur-sm">
-                        {item.categoryLabel}
-                      </span>
-                    </div>
+                <div className="mt-3 flex items-baseline justify-between gap-2 border-t border-ink/12 pt-2.5">
+                  <h3 className="font-heading text-2xl text-ink">{item.title}</h3>
+                  <span className="text-xs text-mutedInk">{item.categoryLabel}</span>
+                </div>
+              </button>
+            </article>
+          ))}
+        </div>
+      </div>
 
-                    <div className="absolute right-3.5 bottom-3.5 flex h-10 w-10 items-center justify-center border border-silk/30 bg-obsidian/80 text-silk transition-colors group-hover:border-champagne group-hover:bg-brass">
-                      {item.type === 'video' ? (
-                        <Play className="h-4 w-4 fill-current" />
-                      ) : item.type === 'album' ? (
-                        <Images className="h-4 w-4" />
-                      ) : (
-                        <Maximize2 className="h-4 w-4" />
-                      )}
-                    </div>
-                  </div>
+      {/* Complete 20-Moment Archive Index & Filters (All Devices) */}
+      <div className="mx-auto max-w-7xl px-5 pt-10 pb-16 sm:px-8 md:pb-24 lg:px-14 lg:pt-8">
+        <div className="mb-8 flex flex-col justify-between gap-5 border-t border-ink/10 pt-10 lg:flex-row lg:items-end">
+          <div>
+            <p className="text-xs font-medium tracking-[0.16em] text-brass uppercase">
+              Complete Visual Archive
+            </p>
+            <h3 className="mt-1 font-heading text-3xl text-ink sm:text-4xl">
+              Explore All {PORTFOLIO_ITEMS.length} Moments
+            </h3>
+          </div>
 
-                  <div className="p-5 sm:p-6">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <h3 className="font-heading text-2xl text-ink sm:text-3xl">{item.title}</h3>
-                      {item.album && (
-                        <span className="shrink-0 text-xs font-medium text-brass tabular-figures">
-                          {item.album.length} looks →
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-1.5 text-[15px] leading-relaxed text-mutedInk">{item.caption}</p>
-                  </div>
+          <div
+            role="tablist"
+            aria-label="Filter archive moments"
+            className="flex flex-wrap gap-2"
+          >
+            {FILTERS.map((f) => {
+              const active = activeFilter === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setActiveFilter(f.id);
+                    setShowArchive(false);
+                    setLightboxIndex(null);
+                  }}
+                  className={`min-h-[44px] border px-4 py-2 text-sm font-medium transition-colors ${
+                    active
+                      ? 'border-obsidian bg-obsidian text-silk'
+                      : 'border-ink/15 bg-transparent text-mutedInk hover:border-ink/40 hover:text-ink'
+                  }`}
+                >
+                  {f.label}
                 </button>
-              </motion.article>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
 
-        {/* Expand / Collapse + Instagram Footer */}
-        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-ink/10 pt-8 sm:flex-row">
+        {/* Borderless Archive Grid */}
+        <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {archiveItems.map((item, idx) => (
+            <article key={item.id} className="group">
+              <button
+                type="button"
+                data-cursor={getCursorLabel(item)}
+                onClick={() => openFromList(filteredItems, idx)}
+                className="block w-full text-left focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-brass"
+              >
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-linen">
+                  {item.type === 'video' && item.videoSrc ? (
+                    <video
+                      src={item.videoSrc}
+                      poster={item.fallback}
+                      muted
+                      loop
+                      autoPlay
+                      playsInline
+                      className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <picture className="block h-full w-full">
+                      <source srcSet={item.webp} type="image/webp" />
+                      <img
+                        src={item.fallback}
+                        alt={`${item.title} — ${item.categoryLabel}`}
+                        loading="lazy"
+                        decoding="async"
+                        className={`h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] ${
+                          item.objectPosition === 'center' ? 'object-center' : 'object-top'
+                        }`}
+                      />
+                    </picture>
+                  )}
+
+                  <span className="absolute top-3 left-3 border border-silk/20 bg-obsidian/70 px-2.5 py-1 text-xs font-medium text-silk backdrop-blur-sm">
+                    {item.categoryLabel}
+                  </span>
+                </div>
+
+                <div className="mt-3.5 border-b border-ink/12 pb-3.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h4 className="font-heading text-2xl text-ink">{item.title}</h4>
+                    {item.album && (
+                      <span className="shrink-0 text-xs font-medium text-brass tabular-figures">
+                        {item.album.length} looks →
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 text-[15px] leading-relaxed text-mutedInk">{item.caption}</p>
+                </div>
+              </button>
+            </article>
+          ))}
+        </div>
+
+        {/* Archive Toggle + Instagram Credit */}
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 pt-2 sm:flex-row">
           {hiddenCount > 0 ? (
             <button
               type="button"
-              onClick={() => setShowAll(true)}
+              onClick={() => setShowArchive(true)}
               className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 border border-obsidian bg-obsidian px-7 py-3 text-sm font-medium text-silk transition-colors hover:bg-velvet sm:w-auto"
             >
-              View Full Gallery ({filteredItems.length} Celebrations &amp; Setups)
+              View Full Archive ({filteredItems.length} Celebrations &amp; Setups)
               <ArrowUpRight className="h-4 w-4" />
             </button>
-          ) : activeFilter === 'all' && showAll ? (
+          ) : activeFilter === 'all' && showArchive ? (
             <button
               type="button"
-              onClick={() => setShowAll(false)}
+              onClick={() => setShowArchive(false)}
               className="inline-flex min-h-[44px] items-center gap-2 border border-ink/20 px-6 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink"
             >
-              Show Featured Highlights
+              Condense Archive
               <ChevronUp className="h-4 w-4" />
             </button>
           ) : (
@@ -627,7 +814,9 @@ export function Portfolio() {
                             setAlbumIndex((prev) => (prev === 0 ? activeItem.album!.length - 1 : prev - 1));
                           } else {
                             setAlbumIndex(0);
-                            setLightboxIndex((prev) => (prev === null ? null : (prev === 0 ? filteredItems.length - 1 : prev - 1)));
+                            setLightboxIndex((prev) =>
+                              prev === null ? null : prev === 0 ? lightboxList.length - 1 : prev - 1
+                            );
                           }
                         }}
                         className="absolute top-1/2 left-3 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-silk/25 bg-obsidian/80 text-silk transition-colors hover:border-champagne hover:text-champagne"
@@ -643,7 +832,7 @@ export function Portfolio() {
                             setAlbumIndex((prev) => (prev + 1) % activeItem.album!.length);
                           } else {
                             setAlbumIndex(0);
-                            setLightboxIndex((prev) => (prev === null ? null : (prev + 1) % filteredItems.length));
+                            setLightboxIndex((prev) => (prev === null ? null : (prev + 1) % lightboxList.length));
                           }
                         }}
                         className="absolute top-1/2 right-3 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-silk/25 bg-obsidian/80 text-silk transition-colors hover:border-champagne hover:text-champagne"

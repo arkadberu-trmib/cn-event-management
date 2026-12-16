@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, Check, ChevronDown } from 'lucide-react';
+import { MaskedHeadline } from './MaskedHeadline';
 
 export const SERVICE_LIST = [
   {
@@ -109,6 +110,88 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
   const activeMobileService =
     SERVICE_LIST.find((s) => s.id === activeMobileId) || SERVICE_LIST[0];
 
+  // Pointer-tracked warm champagne rim illumination across obsidian offerings & composer
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const fineHover = window.matchMedia('(pointer: fine) and (hover: hover)').matches;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!fineHover || reduceMotion) return;
+
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('.cn-flashlight-card'));
+    if (cards.length === 0) return;
+
+    const visibleCards = new Set<HTMLElement>(cards);
+    let pointer = { x: -9999, y: -9999, active: false };
+    let rafId = 0;
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const el = entry.target as HTMLElement;
+        if (entry.isIntersecting) visibleCards.add(el);
+        else {
+          visibleCards.delete(el);
+          el.dataset.flLit = 'false';
+        }
+      });
+    });
+    cards.forEach((c) => io.observe(c));
+
+    const updateCards = () => {
+      rafId = 0;
+      if (!pointer.active) {
+        visibleCards.forEach((c) => {
+          c.dataset.flLit = 'false';
+        });
+        return;
+      }
+
+      const radius = 260;
+      const rects = Array.from(visibleCards).map((el) => ({ el, rect: el.getBoundingClientRect() }));
+      rects.forEach(({ el, rect }) => {
+        const x = pointer.x - rect.left;
+        const y = pointer.y - rect.top;
+        const dx = Math.max(0, -x, x - rect.width);
+        const dy = Math.max(0, -y, y - rect.height);
+        const lit = Math.hypot(dx, dy) < radius;
+        el.dataset.flLit = lit ? 'true' : 'false';
+        if (lit) {
+          el.style.setProperty('--fl-x', `${x.toFixed(1)}px`);
+          el.style.setProperty('--fl-y', `${y.toFixed(1)}px`);
+        }
+      });
+    };
+
+    const scheduleUpdate = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateCards);
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      pointer = { x: e.clientX, y: e.clientY, active: true };
+      scheduleUpdate();
+    };
+
+    const onClear = () => {
+      pointer.active = false;
+      scheduleUpdate();
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    window.addEventListener('blur', onClear);
+    document.addEventListener('pointerleave', onClear);
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      io.disconnect();
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      window.removeEventListener('blur', onClear);
+      document.removeEventListener('pointerleave', onClear);
+    };
+  }, []);
+
   const toggleCard = (id: string) => {
     setExpandedCards((prev) => ({ ...prev, [id]: !prev[id] }));
   };
@@ -151,9 +234,12 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
             <p className="mb-3 text-xs font-medium tracking-[0.18em] text-champagne uppercase">
               Packages &amp; Investment
             </p>
-            <h2 className="font-heading text-4xl font-normal leading-tight text-silk sm:text-5xl lg:text-6xl">
-              Atelier Offerings <span className="italic text-champagne">(CAD).</span>
-            </h2>
+            <MaskedHeadline
+              text="Atelier Offerings"
+              accentText="(CAD)."
+              accentClassName="italic text-champagne"
+              className="font-heading text-4xl font-normal leading-tight text-silk sm:text-5xl lg:text-6xl"
+            />
           </div>
           <p className="max-w-md text-base leading-relaxed text-silkMuted">
             Transparent starting investment tailored around how far along your planning is. Inspect deliverables below or compose your custom celebration suite.
@@ -232,8 +318,12 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
           {SERVICE_LIST.map((service, idx) => {
             const open = !!expandedCards[service.id];
             return (
-              <div key={service.id} className="transition-colors hover:bg-velvet/55">
-                <div className="grid grid-cols-12 items-center gap-6 px-4 py-6 lg:px-6">
+              <div
+                key={service.id}
+                className="cn-flashlight-card flashlight-surface transition-colors hover:bg-velvet/45"
+              >
+                <span className="flashlight-overlay" aria-hidden="true" />
+                <div className="relative z-[2] grid grid-cols-12 items-center gap-6 px-4 py-6 lg:px-6">
                   <div className="col-span-5">
                     <div className="flex items-center gap-3">
                       <span className="text-xs font-medium text-champagne tabular-figures">
@@ -309,8 +399,9 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
         </div>
 
         {/* Interactive Celebration Suite Composer */}
-        <div className="border border-champagne/35 bg-velvet p-6 sm:p-8 lg:p-10">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+        <div className="cn-flashlight-card flashlight-surface border border-champagne/25 bg-velvet/90 p-6 sm:p-8 lg:p-10">
+          <span className="flashlight-overlay" aria-hidden="true" />
+          <div className="relative z-[2] grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
             <div className="space-y-6 lg:col-span-8">
               <div>
                 <p className="text-xs font-medium tracking-[0.16em] text-champagne uppercase">

@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import emailjs from '@emailjs/browser';
+import { MaskedHeadline } from './MaskedHeadline';
 
 const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
 const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
@@ -268,9 +269,11 @@ export function Testimonials() {
             <p className="mb-3 text-xs font-medium tracking-[0.18em] text-brass uppercase">
               Client Love Notes
             </p>
-            <h2 className="font-heading text-4xl font-normal leading-tight text-ink sm:text-5xl lg:text-6xl">
-              Words From <span className="italic text-brass">Our Couples.</span>
-            </h2>
+            <MaskedHeadline
+              text="Words From"
+              accentText="Our Couples."
+              className="font-heading text-4xl font-normal leading-tight text-ink sm:text-5xl lg:text-6xl"
+            />
           </div>
 
           <div className="flex items-center justify-between gap-4 sm:justify-end">
@@ -306,25 +309,33 @@ export function Testimonials() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.25, ease: 'easeOut' }}
-              className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+              className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-10"
             >
               {visibleTestimonials.map((item) => (
                 <article
                   key={item.author}
-                  className="flex flex-col justify-between border border-ink/10 bg-ivory p-7 transition-colors hover:border-brass/60"
+                  className="flex flex-col justify-between border-t border-ink/15 pt-7 transition-colors hover:border-brass"
                 >
                   <div>
-                    <div className="mb-4 flex items-center gap-1 text-brass">
-                      {Array.from({ length: 5 }).map((_, starIdx) => (
-                        <Star key={starIdx} className="h-3.5 w-3.5 fill-brass text-brass" />
-                      ))}
+                    <div className="mb-4 flex items-center justify-between">
+                      <span
+                        aria-hidden="true"
+                        className="font-heading text-4xl leading-none text-champagne/70 select-none"
+                      >
+                        &ldquo;
+                      </span>
+                      <div className="flex items-center gap-1 text-brass">
+                        {Array.from({ length: 5 }).map((_, starIdx) => (
+                          <Star key={starIdx} className="h-3.5 w-3.5 fill-brass text-brass" />
+                        ))}
+                      </div>
                     </div>
-                    <p className="font-heading text-2xl leading-snug text-ink italic">
-                      &ldquo;{item.excerpt}&rdquo;
+                    <p className="font-heading text-[1.7rem] leading-snug text-ink italic">
+                      {item.excerpt}
                     </p>
                   </div>
 
-                  <div className="mt-6 flex items-end justify-between border-t border-ink/10 pt-4">
+                  <div className="mt-7 flex items-end justify-between border-t border-ink/10 pt-4">
                     <div>
                       <p className="text-sm font-semibold text-ink">{item.author}</p>
                       <p className="text-xs text-mutedInk">{item.event}</p>

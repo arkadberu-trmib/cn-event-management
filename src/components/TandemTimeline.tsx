@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Compass, Mic } from 'lucide-react';
+import { MaskedHeadline } from './MaskedHeadline';
 
 interface DayChapter {
   id: string;
@@ -94,9 +95,12 @@ export function TandemTimeline() {
             <p className="mb-3 text-xs font-medium tracking-[0.18em] text-champagne uppercase">
               Anatomy of a Wedding Day
             </p>
-            <h2 className="font-heading text-4xl font-normal leading-tight text-silk sm:text-5xl lg:text-6xl">
-              Two Sisters. <span className="italic text-champagne">One Synchronized Pulse.</span>
-            </h2>
+            <MaskedHeadline
+              text="Two Sisters."
+              accentText="One Synchronized Pulse."
+              accentClassName="italic text-champagne"
+              className="font-heading text-4xl font-normal leading-tight text-silk sm:text-5xl lg:text-6xl"
+            />
           </div>
           <p className="max-w-md text-base leading-relaxed text-silkMuted">
             Most events stumble when the coordinator and the emcee work off separate playbooks. Tap any hour below to see how Nina and Char run backstage and stage side by side.
@@ -173,7 +177,7 @@ export function TandemTimeline() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.24, ease: 'easeOut' }}
-                className="border border-silk/15 bg-velvet"
+                className="border border-silk/10 bg-velvet/75"
               >
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-obsidian">
                   <picture className="block h-full w-full">

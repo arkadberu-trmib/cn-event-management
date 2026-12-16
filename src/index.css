@@ -84,4 +84,91 @@
     border-top-left-radius: 9999px;
     border-top-right-radius: 9999px;
   }
+
+  /* Pointer-tracked brushed champagne rim illumination (gradient-border-flashlight pattern) */
+  .flashlight-surface {
+    position: relative;
+  }
+
+  .flashlight-overlay {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.24s ease-out;
+    background: radial-gradient(
+      260px circle at var(--fl-x, -300px) var(--fl-y, -300px),
+      rgba(200, 160, 104, 0.085),
+      transparent 72%
+    );
+  }
+
+  .flashlight-overlay::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: radial-gradient(
+      260px circle at var(--fl-x, -300px) var(--fl-y, -300px),
+      rgba(200, 160, 104, 0.56),
+      rgba(200, 160, 104, 0.16) 45%,
+      transparent 74%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  .flashlight-surface[data-fl-lit='true'] > .flashlight-overlay {
+    opacity: 1;
+  }
+
+  /* Restraint brass hairline range slider for Daylight <-> Candlelight dimmer */
+  .maison-dimmer-range {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 1px;
+    background: rgba(140, 99, 44, 0.35);
+    outline: none;
+    cursor: pointer;
+  }
+
+  .maison-dimmer-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    border: 1.5px solid #c8a068;
+    background: #110e0d;
+    transition: transform 0.16s ease, background-color 0.16s ease;
+  }
+
+  .maison-dimmer-range::-webkit-slider-thumb:hover {
+    transform: scale(1.18);
+    background: #8c632c;
+  }
+
+  .maison-dimmer-range::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    border: 1.5px solid #c8a068;
+    background: #110e0d;
+  }
+
+  @media (hover: none), (prefers-reduced-motion: reduce), (forced-colors: active) {
+    .flashlight-overlay,
+    .flashlight-overlay::before {
+      display: none !important;
+    }
+  }
 }

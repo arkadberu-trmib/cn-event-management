@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { Navbar } from './components/Navbar';
+import { EditorialCursor } from './components/EditorialCursor';
 import { Hero } from './components/Hero';
 import { TandemTimeline } from './components/TandemTimeline';
+import { VelocityRibbon } from './components/VelocityRibbon';
+import { CurtainReveal } from './components/CurtainReveal';
 import { Portfolio } from './components/Portfolio';
 import { Services } from './components/Services';
 import { About } from './components/About';
@@ -41,11 +44,14 @@ function App() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-ivory font-body text-ink">
+      <EditorialCursor />
       <Navbar />
 
       <main>
         <Hero />
         <TandemTimeline />
+        <VelocityRibbon />
+        <CurtainReveal />
         <Portfolio />
         <Services
           onSelectService={handleSelectSingleService}
@@ -114,7 +120,7 @@ function App() {
               href="https://www.onin.studio/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-silkMuted transition-colors hover:text-champagne"
+              className="inline-flex min-h-[44px] items-center gap-1 text-silkMuted transition-colors hover:text-champagne"
             >
               Crafted by <span className="font-medium text-silk">ONIN Studio</span>
             </a>

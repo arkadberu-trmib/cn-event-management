@@ -68,7 +68,7 @@ export function Navbar() {
         >
           <a
             href="#home"
-            className="group inline-flex items-baseline gap-2.5 text-ink focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-brass"
+            className="group inline-flex min-h-[44px] items-center gap-2.5 text-ink focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-brass"
           >
             <span className="font-heading text-3xl font-normal italic tracking-tight text-ink sm:text-[2.1rem]">
               C&amp;N
