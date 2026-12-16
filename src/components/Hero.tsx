@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 
-const TOTAL_FRAMES = 71;
+const TOTAL_FRAMES = 48;
 const frameUrl = (index: number) =>
   `/images/hero-frames/frame-${String(index + 1).padStart(3, '0')}.webp`;
 
@@ -23,8 +23,8 @@ function drawCoverImage(
   canvasW: number,
   canvasH: number
 ) {
-  const imgW = img.naturalWidth || 1152;
-  const imgH = img.naturalHeight || 648;
+  const imgW = img.naturalWidth || 1920;
+  const imgH = img.naturalHeight || 1080;
   const imgRatio = imgW / imgH;
   const canvasRatio = canvasW / canvasH;
 
@@ -43,6 +43,8 @@ function drawCoverImage(
     offsetX = (canvasW - drawW) * 0.5;
   }
 
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
 }
 
@@ -291,8 +293,8 @@ function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
             <img
               src="/images/hero-frames/frame-001.webp"
               alt="Rustic floral ceremony arbor opening onto a sunlit wooden wedding banquet table in a Pacific Northwest orchard"
-              width={1152}
-              height={648}
+              width={1920}
+              height={1080}
               className="absolute inset-0 h-full w-full object-cover object-center"
             />
             {/* 60FPS Scroll-Scrubbed Google Flow Cinema Canvas */}
@@ -389,8 +391,8 @@ function HeroMobile({ onOpenInquiry }: HeroProps) {
             <img
               src="/images/hero-frames/frame-001.webp"
               alt="Rustic floral ceremony arbor opening onto a sunlit wooden wedding banquet table in a Pacific Northwest orchard"
-              width={1152}
-              height={648}
+              width={1920}
+              height={1080}
               className="h-full w-full object-cover object-center"
             />
           ) : (
