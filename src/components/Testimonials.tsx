@@ -262,30 +262,28 @@ export function Testimonials() {
   };
 
   return (
-    <section id="testimonials" className="scroll-mt-20 bg-linen py-16 text-ink md:py-24">
+    <section id="testimonials" className="scroll-mt-20 bg-linen py-20 text-ink md:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
-        <div className="mb-10 flex flex-col justify-between gap-6 border-b border-ink/10 pb-8 lg:flex-row lg:items-end">
+        <div className="mb-12 flex flex-col justify-between gap-6 border-b border-ink/10 pb-8 lg:flex-row lg:items-end">
           <div>
-            <p className="mb-3 text-xs font-medium tracking-[0.18em] text-brass uppercase">
-              Client Love Notes
-            </p>
             <MaskedHeadline
               text="Words From"
               accentText="Our Couples."
-              className="font-heading text-4xl font-normal leading-tight text-ink sm:text-5xl lg:text-6xl"
+              accentClassName="italic text-sage"
+              className="font-heading text-4xl font-normal leading-tight text-ink sm:text-5xl lg:text-[3.75rem]"
             />
           </div>
 
           <div className="flex items-center justify-between gap-4 sm:justify-end">
             <span className="text-sm font-medium text-mutedInk tabular-figures">
-              {startNum}–{endNum} of {testimonials.length}
+              {startNum}-{endNum} of {testimonials.length}
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => rotateTestimonials('left')}
                 aria-label="Previous love notes"
-                className="flex h-11 w-11 items-center justify-center border border-ink/20 bg-ivory text-ink transition-colors hover:border-ink"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-ink/15 bg-alabaster text-ink transition-colors hover:border-sage hover:text-sage"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
@@ -293,7 +291,7 @@ export function Testimonials() {
                 type="button"
                 onClick={() => rotateTestimonials('right')}
                 aria-label="Next love notes"
-                className="flex h-11 w-11 items-center justify-center border border-ink/20 bg-ivory text-ink transition-colors hover:border-ink"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-ink/15 bg-alabaster text-ink transition-colors hover:border-sage hover:text-sage"
               >
                 <ChevronRight className="h-5 w-5" />
               </button>
@@ -314,13 +312,13 @@ export function Testimonials() {
               {visibleTestimonials.map((item) => (
                 <article
                   key={item.author}
-                  className="flex flex-col justify-between border-t border-ink/15 pt-7 transition-colors hover:border-brass"
+                  className="flex flex-col justify-between border-t border-ink/12 pt-7 transition-colors hover:border-sage"
                 >
                   <div>
                     <div className="mb-4 flex items-center justify-between">
                       <span
                         aria-hidden="true"
-                        className="font-heading text-4xl leading-none text-champagne/70 select-none"
+                        className="font-heading text-4xl leading-none text-sage/60 select-none"
                       >
                         &ldquo;
                       </span>
@@ -330,7 +328,7 @@ export function Testimonials() {
                         ))}
                       </div>
                     </div>
-                    <p className="font-heading text-[1.7rem] leading-snug text-ink italic">
+                    <p className="font-heading text-[1.65rem] leading-snug text-ink italic">
                       {item.excerpt}
                     </p>
                   </div>
@@ -343,7 +341,7 @@ export function Testimonials() {
                     <button
                       type="button"
                       onClick={() => setSelectedTestimonial(item)}
-                      className="inline-flex min-h-[44px] items-center gap-1 text-xs font-medium text-brass hover:underline"
+                      className="inline-flex min-h-[44px] items-center gap-1 text-xs font-medium text-sage transition-colors hover:text-sageDark"
                     >
                       Read full note
                       <ArrowUpRight className="h-3.5 w-3.5" />
@@ -355,14 +353,14 @@ export function Testimonials() {
           </AnimatePresence>
         </div>
 
-        <div className="mt-10 flex justify-center">
+        <div className="mt-12 flex justify-center">
           <button
             type="button"
             onClick={() => {
               modalOpenedAtRef.current = Date.now();
               setIsOpen(true);
             }}
-            className="inline-flex min-h-[48px] items-center gap-2 border border-obsidian bg-transparent px-7 py-3 text-sm font-medium text-ink transition-colors hover:bg-obsidian hover:text-silk"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-ink/20 bg-alabaster px-7 py-3 text-sm font-medium text-ink transition-colors hover:border-sage hover:bg-sage hover:text-silk"
           >
             Celebrated With Us? Share Your Experience
             <ArrowUpRight className="h-4 w-4" />

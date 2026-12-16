@@ -151,18 +151,18 @@ export function Contact({
   };
 
   return (
-    <section id="quote" className="maison-dark scroll-mt-20 py-16 md:py-24">
+    <section id="quote" className="atelier-twilight scroll-mt-20 py-20 md:py-28">
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
-        <div className="border border-champagne/30 bg-velvet p-6 sm:p-10 md:p-14">
-          <div className="mb-10 border-b border-silk/15 pb-8 text-center">
+        <div className="rounded-xl border border-champagne/25 bg-velvet p-6 sm:p-10 md:p-14">
+          <div className="mb-10 border-b border-silk/12 pb-8 text-center">
             <p className="mb-3 text-xs font-medium tracking-[0.18em] text-champagne uppercase">
-              Now Booking 2027 / 2028
+              Now Booking 2027 &amp; 2028
             </p>
             <h2 className="font-heading text-4xl font-normal leading-tight text-silk sm:text-5xl lg:text-6xl">
               Reserve Your <span className="italic text-champagne">Consultation.</span>
             </h2>
             <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-silkMuted">
-              Share your event vision and target dates below. Nina and Char reply personally within 24 to 48 hours to confirm availability and prepare a transparent custom proposal.
+              Share your celebration vision and target dates below. Nina and Char reply personally within 24 to 48 hours to confirm availability and prepare a transparent custom proposal.
             </p>
             <a
               href={`mailto:${TO_EMAIL}`}
@@ -235,7 +235,7 @@ export function Contact({
                         key={service.id}
                         type="button"
                         onClick={() => onToggleService(service.title)}
-                        className={`inline-flex min-h-[44px] items-center gap-1.5 border px-4 py-2 text-xs font-medium transition-colors ${
+                        className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-medium transition-colors ${
                           active
                             ? 'border-champagne bg-champagne text-obsidian'
                             : 'border-silk/20 bg-obsidian/70 text-silk/85 hover:border-silk/45'
@@ -266,7 +266,7 @@ export function Contact({
                     required
                     maxLength={120}
                     autoComplete="name"
-                    className="w-full border border-silk/20 bg-obsidian px-4 py-3 text-silk placeholder-silkMuted/60 focus:border-champagne focus:outline-none"
+                    className="w-full border border-silk/20 bg-obsidian px-4 py-3 text-base text-silk placeholder-silkMuted/60 focus:border-champagne focus:outline-none"
                     placeholder="Jane Doe"
                   />
                 </div>
@@ -282,7 +282,7 @@ export function Contact({
                     required
                     maxLength={180}
                     autoComplete="email"
-                    className="w-full border border-silk/20 bg-obsidian px-4 py-3 text-silk placeholder-silkMuted/60 focus:border-champagne focus:outline-none"
+                    className="w-full border border-silk/20 bg-obsidian px-4 py-3 text-base text-silk placeholder-silkMuted/60 focus:border-champagne focus:outline-none"
                     placeholder="jane@example.com"
                   />
                 </div>
@@ -298,7 +298,7 @@ export function Contact({
                       id="type"
                       value={form.type}
                       onChange={handleChange}
-                      className="w-full appearance-none border border-silk/20 bg-obsidian px-4 py-3 pr-10 text-silk focus:border-champagne focus:outline-none"
+                      className="w-full appearance-none border border-silk/20 bg-obsidian px-4 py-3 pr-10 text-base text-silk focus:border-champagne focus:outline-none"
                     >
                       <option value="Wedding">Wedding</option>
                       <option value="Birthday / Debut">Birthday / Debut</option>
@@ -320,7 +320,7 @@ export function Contact({
                     value={form.date}
                     onChange={handleChange}
                     maxLength={80}
-                    className="w-full border border-silk/20 bg-obsidian px-4 py-3 text-silk placeholder-silkMuted/60 focus:border-champagne focus:outline-none"
+                    className="w-full border border-silk/20 bg-obsidian px-4 py-3 text-base text-silk placeholder-silkMuted/60 focus:border-champagne focus:outline-none"
                     placeholder="e.g., Fall 2027 or Oct 16, 2027"
                   />
                 </div>
@@ -337,7 +337,7 @@ export function Contact({
                     value={form.location}
                     onChange={handleChange}
                     maxLength={160}
-                    className="w-full border border-silk/20 bg-obsidian px-4 py-3 text-silk placeholder-silkMuted/60 focus:border-champagne focus:outline-none"
+                    className="w-full border border-silk/20 bg-obsidian px-4 py-3 text-base text-silk placeholder-silkMuted/60 focus:border-champagne focus:outline-none"
                     placeholder="Venue name or city"
                   />
                 </div>
@@ -350,7 +350,7 @@ export function Contact({
                       id="guests"
                       value={form.guests}
                       onChange={handleChange}
-                      className="w-full appearance-none border border-silk/20 bg-obsidian px-4 py-3 pr-10 text-silk focus:border-champagne focus:outline-none"
+                      className="w-full appearance-none border border-silk/20 bg-obsidian px-4 py-3 pr-10 text-base text-silk focus:border-champagne focus:outline-none"
                     >
                       <option value="Not sure yet">Not sure yet</option>
                       <option value="Under 50 guests">Under 50 guests</option>
@@ -374,7 +374,7 @@ export function Contact({
                   required
                   maxLength={3000}
                   rows={4}
-                  className="w-full resize-none border border-silk/20 bg-obsidian px-4 py-3 text-silk placeholder-silkMuted/60 focus:border-champagne focus:outline-none"
+                  className="w-full resize-none border border-silk/20 bg-obsidian px-4 py-3 text-base text-silk placeholder-silkMuted/60 focus:border-champagne focus:outline-none"
                   placeholder="Share your vision, cultural traditions, vibe, or any questions you have..."
                 />
               </div>
@@ -390,7 +390,7 @@ export function Contact({
                 <button
                   type="submit"
                   disabled={formState === 'loading'}
-                  className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 bg-champagne px-10 py-3.5 text-sm font-medium text-obsidian transition-colors hover:bg-ivory disabled:cursor-not-allowed disabled:opacity-50 md:w-auto"
+                  className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-champagne px-10 py-3.5 text-sm font-medium text-obsidian transition-colors hover:bg-alabaster disabled:cursor-not-allowed disabled:opacity-50 md:w-auto"
                 >
                   {formState === 'loading' ? (
                     <>

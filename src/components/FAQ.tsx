@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
+import { MaskedHeadline } from './MaskedHeadline';
 
 const faqs = [
   {
@@ -33,18 +34,21 @@ export function FAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="scroll-mt-20 bg-ivory py-16 text-ink md:py-24">
-      <div className="mx-auto max-w-4xl px-5 sm:px-8">
-        <div className="mb-10 border-b border-ink/10 pb-8 md:mb-12">
-          <p className="mb-3 text-xs font-medium tracking-[0.18em] text-brass uppercase">
-            Common Questions
+    <section id="faq" className="scroll-mt-20 bg-alabaster py-20 text-ink md:py-28">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-14">
+        <div className="lg:col-span-5">
+          <MaskedHeadline
+            text="Everything Couples"
+            accentText="Ask Us."
+            accentClassName="italic text-sage"
+            className="font-heading text-4xl font-normal leading-tight text-ink sm:text-5xl"
+          />
+          <p className="mt-4 max-w-sm text-base leading-relaxed text-mutedInk">
+            Straight answers on planning timelines, bundling coordination with emcee hosting, cultural ceremonies, and booking 2027 or 2028 dates.
           </p>
-          <h2 className="font-heading text-4xl font-normal leading-tight text-ink sm:text-5xl">
-            Everything Couples <span className="italic text-brass">Ask Us.</span>
-          </h2>
         </div>
 
-        <div className="divide-y divide-ink/10 border-b border-ink/10">
+        <div className="divide-y divide-ink/10 border-y border-ink/10 lg:col-span-7">
           {faqs.map((item, i) => {
             const isOpen = openIndex === i;
             return (
@@ -53,12 +57,12 @@ export function FAQ() {
                   type="button"
                   onClick={() => setOpenIndex(isOpen ? null : i)}
                   aria-expanded={isOpen}
-                  className="flex min-h-[60px] w-full items-center justify-between gap-4 py-5 text-left transition-colors hover:text-brass"
+                  className="flex min-h-[60px] w-full items-center justify-between gap-4 py-5 text-left transition-colors hover:text-sage"
                 >
-                  <span className="font-heading text-2xl leading-snug text-ink sm:text-[1.65rem]">
+                  <span className="font-heading text-2xl leading-snug text-ink sm:text-[1.6rem]">
                     {item.q}
                   </span>
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-ink/15 text-ink">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink">
                     <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
                   </span>
                 </button>

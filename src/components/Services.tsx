@@ -44,7 +44,7 @@ export const SERVICE_LIST = [
     price: 1000,
     priceLabel: 'Starting at $1,000',
     includes: [
-      'Pre-wedding handover meeting & timeline polish (4–6 weeks out)',
+      'Pre-wedding handover meeting & timeline polish (4-6 weeks out)',
       'Final confirmations with all booked vendors',
       'Ceremony rehearsal coordination & cue management',
       'Full on-site management from setup through grand exit',
@@ -110,7 +110,6 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
   const activeMobileService =
     SERVICE_LIST.find((s) => s.id === activeMobileId) || SERVICE_LIST[0];
 
-  // Pointer-tracked warm champagne rim illumination across obsidian offerings & composer
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const fineHover = window.matchMedia('(pointer: fine) and (hover: hover)').matches;
@@ -227,27 +226,22 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
   };
 
   return (
-    <section id="services" className="maison-dark scroll-mt-20 py-16 md:py-24">
+    <section id="services" className="atelier-twilight scroll-mt-20 py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
-        <div className="mb-10 flex flex-col justify-between gap-6 border-b border-silk/15 pb-8 md:mb-14 lg:flex-row lg:items-end">
-          <div>
-            <p className="mb-3 text-xs font-medium tracking-[0.18em] text-champagne uppercase">
-              Packages &amp; Investment
-            </p>
-            <MaskedHeadline
-              text="Atelier Offerings"
-              accentText="(CAD)."
-              accentClassName="italic text-champagne"
-              className="font-heading text-4xl font-normal leading-tight text-silk sm:text-5xl lg:text-6xl"
-            />
-          </div>
+        <div className="mb-12 flex flex-col justify-between gap-6 border-b border-silk/12 pb-8 lg:flex-row lg:items-end">
+          <MaskedHeadline
+            text="Packages & Investment"
+            accentText="(CAD)."
+            accentClassName="italic text-champagne"
+            className="font-heading text-4xl font-normal leading-tight text-silk sm:text-5xl lg:text-[3.75rem]"
+          />
           <p className="max-w-md text-base leading-relaxed text-silkMuted">
-            Transparent starting investment tailored around how far along your planning is. Inspect deliverables below or compose your custom celebration suite.
+            Transparent starting investment tailored around where you are in planning. Inspect deliverables below or compose your custom celebration suite.
           </p>
         </div>
 
         {/* Mobile Adaptive Tier Switcher (< 768px) */}
-        <div className="mb-10 space-y-4 md:hidden">
+        <div className="mb-12 space-y-4 md:hidden">
           <div role="tablist" aria-label="Event packages" className="grid grid-cols-2 gap-2">
             {SERVICE_LIST.map((service, idx) => {
               const isActive = service.id === activeMobileService.id;
@@ -259,12 +253,12 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveMobileId(service.id)}
-                  className={`flex min-h-[48px] items-center justify-center border px-3 py-2 text-center text-sm font-medium transition-colors ${
+                  className={`flex min-h-[48px] items-center justify-center rounded-lg border px-3 py-2 text-center text-sm font-medium transition-colors ${
                     spanLast ? 'col-span-2' : ''
                   } ${
                     isActive
                       ? 'border-champagne bg-champagne text-obsidian'
-                      : 'border-silk/20 bg-velvet text-silk/85'
+                      : 'border-silk/15 bg-velvet text-silk/85'
                   }`}
                 >
                   {service.title}
@@ -273,20 +267,20 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
             })}
           </div>
 
-          <div className="border border-silk/20 bg-velvet p-6">
+          <div className="rounded-xl border border-silk/15 bg-velvet p-6">
             <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="text-xs font-medium tracking-[0.14em] text-champagne uppercase">
+              <span className="text-xs font-medium tracking-[0.12em] text-champagne uppercase">
                 {activeMobileService.category}
               </span>
               {activeMobileService.badge && (
-                <span className="border border-champagne/40 px-2.5 py-0.5 text-xs text-champagne">
+                <span className="rounded-full border border-champagne/40 px-2.5 py-0.5 text-xs text-champagne">
                   {activeMobileService.badge}
                 </span>
               )}
             </div>
             <h3 className="font-heading text-3xl text-silk">{activeMobileService.title}</h3>
             <p className="mt-2 text-[15px] leading-relaxed text-silkMuted">{activeMobileService.description}</p>
-            <ul className="mt-4 space-y-2 border-t border-silk/15 pt-4 text-sm text-silk/90">
+            <ul className="mt-4 space-y-2 border-t border-silk/12 pt-4 text-sm text-silk/90">
               {activeMobileService.includes.map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
                   <Check className="mt-1 h-4 w-4 shrink-0 text-champagne" />
@@ -294,7 +288,7 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
                 </li>
               ))}
             </ul>
-            <div className="mt-5 flex flex-col gap-3 border-t border-silk/15 pt-4">
+            <div className="mt-5 flex flex-col gap-3 border-t border-silk/12 pt-4">
               <div className="flex items-baseline justify-between">
                 <span className="text-xs text-silkMuted uppercase">Starting Investment</span>
                 <span className="font-heading text-2xl text-champagne tabular-figures">
@@ -304,7 +298,7 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
               <button
                 type="button"
                 onClick={() => handleInquireSingle(activeMobileService.title)}
-                className="flex min-h-[48px] w-full items-center justify-center gap-2 bg-champagne px-5 py-3 text-sm font-medium text-obsidian"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-champagne px-5 py-3 text-sm font-medium text-obsidian"
               >
                 Inquire About {activeMobileService.title}
                 <ArrowUpRight className="h-4 w-4" />
@@ -313,9 +307,9 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
           </div>
         </div>
 
-        {/* Desktop Atelier Ledger (>= 768px) */}
-        <div className="mb-14 hidden divide-y divide-silk/15 border-y border-silk/15 md:block">
-          {SERVICE_LIST.map((service, idx) => {
+        {/* Desktop Editorial Package Ledger (>= 768px) */}
+        <div className="mb-14 hidden divide-y divide-silk/12 border-y border-silk/12 md:block">
+          {SERVICE_LIST.map((service) => {
             const open = !!expandedCards[service.id];
             return (
               <div
@@ -326,14 +320,11 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
                 <div className="relative z-[2] grid grid-cols-12 items-center gap-6 px-4 py-6 lg:px-6">
                   <div className="col-span-5">
                     <div className="flex items-center gap-3">
-                      <span className="text-xs font-medium text-champagne tabular-figures">
-                        0{idx + 1}
-                      </span>
-                      <span className="text-xs tracking-[0.14em] text-silkMuted uppercase">
+                      <span className="text-xs tracking-[0.12em] text-silkMuted uppercase">
                         {service.category}
                       </span>
                       {service.badge && (
-                        <span className="border border-champagne/40 px-2 py-0.5 text-xs text-champagne">
+                        <span className="rounded-full border border-champagne/40 px-2.5 py-0.5 text-xs text-champagne">
                           {service.badge}
                         </span>
                       )}
@@ -354,7 +345,7 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
                       onClick={() => toggleCard(service.id)}
                       aria-expanded={open}
                       aria-label={`Toggle details for ${service.title}`}
-                      className="flex h-10 w-10 items-center justify-center border border-silk/20 text-silk transition-colors hover:border-champagne hover:text-champagne"
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-silk/20 text-silk transition-colors hover:border-champagne hover:text-champagne"
                     >
                       <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
                     </button>
@@ -368,7 +359,7 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
                       animate={{ height: 'auto', opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.24, ease: 'easeOut' }}
-                      className="overflow-hidden border-t border-silk/10 bg-velvet/70"
+                      className="overflow-hidden border-t border-silk/10 bg-velvet/60"
                     >
                       <div className="grid grid-cols-12 items-center gap-6 px-6 py-6">
                         <ul className="col-span-8 grid grid-cols-2 gap-x-8 gap-y-2.5 text-sm text-silk/90">
@@ -383,7 +374,7 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
                           <button
                             type="button"
                             onClick={() => handleInquireSingle(service.title)}
-                            className="inline-flex min-h-[44px] items-center gap-2 border border-champagne px-5 py-2.5 text-sm font-medium text-champagne transition-colors hover:bg-champagne hover:text-obsidian"
+                            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-champagne px-5 py-2.5 text-sm font-medium text-champagne transition-colors hover:bg-champagne hover:text-obsidian"
                           >
                             Select {service.title}
                             <ArrowUpRight className="h-4 w-4" />
@@ -399,22 +390,22 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
         </div>
 
         {/* Interactive Celebration Suite Composer */}
-        <div className="cn-flashlight-card flashlight-surface border border-champagne/25 bg-velvet/90 p-6 sm:p-8 lg:p-10">
+        <div className="cn-flashlight-card flashlight-surface rounded-xl border border-champagne/25 bg-velvet/85 p-6 sm:p-8 lg:p-10">
           <span className="flashlight-overlay" aria-hidden="true" />
           <div className="relative z-[2] grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
             <div className="space-y-6 lg:col-span-8">
               <div>
-                <p className="text-xs font-medium tracking-[0.16em] text-champagne uppercase">
-                  Celebration Suite Composer
-                </p>
-                <h3 className="mt-1 font-heading text-3xl text-silk sm:text-4xl">
-                  Build Your Custom C&amp;N Package
+                <h3 className="font-heading text-3xl text-silk sm:text-4xl">
+                  Compose Your Custom Celebration Suite
                 </h3>
+                <p className="mt-1.5 text-sm text-silkMuted">
+                  Combine your planning tier with Char&apos;s emcee hosting or venue decor setup to estimate your starting rate.
+                </p>
               </div>
 
               <div>
                 <p className="mb-2.5 text-sm font-medium text-silk/90">
-                  1. Choose Core Planning Level
+                  Core Planning Level
                 </p>
                 <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                   {BASE_TIERS.map((tier) => {
@@ -424,10 +415,10 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
                         key={tier.id}
                         type="button"
                         onClick={() => setSelectedBaseId(tier.id)}
-                        className={`min-h-[56px] border p-3 text-left transition-colors ${
+                        className={`min-h-[56px] rounded-lg border p-3 text-left transition-colors ${
                           active
                             ? 'border-champagne bg-champagne text-obsidian'
-                            : 'border-silk/15 bg-obsidian/60 text-silk hover:border-silk/40'
+                            : 'border-silk/15 bg-obsidian/55 text-silk hover:border-silk/35'
                         }`}
                       >
                         <p className="text-sm font-medium">{tier.shortTitle}</p>
@@ -446,7 +437,7 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
 
               <div>
                 <p className="mb-2.5 text-sm font-medium text-silk/90">
-                  2. Bundle Add-On Specialties
+                  Add-On Specialties
                 </p>
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   {ADDONS.map((addon) => {
@@ -456,7 +447,7 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
                         key={addon.id}
                         type="button"
                         onClick={() => toggleAddon(addon.id)}
-                        className={`flex min-h-[54px] items-center justify-between border px-4 py-3 text-left transition-colors ${
+                        className={`flex min-h-[54px] items-center justify-between rounded-lg border px-4 py-3 text-left transition-colors ${
                           checked
                             ? 'border-champagne bg-obsidian text-silk'
                             : 'border-silk/15 bg-obsidian/40 text-silkMuted hover:border-silk/35 hover:text-silk'
@@ -467,7 +458,7 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
                           <p className="text-xs text-silkMuted">{addon.sub}</p>
                         </div>
                         <span
-                          className={`flex h-6 w-6 items-center justify-center border ${
+                          className={`flex h-6 w-6 items-center justify-center rounded border ${
                             checked ? 'border-champagne bg-champagne text-obsidian' : 'border-silk/30'
                           }`}
                         >
@@ -480,10 +471,10 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
               </div>
             </div>
 
-            <div className="flex flex-col justify-between border border-silk/15 bg-obsidian p-6 lg:col-span-4 lg:p-7">
+            <div className="flex flex-col justify-between rounded-lg border border-silk/12 bg-obsidian p-6 lg:col-span-4 lg:p-7">
               <div>
                 <p className="text-xs font-medium tracking-[0.14em] text-champagne uppercase">
-                  Estimated Starting Investment
+                  Estimated Starting Rate
                 </p>
                 <p className="mt-3 font-heading text-5xl text-silk tabular-figures">
                   ${estimatedTotal.toLocaleString()}
@@ -500,7 +491,7 @@ export function Services({ onSelectService, onApplyBundle }: ServicesProps) {
                 type="button"
                 disabled={pickedLabels.length === 0}
                 onClick={handleInquireBundle}
-                className="mt-6 flex min-h-[48px] w-full items-center justify-center gap-2 bg-champagne px-5 py-3 text-sm font-medium text-obsidian transition-colors hover:bg-ivory disabled:cursor-not-allowed disabled:opacity-45"
+                className="mt-6 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-champagne px-5 py-3 text-sm font-medium text-obsidian transition-colors hover:bg-alabaster disabled:cursor-not-allowed disabled:opacity-45"
               >
                 Attach Suite to Quote
                 <ArrowUpRight className="h-4 w-4" />

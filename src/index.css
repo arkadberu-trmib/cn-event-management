@@ -4,30 +4,31 @@
 
 @layer base {
   :root {
-    --maison-ivory: #f6f2ec;
-    --maison-linen: #ede6dc;
-    --maison-obsidian: #110e0d;
-    --maison-velvet: #191412;
-    --maison-ink: #1a1513;
-    --maison-muted: #5c514b;
-    --maison-brass: #8c632c;
-    --maison-champagne: #c8a068;
-    --maison-silk: #f5efe8;
+    --atelier-alabaster: #f7f4ef;
+    --atelier-linen: #efeae1;
+    --atelier-sage: #4e6347;
+    --atelier-obsidian: #151311;
+    --atelier-velvet: #1e1b18;
+    --atelier-ink: #1c1917;
+    --atelier-muted: #5c554f;
+    --atelier-brass: #946f3b;
+    --atelier-champagne: #c8a46e;
+    --atelier-silk: #f7f4ef;
   }
 
   html {
     min-height: 100%;
-    background-color: var(--maison-ivory);
-    color: var(--maison-ink);
+    background-color: var(--atelier-alabaster);
+    color: var(--atelier-ink);
     scroll-behavior: smooth;
     overflow-x: clip;
   }
 
   body {
     font-family: 'Google Sans Flex', system-ui, sans-serif;
-    font-variation-settings: 'ROND' 18, 'GRAD' 0;
-    background-color: var(--maison-ivory);
-    color: var(--maison-ink);
+    font-variation-settings: 'ROND' 14, 'GRAD' 0;
+    background-color: var(--atelier-alabaster);
+    color: var(--atelier-ink);
     min-height: 100%;
     margin: 0;
     padding: 0;
@@ -40,11 +41,11 @@
     min-height: 100%;
   }
 
-  /* Optical Grade uplift on obsidian evening chapters */
-  .maison-dark {
-    background-color: var(--maison-obsidian);
-    color: var(--maison-silk);
-    font-variation-settings: 'GRAD' 28, 'ROND' 18;
+  /* Optical Grade uplift on the single evening Packages / Inquiry chapter */
+  .atelier-twilight {
+    background-color: var(--atelier-obsidian);
+    color: var(--atelier-silk);
+    font-variation-settings: 'GRAD' 24, 'ROND' 14;
   }
 
   .tabular-figures {
@@ -58,7 +59,6 @@
       overscroll-behavior-y: none;
     }
 
-    /* ONIN Mobile Craft typography & iOS Safari input floor */
     .text-\[10px\],
     .text-\[11px\] {
       font-size: 0.75rem !important;
@@ -80,12 +80,12 @@
 }
 
 @layer utilities {
-  .maison-arch {
+  .atelier-arch {
     border-top-left-radius: 9999px;
     border-top-right-radius: 9999px;
   }
 
-  /* Pointer-tracked brushed champagne rim illumination (gradient-border-flashlight pattern) */
+  /* Restraint brushed-champagne pointer illumination strictly on dark Atelier offerings */
   .flashlight-surface {
     position: relative;
   }
@@ -100,7 +100,7 @@
     transition: opacity 0.24s ease-out;
     background: radial-gradient(
       260px circle at var(--fl-x, -300px) var(--fl-y, -300px),
-      rgba(200, 160, 104, 0.085),
+      rgba(200, 164, 110, 0.08),
       transparent 72%
     );
   }
@@ -113,8 +113,8 @@
     padding: 1px;
     background: radial-gradient(
       260px circle at var(--fl-x, -300px) var(--fl-y, -300px),
-      rgba(200, 160, 104, 0.56),
-      rgba(200, 160, 104, 0.16) 45%,
+      rgba(200, 164, 110, 0.48),
+      rgba(200, 164, 110, 0.14) 45%,
       transparent 74%
     );
     -webkit-mask:
@@ -129,40 +129,6 @@
 
   .flashlight-surface[data-fl-lit='true'] > .flashlight-overlay {
     opacity: 1;
-  }
-
-  /* Restraint brass hairline range slider for Daylight <-> Candlelight dimmer */
-  .maison-dimmer-range {
-    -webkit-appearance: none;
-    appearance: none;
-    height: 1px;
-    background: rgba(140, 99, 44, 0.35);
-    outline: none;
-    cursor: pointer;
-  }
-
-  .maison-dimmer-range::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 14px;
-    height: 14px;
-    border-radius: 9999px;
-    border: 1.5px solid #c8a068;
-    background: #110e0d;
-    transition: transform 0.16s ease, background-color 0.16s ease;
-  }
-
-  .maison-dimmer-range::-webkit-slider-thumb:hover {
-    transform: scale(1.18);
-    background: #8c632c;
-  }
-
-  .maison-dimmer-range::-moz-range-thumb {
-    width: 14px;
-    height: 14px;
-    border-radius: 9999px;
-    border: 1.5px solid #c8a068;
-    background: #110e0d;
   }
 
   @media (hover: none), (prefers-reduced-motion: reduce), (forced-colors: active) {

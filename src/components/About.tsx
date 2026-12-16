@@ -20,7 +20,7 @@ const FOUNDER_BIOS: Record<
     name: 'Meet Nina',
     role: 'Event Planner & Coordinator · C&N Event Management',
     switchTo: 'char',
-    switchLabel: "Read Char's Full Bio →",
+    switchLabel: "Read Char's Full Story",
     paragraphs: [
       'My passion for event planning began with my own 18th birthday. Together with my sister and a few close friends, I planned and coordinated a meaningful celebration in the front yard of our family home in Vancouver. From designing and printing my own invitations to bringing every little detail together, I discovered how much joy I found in creating memorable experiences.',
       "My interest grew even stronger when I planned my younger sister's 18th birthday. That same year, I began working as a Decorator and Event Assistant at GA&A Events, an experience that helped shape my creativity and passion for the industry. My background in customer service at a print shop also allowed me to develop my graphic design skills. To further strengthen my expertise, I pursued a course in Wedding and Event Management at Vancouver Community College.",
@@ -35,7 +35,7 @@ const FOUNDER_BIOS: Record<
     name: 'Meet Char (Host Char)',
     role: 'Emcee & Coordinator · C&N Event Management',
     switchTo: 'nina',
-    switchLabel: "← Read Nina's Full Bio",
+    switchLabel: "Read Nina's Full Story",
     paragraphs: [
       'What I love most about hosting is feeling the genuine love, happiness, and excitement shared by my clients and their guests. Growing up in the Philippines, I actively participated in various extracurricular activities during my school years, exploring different interests in hopes of discovering my true passion in life. I also had the opportunity to become a brand ambassador for Modess, a brand that promotes feminine confidence. I also spent several years training and working as a television reporter for Balitang Vancouver on Shaw, which later became Philippine News Canada. This experience further developed my confidence, communication skills, and love for connecting with people.',
       'My journey as an emcee began with GA&A Events, where I discovered that hosting was more than just speaking into a microphone. It was about connecting with an audience, creating meaningful experiences, and bringing celebrations to life.',
@@ -46,6 +46,24 @@ const FOUNDER_BIOS: Record<
     ],
   },
 };
+
+const TANDEM_ACTS = [
+  {
+    title: 'Ceremony & Cultural Traditions',
+    nina: 'Oversees floral arrivals, seating, aisle timing, and Filipino veil, cord, coin, and candle sponsorships without rushing a single cue.',
+    char: 'Welcomes both families into their seats, introduces cultural symbolism clearly for blended guests, and sets a warm, poised atmosphere.',
+  },
+  {
+    title: 'Room Flip & Private Reveal',
+    nina: 'Repurposes ceremony florals, styles welcome signage and taper candles, and opens the reception room privately for the newlyweds first.',
+    char: 'Keeps cocktail hour relaxed and social while organizing the wedding party behind closed doors for a clean grand entrance.',
+  },
+  {
+    title: 'Reception Pacing & Send-Off',
+    nina: 'Holds visual sync with catering, photo, and video before every plate drop and toast, then packs keepsakes safely at night end.',
+    char: 'Brings Shaw TV broadcast confidence to the mic, balancing heartfelt speeches, multi-generational games, and a timed sparkler send-off.',
+  },
+];
 
 export function About() {
   const [activeBio, setActiveBio] = useState<FounderKey | null>(null);
@@ -67,109 +85,123 @@ export function About() {
   const bioData = activeBio ? FOUNDER_BIOS[activeBio] : null;
 
   return (
-    <section id="about" className="scroll-mt-20 bg-ivory py-16 text-ink md:py-24">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:px-14">
-        {/* Left Editorial Double-Portrait Spread */}
-        <div className="relative lg:col-span-6">
-          <div className="relative aspect-[4/3] w-full overflow-hidden bg-linen">
-            <picture className="block h-full w-full">
-              <source srcSet="/images/optimized/about-nina-char.webp" type="image/webp" />
-              <img
-                src="/images/optimized/about-nina-char.jpg"
-                alt="Nina and Char — Sisters and founders of C&N Event Management"
-                width={1536}
-                height={1024}
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-cover object-center"
-              />
-            </picture>
+    <section id="about" className="scroll-mt-20 bg-alabaster py-20 text-ink md:py-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
+        {/* Sister Founders Spread */}
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-6">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-sm bg-linen">
+              <picture className="block h-full w-full">
+                <source srcSet="/images/optimized/about-nina-char.webp" type="image/webp" />
+                <img
+                  src="/images/optimized/about-nina-char.jpg"
+                  alt="Nina and Char, sisters and founders of C&N Event Management in Vancouver"
+                  width={1536}
+                  height={1024}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover object-center"
+                />
+              </picture>
+            </div>
           </div>
 
-          <div className="mt-4 flex items-center gap-4 bg-linen/90 p-4 sm:ml-8 sm:-mt-8 sm:relative sm:z-10 sm:max-w-md sm:shadow-[0_18px_40px_rgba(26,21,19,0.1)]">
-            <img
-              src="/images/gallery/sister_duo.jpg"
-              alt="Nina and Char coordinating backstage together"
-              loading="lazy"
-              className="h-16 w-16 shrink-0 object-cover object-top"
+          <div className="lg:col-span-6">
+            <MaskedHeadline
+              text="Two Sisters."
+              accentText="One Synchronized Day."
+              accentClassName="italic text-sage"
+              className="font-heading text-4xl font-normal leading-[1.06] text-ink sm:text-5xl lg:text-[3.5rem]"
             />
-            <div>
-              <p className="font-heading italic text-2xl text-ink">Nina &amp; Char</p>
-              <p className="text-xs text-mutedInk">
-                Sister Duo · GA&amp;A Events Alumni · Vancouver &amp; Lower Mainland
+
+            <div className="mt-6 space-y-4 text-base leading-relaxed text-mutedInk">
+              <p>
+                Most celebrations hit friction when the coordinator and the emcee work off separate playbooks. We founded C&amp;N Event Management around a simpler idea: your wedding day belongs to you and the people you love, not to vendor logistics or awkward timeline gaps.
               </p>
+              <p>
+                From intimate milestones to richly layered Filipino and multicultural wedding celebrations across Vancouver and the Lower Mainland, we combine trained planning precision with broadcast-poised hosting.
+              </p>
+            </div>
+
+            <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2">
+              <div className="flex flex-col justify-between border-t border-ink/12 pt-5">
+                <div>
+                  <div className="mb-2 flex items-center gap-2 text-sage">
+                    <Compass className="h-4 w-4" />
+                    <span className="text-xs font-medium tracking-[0.12em] uppercase">
+                      Planner &amp; Coordinator
+                    </span>
+                  </div>
+                  <h3 className="font-heading text-3xl text-ink">Nina</h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-mutedInk">
+                    VCC Wedding &amp; Event Management trained with print-design, floristry, and GA&amp;A Events styling roots.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveBio('nina')}
+                  className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-ink transition-colors hover:text-sage"
+                >
+                  Read Nina&apos;s Story
+                  <ArrowUpRight className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="flex flex-col justify-between border-t border-ink/12 pt-5">
+                <div>
+                  <div className="mb-2 flex items-center gap-2 text-sage">
+                    <Mic className="h-4 w-4" />
+                    <span className="text-xs font-medium tracking-[0.12em] uppercase">
+                      Emcee &amp; Coordinator
+                    </span>
+                  </div>
+                  <h3 className="font-heading text-3xl text-ink">
+                    Char <span className="font-body text-sm text-mutedInk">(Host Char)</span>
+                  </h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-mutedInk">
+                    Former Balitang Vancouver TV reporter on Shaw and GA&amp;A host bringing poised, joyful presence to the mic.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveBio('char')}
+                  className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-ink transition-colors hover:text-sage"
+                >
+                  Read Char&apos;s Story
+                  <ArrowUpRight className="h-4 w-4" />
+                </button>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Right Editorial Story + De-Boxified Hairline Columns */}
-        <div className="lg:col-span-6">
-          <p className="mb-3 text-xs font-medium tracking-[0.18em] text-brass uppercase">
-            Our Story &amp; Pedigree
-          </p>
-          <MaskedHeadline
-            text="Meet"
-            accentText="Nina & Char."
-            className="font-heading text-4xl font-normal leading-tight text-ink sm:text-5xl lg:text-6xl"
-          />
-
-          <div className="mt-5 space-y-4 text-base leading-relaxed text-mutedInk">
-            <p>
-              We founded C&amp;N Event Management around a simple conviction: your engagement and wedding day belong to you, not to spreadsheet stress or backstage chaos.
-            </p>
-            <p>
-              From intimate family milestones to richly layered Filipino and multicultural wedding celebrations, we bring organized precision, genuine warmth, and personal devotion to every table and cue.
+        {/* Restrained 3-Act Tandem Rhythm */}
+        <div className="mt-20 border-t border-ink/10 pt-14 md:mt-24">
+          <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <h3 className="font-heading text-3xl font-normal text-ink sm:text-4xl">
+              How Backstage &amp; Stage Move <span className="italic text-sage">As One</span>
+            </h3>
+            <p className="max-w-md text-sm leading-relaxed text-mutedInk">
+              Every transition is timed between Nina in the wings and Char on the microphone so guests only feel natural warmth and momentum.
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2">
-            <div className="flex flex-col justify-between border-t border-ink/15 pt-5">
-              <div>
-                <div className="mb-2 flex items-center gap-2 text-brass">
-                  <Compass className="h-4 w-4" />
-                  <span className="text-xs font-medium tracking-[0.12em] uppercase">
-                    Planner &amp; Coordinator
-                  </span>
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-3 lg:gap-12">
+            {TANDEM_ACTS.map((act) => (
+              <div key={act.title} className="border-t border-ink/12 pt-6">
+                <h4 className="font-heading text-2xl text-ink">{act.title}</h4>
+                <div className="mt-4 space-y-3 text-[15px] leading-relaxed text-mutedInk">
+                  <p>
+                    <span className="font-medium text-ink">Nina: </span>
+                    {act.nina}
+                  </p>
+                  <p>
+                    <span className="font-medium text-sage">Host Char: </span>
+                    {act.char}
+                  </p>
                 </div>
-                <h3 className="font-heading text-3xl text-ink">Nina</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-mutedInk">
-                  VCC Wedding &amp; Event Management trained with print-design, floristry, and GA&amp;A Events styling roots.
-                </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setActiveBio('nina')}
-                className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-ink underline-offset-4 hover:text-brass hover:underline"
-              >
-                Read Nina&apos;s Story
-                <ArrowUpRight className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="flex flex-col justify-between border-t border-ink/15 pt-5">
-              <div>
-                <div className="mb-2 flex items-center gap-2 text-brass">
-                  <Mic className="h-4 w-4" />
-                  <span className="text-xs font-medium tracking-[0.12em] uppercase">
-                    Emcee &amp; Coordinator
-                  </span>
-                </div>
-                <h3 className="font-heading text-3xl text-ink">
-                  Char <span className="font-body text-sm text-mutedInk">(Host Char)</span>
-                </h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-mutedInk">
-                  Former Balitang Vancouver TV reporter on Shaw &amp; GA&amp;A host bringing poised, joyful presence to the mic.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveBio('char')}
-                className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-ink underline-offset-4 hover:text-brass hover:underline"
-              >
-                Read Char&apos;s Story
-                <ArrowUpRight className="h-4 w-4" />
-              </button>
-            </div>
+            ))}
           </div>
         </div>
       </div>
@@ -187,21 +219,21 @@ export function About() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="fixed inset-0 z-[90] bg-obsidian/75 backdrop-blur-sm"
+                  className="fixed inset-0 z-[90] bg-obsidian/70 backdrop-blur-sm"
                 />
                 <div className="pointer-events-none fixed inset-x-4 top-6 z-[95] md:inset-0 md:grid md:place-items-center md:p-8">
                   <motion.div
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="bio-modal-name"
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 18 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 20 }}
-                    className="pointer-events-auto max-h-[88vh] w-full max-w-2xl overflow-y-auto border border-brass/35 bg-ivory p-6 text-ink shadow-2xl sm:p-9"
+                    exit={{ opacity: 0, y: 18 }}
+                    className="pointer-events-auto max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-ink/10 bg-alabaster p-6 text-ink shadow-2xl sm:p-9"
                   >
                     <div className="mb-6 flex items-start justify-between gap-4 border-b border-ink/10 pb-5">
                       <div>
-                        <p className="mb-1 text-xs font-medium tracking-[0.14em] text-brass uppercase">
+                        <p className="mb-1 text-xs font-medium tracking-[0.14em] text-sage uppercase">
                           {bioData.role}
                         </p>
                         <h3 id="bio-modal-name" className="font-heading italic text-3xl text-ink sm:text-4xl">
@@ -212,7 +244,7 @@ export function About() {
                         type="button"
                         onClick={() => setActiveBio(null)}
                         aria-label="Close founder bio"
-                        className="flex h-11 w-11 shrink-0 items-center justify-center border border-ink/15 text-ink transition-colors hover:border-ink"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors hover:border-ink"
                       >
                         <X className="h-5 w-5" />
                       </button>
@@ -228,14 +260,14 @@ export function About() {
                       <button
                         type="button"
                         onClick={() => setActiveBio(bioData.switchTo)}
-                        className="min-h-[44px] text-sm font-medium text-ink underline-offset-4 hover:text-brass hover:underline"
+                        className="min-h-[44px] text-sm font-medium text-ink transition-colors hover:text-sage"
                       >
-                        {bioData.switchLabel}
+                        {bioData.switchLabel} →
                       </button>
                       <a
                         href="#quote"
                         onClick={() => setActiveBio(null)}
-                        className="inline-flex min-h-[44px] items-center gap-2 bg-obsidian px-5 py-2.5 text-sm font-medium text-silk transition-colors hover:bg-velvet"
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-sage px-5 py-2.5 text-sm font-medium text-silk transition-colors hover:bg-sageDark"
                       >
                         Inquire With Nina &amp; Char
                         <ArrowUpRight className="h-4 w-4" />

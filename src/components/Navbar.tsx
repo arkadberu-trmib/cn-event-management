@@ -3,10 +3,9 @@ import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const navItems = [
-  { label: 'The Tandem', id: 'tandem' },
+  { label: 'Our Story', id: 'about' },
   { label: 'Celebrations', id: 'portfolio' },
-  { label: 'Offerings', id: 'services' },
-  { label: 'Founders', id: 'about' },
+  { label: 'Packages', id: 'services' },
   { label: 'Love Notes', id: 'testimonials' },
   { label: 'FAQ', id: 'faq' },
 ];
@@ -56,10 +55,10 @@ export function Navbar() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+        className={`fixed inset-x-0 top-0 z-50 bg-alabaster/95 backdrop-blur-md transition-all duration-300 ${
           scrolled
-            ? 'border-b border-ink/10 bg-ivory/95 py-3.5 shadow-[0_6px_28px_rgba(26,21,19,0.06)] backdrop-blur-md'
-            : 'border-b border-transparent bg-transparent py-5 md:py-6'
+            ? 'border-b border-ink/8 py-2.5 shadow-[0_4px_24px_rgba(28,25,23,0.05)]'
+            : 'border-b border-transparent py-4 md:py-5'
         }`}
       >
         <nav
@@ -68,9 +67,9 @@ export function Navbar() {
         >
           <a
             href="#home"
-            className="group inline-flex min-h-[44px] items-center gap-2.5 text-ink focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-brass"
+            className="inline-flex min-h-[44px] items-center gap-2.5 text-ink focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-sage"
           >
-            <span className="font-heading text-3xl font-normal italic tracking-tight text-ink sm:text-[2.1rem]">
+            <span className="font-heading text-3xl font-normal italic tracking-tight text-ink sm:text-[2.05rem]">
               C&amp;N
             </span>
             <span className="hidden text-xs font-medium tracking-[0.14em] text-mutedInk uppercase sm:inline">
@@ -78,25 +77,18 @@ export function Navbar() {
             </span>
           </a>
 
-          <ul className="hidden items-center gap-7 lg:flex">
+          <ul className="hidden items-center gap-8 lg:flex">
             {navItems.map((item) => {
               const isActive = activeSection === item.id;
               return (
                 <li key={item.id}>
                   <a
                     href={`#${item.id}`}
-                    className={`relative py-1 text-sm font-medium transition-colors ${
-                      isActive ? 'text-ink' : 'text-mutedInk hover:text-ink'
+                    className={`relative inline-flex min-h-[40px] items-center text-sm font-medium transition-colors ${
+                      isActive ? 'text-sage' : 'text-mutedInk hover:text-ink'
                     }`}
                   >
                     {item.label}
-                    {isActive && (
-                      <motion.span
-                        layoutId="maison-nav-underline"
-                        className="absolute inset-x-0 -bottom-0.5 h-px bg-brass"
-                        transition={{ duration: 0.22, ease: 'easeOut' }}
-                      />
-                    )}
                   </a>
                 </li>
               );
@@ -106,9 +98,9 @@ export function Navbar() {
           <div className="flex items-center gap-3">
             <a
               href="#quote"
-              className="hidden min-h-[40px] items-center gap-1.5 border border-brass/50 bg-transparent px-5 py-2 text-sm font-medium text-ink transition-colors hover:border-obsidian hover:bg-obsidian hover:text-silk sm:inline-flex"
+              className="hidden min-h-[42px] items-center gap-1.5 rounded-full bg-sage px-5 py-2 text-sm font-medium text-silk transition-colors hover:bg-sageDark sm:inline-flex"
             >
-              Reserve 2027
+              Reserve Your Date
               <ArrowUpRight className="h-4 w-4" />
             </a>
 
@@ -117,7 +109,7 @@ export function Navbar() {
               onClick={() => setIsOpen((prev) => !prev)}
               aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={isOpen}
-              className="inline-flex h-11 w-11 items-center justify-center border border-ink/15 bg-ivory/90 text-ink transition-colors hover:border-ink/40 lg:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink/15 bg-alabaster/90 text-ink transition-colors hover:border-ink/40 lg:hidden"
             >
               {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -143,19 +135,19 @@ export function Navbar() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.2, ease: 'easeOut' }}
-              className="fixed inset-x-4 top-20 z-50 border border-ink/15 bg-ivory p-6 shadow-2xl lg:hidden"
+              className="fixed inset-x-4 top-20 z-50 rounded-2xl border border-ink/10 bg-alabaster p-6 shadow-2xl lg:hidden"
             >
               <div className="mb-3 border-b border-ink/10 pb-2 text-xs font-medium tracking-wide text-mutedInk">
-                Vancouver &amp; Lower Mainland · 2027 / 2028
+                Vancouver &amp; Lower Mainland · 2027 &amp; 2028
               </div>
-              <div className="flex flex-col divide-y divide-ink/10">
+              <div className="flex flex-col divide-y divide-ink/8">
                 {navItems.map((item) => (
                   <a
                     key={item.id}
                     href={`#${item.id}`}
                     onClick={() => setIsOpen(false)}
                     className={`flex min-h-[48px] items-center justify-between text-base font-medium ${
-                      activeSection === item.id ? 'text-brass' : 'text-ink'
+                      activeSection === item.id ? 'text-sage' : 'text-ink'
                     }`}
                   >
                     <span>{item.label}</span>
@@ -166,7 +158,7 @@ export function Navbar() {
               <a
                 href="#quote"
                 onClick={() => setIsOpen(false)}
-                className="mt-5 flex min-h-[48px] w-full items-center justify-center gap-2 bg-obsidian px-6 py-3 text-sm font-medium text-silk transition-colors hover:bg-velvet"
+                className="mt-5 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-sage px-6 py-3 text-sm font-medium text-silk transition-colors hover:bg-sageDark"
               >
                 Request Custom Quote
                 <ArrowUpRight className="h-4 w-4" />

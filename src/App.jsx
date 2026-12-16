@@ -1,13 +1,9 @@
 import { useState } from 'react';
 import { Navbar } from './components/Navbar';
-import { EditorialCursor } from './components/EditorialCursor';
 import { Hero } from './components/Hero';
-import { TandemTimeline } from './components/TandemTimeline';
-import { VelocityRibbon } from './components/VelocityRibbon';
-import { CurtainReveal } from './components/CurtainReveal';
+import { About } from './components/About';
 import { Portfolio } from './components/Portfolio';
 import { Services } from './components/Services';
-import { About } from './components/About';
 import { Testimonials } from './components/Testimonials';
 import { FAQ } from './components/FAQ';
 import { Contact } from './components/Contact';
@@ -43,21 +39,17 @@ function App() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-ivory font-body text-ink">
-      <EditorialCursor />
+    <div className="relative min-h-screen overflow-x-clip bg-alabaster font-body text-ink">
       <Navbar />
 
       <main>
         <Hero />
-        <TandemTimeline />
-        <VelocityRibbon />
-        <CurtainReveal />
+        <About />
         <Portfolio />
         <Services
           onSelectService={handleSelectSingleService}
           onApplyBundle={handleApplyBundle}
         />
-        <About />
         <Testimonials />
         <FAQ />
         <Contact
@@ -68,9 +60,9 @@ function App() {
         />
       </main>
 
-      <footer className="maison-dark border-t border-silk/15 py-14">
+      <footer className="atelier-twilight border-t border-silk/12 py-14">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
-          <div className="flex flex-col items-start justify-between gap-8 border-b border-silk/15 pb-10 md:flex-row md:items-end">
+          <div className="flex flex-col items-start justify-between gap-8 border-b border-silk/12 pb-10 md:flex-row md:items-end">
             <div>
               <h2 className="font-heading italic text-3xl text-silk sm:text-4xl">
                 C&amp;N Event Management
