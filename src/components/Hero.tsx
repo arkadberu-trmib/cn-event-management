@@ -69,12 +69,12 @@ function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
   const lastDrawnFrameRef = useRef(-1);
   const rafRef = useRef(0);
 
-  const getNearestLoadedFrame = useCallback((targetIdx: number): HTMLImageElement | null => {
+  const getNearestLoadedFrame = useCallback((targetIdx: number): { img: HTMLImageElement; idx: number } | null => {
     const frames = framesRef.current;
-    if (frames[targetIdx]) return frames[targetIdx];
+    if (frames[targetIdx]) return { img: frames[targetIdx]!, idx: targetIdx };
     for (let d = 1; d < TOTAL_FRAMES; d++) {
-      if (targetIdx - d >= 0 && frames[targetIdx - d]) return frames[targetIdx - d];
-      if (targetIdx + d < TOTAL_FRAMES && frames[targetIdx + d]) return frames[targetIdx + d];
+      if (targetIdx - d >= 0 && frames[targetIdx - d]) return { img: frames[targetIdx - d]!, idx: targetIdx - d };
+      if (targetIdx + d < TOTAL_FRAMES && frames[targetIdx + d]) return { img: frames[targetIdx + d]!, idx: targetIdx + d };
     }
     return null;
   }, []);
@@ -83,13 +83,13 @@ function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
     (frameIdx: number, force = false) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
-      if (!force && frameIdx === lastDrawnFrameRef.current) return;
-      const img = getNearestLoadedFrame(frameIdx);
-      if (!img) return;
+      const match = getNearestLoadedFrame(frameIdx);
+      if (!match) return;
+      if (!force && match.idx === lastDrawnFrameRef.current) return;
       const ctx = canvas.getContext('2d', { alpha: false });
       if (!ctx) return;
-      drawCoverImage(ctx, img, canvas.width, canvas.height);
-      lastDrawnFrameRef.current = frameIdx;
+      drawCoverImage(ctx, match.img, canvas.width, canvas.height);
+      lastDrawnFrameRef.current = match.idx;
     },
     [getNearestLoadedFrame]
   );
@@ -194,13 +194,19 @@ function HeroPortalDesktop({ onOpenInquiry }: HeroProps) {
         img.decoding = 'async';
         img.onload = () => {
           if (cancelled) return;
-          framesRef.current[idx] = img;
-          const activeVideoP = smoothstep(0.0, 0.80, displayProgressRef.current);
-          const activeIdx = Math.round(activeVideoP * (TOTAL_FRAMES - 1));
-          if (Math.abs(idx - activeIdx) <= 4) {
-            paintFrame(activeIdx, true);
+          const commit = () => {
+            if (cancelled) return;
+            framesRef.current[idx] = img;
+            const activeVideoP = smoothstep(0.0, 0.80, displayProgressRef.current);
+            const activeIdx = Math.round(activeVideoP * (TOTAL_FRAMES - 1));
+            paintFrame(activeIdx);
+            loadNext();
+          };
+          if (typeof img.decode === 'function') {
+            img.decode().then(commit, commit);
+          } else {
+            commit();
           }
-          loadNext();
         };
         img.onerror = () => {
           if (!cancelled) loadNext();
