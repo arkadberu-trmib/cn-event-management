@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 
 interface MaskedHeadlineProps {
@@ -16,6 +17,67 @@ export function MaskedHeadline({
   className = '',
 }: MaskedHeadlineProps) {
   const prefersReducedMotion = useReducedMotion();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const [revealed, setRevealed] = useState(() => Boolean(prefersReducedMotion));
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      setRevealed(true);
+      return undefined;
+    }
+    if (revealed) return undefined;
+
+    const el = headingRef.current;
+    if (!el) {
+      setRevealed(true);
+      return undefined;
+    }
+
+    const revealIfInReach = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= window.innerHeight + 160) {
+        setRevealed(true);
+        return true;
+      }
+      return false;
+    };
+
+    if (revealIfInReach()) return undefined;
+
+    let io: IntersectionObserver | undefined;
+    if (typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            setRevealed(true);
+            io?.disconnect();
+          }
+        },
+        { rootMargin: '160px 0px 160px 0px', threshold: 0 }
+      );
+      io.observe(el);
+    } else {
+      setRevealed(true);
+    }
+
+    const rafId = window.requestAnimationFrame(revealIfInReach);
+    const onViewportChange = () => {
+      revealIfInReach();
+    };
+
+    window.addEventListener('scroll', onViewportChange, { passive: true });
+    window.addEventListener('resize', onViewportChange, { passive: true });
+    window.addEventListener('hashchange', onViewportChange);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      io?.disconnect();
+      window.removeEventListener('scroll', onViewportChange);
+      window.removeEventListener('resize', onViewportChange);
+      window.removeEventListener('hashchange', onViewportChange);
+    };
+  }, [prefersReducedMotion, revealed]);
+
   const baseWords = text.trim().split(/\s+/).filter(Boolean);
   const accentWords = accentText ? accentText.trim().split(/\s+/).filter(Boolean) : [];
   const fullLabel = accentText ? `${text.trim()} ${accentText.trim()}` : text.trim();
@@ -24,7 +86,7 @@ export function MaskedHeadline({
 
   if (prefersReducedMotion) {
     return (
-      <Tag className={className}>
+      <Tag ref={headingRef} className={className}>
         {text}
         {accentText && (
           <>
@@ -37,14 +99,13 @@ export function MaskedHeadline({
   }
 
   return (
-    <Tag aria-label={fullLabel} className={className}>
+    <Tag ref={headingRef} aria-label={fullLabel} className={className}>
       {baseWords.map((word, idx) => (
         <span key={`b-${idx}-${word}`} aria-hidden="true" className="inline-block overflow-hidden align-top">
           <motion.span
             className="inline-block will-change-transform"
             initial={{ y: '108%', opacity: 0 }}
-            whileInView={{ y: '0%', opacity: 1 }}
-            viewport={{ once: true, amount: 'some' }}
+            animate={revealed ? { y: '0%', opacity: 1 } : { y: '108%', opacity: 0 }}
             transition={{
               duration: 0.78,
               ease: [0.16, 1, 0.3, 1],
@@ -68,8 +129,7 @@ export function MaskedHeadline({
             <motion.span
               className="inline-block will-change-transform"
               initial={{ y: '108%', opacity: 0 }}
-              whileInView={{ y: '0%', opacity: 1 }}
-              viewport={{ once: true, amount: 'some' }}
+              animate={revealed ? { y: '0%', opacity: 1 } : { y: '108%', opacity: 0 }}
               transition={{
                 duration: 0.78,
                 ease: [0.16, 1, 0.3, 1],
