@@ -433,7 +433,7 @@ export function Portfolio() {
   };
 
   return (
-    <section id="portfolio" className="scroll-mt-20 border-t border-ink/10 bg-alabaster py-12 text-ink md:py-28">
+    <section id="portfolio" className="scroll-mt-[var(--header-h,64px)] border-t border-ink/10 bg-alabaster py-12 text-ink md:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
         <div className="mb-7 flex flex-col justify-between gap-4 md:mb-12 md:gap-6 lg:flex-row lg:items-end">
           <MaskedHeadline

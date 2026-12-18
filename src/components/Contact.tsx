@@ -44,7 +44,7 @@ export function Contact({ onOpenInquiry }: ContactFinaleProps) {
   return (
     <section
       id="quote"
-      className="scroll-mt-20 border-t border-espresso/10 bg-alabaster py-12 text-espresso md:py-28"
+      className="scroll-mt-[var(--header-h,64px)] border-t border-espresso/10 bg-alabaster py-12 text-espresso md:py-28"
     >
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
         <div className="relative overflow-hidden rounded-2xl border border-espresso/15 bg-linen/55 px-5 py-10 text-center sm:px-12 sm:py-20">

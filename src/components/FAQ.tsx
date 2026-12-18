@@ -34,7 +34,7 @@ export function FAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="scroll-mt-20 bg-alabaster py-12 text-ink md:py-28">
+    <section id="faq" className="scroll-mt-[var(--header-h,64px)] bg-alabaster py-12 text-ink md:py-28">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-7 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-14">
         <div className="lg:col-span-5">
           <MaskedHeadline

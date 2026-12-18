@@ -227,7 +227,7 @@ export function Services({ onSelectService, onApplyBundle, onOpenInquiry }: Serv
   };
 
   return (
-    <section id="services" className="atelier-twilight scroll-mt-20 py-12 md:py-28">
+    <section id="services" className="atelier-twilight scroll-mt-[var(--header-h,64px)] py-12 md:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
         <div className="mb-8 flex flex-col justify-between gap-3 border-b border-silk/15 pb-6 md:mb-12 md:gap-4 md:pb-8 lg:flex-row lg:items-end">
           <MaskedHeadline

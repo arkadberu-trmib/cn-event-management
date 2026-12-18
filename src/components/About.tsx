@@ -90,7 +90,7 @@ export function About({ onOpenInquiry }: AboutProps) {
   const bioData = activeBio ? FOUNDER_BIOS[activeBio] : null;
 
   return (
-    <section id="about" className="scroll-mt-20 bg-alabaster py-12 text-ink md:py-28">
+    <section id="about" className="scroll-mt-[var(--header-h,64px)] bg-alabaster py-12 text-ink md:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
         {/* Sister Founders Spread */}
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-16">

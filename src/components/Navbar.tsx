@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SoundwaveGlyph } from './AmbientAudio';
@@ -20,6 +20,7 @@ export function Navbar({ onOpenInquiry, audioPlaying = false }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
+  const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -58,10 +59,37 @@ export function Navbar({ onOpenInquiry, audioPlaying = false }: NavbarProps) {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+
+    const syncHeaderHeight = () => {
+      // Only sync from the settled scrolled height (ignore unscrolled desktop lg:py-4)
+      if (!scrolled && window.innerWidth >= 1024) return;
+      const height = el.getBoundingClientRect().height;
+      if (height > 0) {
+        document.documentElement.style.setProperty(
+          '--header-h',
+          `${Math.max(56, Math.floor(height) - 1)}px`
+        );
+      }
+    };
+
+    syncHeaderHeight();
+    const observer = new ResizeObserver(syncHeaderHeight);
+    observer.observe(el);
+    window.addEventListener('resize', syncHeaderHeight, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', syncHeaderHeight);
+    };
+  }, [scrolled]);
+
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 bg-alabaster/95 backdrop-blur-md transition-all duration-300 ${
+        ref={headerRef}
+        className={`fixed inset-x-0 top-0 z-50 bg-alabaster/95 backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-300 ${
           scrolled
             ? 'border-b border-ink/10 py-2.5 shadow-[0_4px_24px_rgba(27,23,20,0.05)]'
             : 'border-b border-transparent py-2.5 lg:py-4'

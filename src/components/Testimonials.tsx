@@ -268,7 +268,7 @@ export function Testimonials() {
   };
 
   return (
-    <section id="testimonials" className="scroll-mt-20 bg-linen py-12 text-ink md:py-28">
+    <section id="testimonials" className="scroll-mt-[var(--header-h,64px)] bg-linen py-12 text-ink md:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
         <div className="mb-8 flex flex-col justify-between gap-4 border-b border-ink/10 pb-6 md:mb-12 md:gap-6 md:pb-8 lg:flex-row lg:items-end">
           <div>

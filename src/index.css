@@ -4,6 +4,7 @@
 
 @layer base {
   :root {
+    --header-h: 64px;
     --atelier-alabaster: #f6f2ec;
     --atelier-linen: #ece6dc;
     --atelier-espresso: #1d1815;
