@@ -16,6 +16,14 @@ const DRAG_RANGE_PX = 140;
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
+function isAllowedOninHostOrigin(origin: string): boolean {
+  if (!origin) return false;
+  if (origin === 'https://www.onin.studio' || origin === 'https://onin.studio') return true;
+  if (/^https:\/\/oninstudio-[a-z0-9-]+-oninstudio-projects\.vercel\.app$/i.test(origin)) return true;
+  if (/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(origin)) return true;
+  return false;
+}
+
 export function SoundwaveGlyph({ isPlaying }: { isPlaying: boolean }) {
   return (
     <span className="flex h-3.5 items-end gap-[2.5px]" aria-hidden="true">
@@ -65,6 +73,8 @@ export function AmbientAudio({ onStateChange }: AmbientAudioProps) {
   const enabledRef = useRef<boolean>(false);
   const levelRef = useRef<number>(DEFAULT_LEVEL);
   const lastNonZeroLevelRef = useRef<number>(DEFAULT_LEVEL);
+  const hostOriginRef = useRef<string | null>(null);
+  const lastReportedPlayingRef = useRef<boolean | null>(null);
 
   const iconDragRef = useRef<IconDragState | null>(null);
   const holdTimerRef = useRef<number | null>(null);
@@ -168,6 +178,46 @@ export function AmbientAudio({ onStateChange }: AmbientAudioProps) {
     [getCurrentGain, setGainImmediate]
   );
 
+  const hasAudibleEmbeddedMedia = useCallback(() => {
+    if (enabledRef.current) return true;
+    const mediaEls = Array.from(document.querySelectorAll('video, audio'));
+    return mediaEls.some((el) => {
+      if (el === audioRef.current) return false;
+      return !el.paused && !el.ended && !el.muted && el.volume > 0;
+    });
+  }, []);
+
+  const notifyHostAudioState = useCallback(
+    (force = false) => {
+      if (typeof window === 'undefined' || window.self === window.top) return;
+      const playing = hasAudibleEmbeddedMedia();
+      if (!force && lastReportedPlayingRef.current === playing) return;
+      lastReportedPlayingRef.current = playing;
+
+      const payload = { type: 'onin:embed-audio', playing };
+      const verifiedOrigin = hostOriginRef.current;
+      if (verifiedOrigin) {
+        try {
+          window.parent.postMessage(payload, verifiedOrigin);
+        } catch {
+          // Ignore detached parent frame
+        }
+        return;
+      }
+
+      // Fallback before host-hello completes (strictly origin-locked, never wildcard)
+      const fallbackOrigins = ['https://www.onin.studio', 'https://onin.studio'];
+      for (const origin of fallbackOrigins) {
+        try {
+          window.parent.postMessage(payload, origin);
+        } catch {
+          // Ignore non-matching origin
+        }
+      }
+    },
+    [hasAudibleEmbeddedMedia]
+  );
+
   const startPlaybackAtLevel = useCallback(
     async (targetLevel: number, fadeMs = 0) => {
       const audio = audioRef.current;
@@ -190,6 +240,7 @@ export function AmbientAudio({ onStateChange }: AmbientAudioProps) {
           enabledRef.current = true;
           setIsPlaying(true);
           onStateChange?.(true);
+          notifyHostAudioState();
           rampVolume(targetGain, fadeMs);
         } else {
           setGainImmediate(targetGain);
@@ -197,16 +248,18 @@ export function AmbientAudio({ onStateChange }: AmbientAudioProps) {
           enabledRef.current = true;
           setIsPlaying(true);
           onStateChange?.(true);
+          notifyHostAudioState();
         }
         return true;
       } catch {
         enabledRef.current = false;
         setIsPlaying(false);
         onStateChange?.(false);
+        notifyHostAudioState();
         return false;
       }
     },
-    [ensureAudioGraph, onStateChange, rampVolume, setGainImmediate]
+    [ensureAudioGraph, notifyHostAudioState, onStateChange, rampVolume, setGainImmediate]
   );
 
   const applyInteractiveLevel = useCallback(
@@ -243,9 +296,41 @@ export function AmbientAudio({ onStateChange }: AmbientAudioProps) {
     enabledRef.current = false;
     setIsPlaying(false);
     onStateChange?.(false);
+    notifyHostAudioState();
     setGainImmediate(0);
     if (audio) audio.pause();
-  }, [onStateChange, setGainImmediate]);
+  }, [notifyHostAudioState, onStateChange, setGainImmediate]);
+
+  const pauseFromHost = useCallback(() => {
+    const audio = audioRef.current;
+    // Pause any other unmuted video/audio playing inside the embedded portal
+    document.querySelectorAll('video, audio').forEach((el) => {
+      if (el === audio) return;
+      if (!el.paused && !el.muted) {
+        try {
+          el.pause();
+        } catch {
+          // Ignore media pause errors
+        }
+      }
+    });
+
+    if (enabledRef.current && audio) {
+      enabledRef.current = false;
+      setIsPlaying(false);
+      onStateChange?.(false);
+      rampVolume(0, 360, () => {
+        if (!enabledRef.current) audio.pause();
+      });
+      window.setTimeout(() => {
+        if (!enabledRef.current && !audio.paused) {
+          setGainImmediate(0);
+          audio.pause();
+        }
+      }, 440);
+    }
+    notifyHostAudioState(true);
+  }, [notifyHostAudioState, onStateChange, rampVolume, setGainImmediate]);
 
   const toggleSound = useCallback(async () => {
     const audio = audioRef.current;
@@ -255,6 +340,7 @@ export function AmbientAudio({ onStateChange }: AmbientAudioProps) {
       enabledRef.current = false;
       setIsPlaying(false);
       onStateChange?.(false);
+      notifyHostAudioState();
       rampVolume(0, 420, () => {
         if (!enabledRef.current) {
           audio.pause();
@@ -266,7 +352,7 @@ export function AmbientAudio({ onStateChange }: AmbientAudioProps) {
     const restoreLevel =
       levelRef.current > 0.02 ? levelRef.current : lastNonZeroLevelRef.current;
     await startPlaybackAtLevel(restoreLevel, 1100);
-  }, [onStateChange, rampVolume, startPlaybackAtLevel]);
+  }, [notifyHostAudioState, onStateChange, rampVolume, startPlaybackAtLevel]);
 
   // Allow mobile navbar sound button to toggle the same single audio source cleanly
   useEffect(() => {
@@ -287,9 +373,42 @@ export function AmbientAudio({ onStateChange }: AmbientAudioProps) {
     return () => window.removeEventListener('cn-modal-state', onModalState);
   }, []);
 
+  // Two-way ONIN Live Portal audio coordination (active strictly when framed by ONIN Studio)
+  useEffect(() => {
+    if (typeof window === 'undefined' || window.self === window.top) return;
+
+    try {
+      if (document.referrer) {
+        const refOrigin = new URL(document.referrer).origin;
+        if (isAllowedOninHostOrigin(refOrigin)) {
+          hostOriginRef.current = refOrigin;
+        }
+      }
+    } catch {
+      // Referrer omitted under strict referrerpolicy="no-referrer"; host-hello will supply verified origin
+    }
+
+    const onHostMessage = (e: MessageEvent) => {
+      if (e.source !== window.parent || !isAllowedOninHostOrigin(e.origin)) return;
+      const data = e.data as { type?: string; action?: string } | null;
+      if (!data || typeof data !== 'object') return;
+      hostOriginRef.current = e.origin;
+
+      if (data.type === 'onin:host-hello') {
+        notifyHostAudioState(true);
+      } else if (data.type === 'onin:host-command' && data.action === 'pause-audio') {
+        pauseFromHost();
+      }
+    };
+
+    window.addEventListener('message', onHostMessage);
+    return () => window.removeEventListener('message', onHostMessage);
+  }, [notifyHostAudioState, pauseFromHost]);
+
   // Auto-duck ambient piano whenever any unmuted video plays, and pause on hidden tab
   useEffect(() => {
     const syncVideoDucking = () => {
+      notifyHostAudioState();
       if (!enabledRef.current) return;
       const videos = Array.from(document.querySelectorAll('video'));
       const anyAudibleVideo = videos.some(
@@ -317,7 +436,7 @@ export function AmbientAudio({ onStateChange }: AmbientAudioProps) {
     };
 
     const onMediaEvent = (e: Event) => {
-      if (e.target instanceof HTMLVideoElement) {
+      if (e.target instanceof HTMLVideoElement || (e.target instanceof HTMLAudioElement && e.target !== audioRef.current)) {
         syncVideoDucking();
       }
     };
@@ -337,7 +456,7 @@ export function AmbientAudio({ onStateChange }: AmbientAudioProps) {
       document.removeEventListener('volumechange', onMediaEvent, true);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [clearHoldTimer, ensureAudioGraph, rampVolume]);
+  }, [clearHoldTimer, ensureAudioGraph, notifyHostAudioState, rampVolume]);
 
   const handleIconPointerDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
